@@ -127,3 +127,13 @@ K 線使用 Plotly，交易日 category 軸；可顯示兩種自動點位、編�
 5. **空 `MarketSnapshot.bars`**：不得虛構 OHLC；本輪契約要求 `actual_start`／`actual_end` 為 `null`，並以 `quality_flags` 標記（行情成功語意仍屬 T03／VP-018）。
 6. **`snapshot_id`**：T02 僅接受不透明字串；不發明內容雜湊協定（生成屬 T03）。
 7. **CostPolicy**：可表示 SPEC 討論之 method 標籤；`owner_approved` 區分「資料可表示」與「正式損益核准」；D01／D04 仍未核准。
+
+## 12. T03 Owner 裁示落地附記（2026-11-29）
+
+1. **D07 查詢口徑（核准）**：P0 僅 `yfinance`；市場 `.TW/.TWO/^TWII`；`period` 僅 `6mo/1y/2y/3y`；`interval="1d"`；`auto_adjust=False`；`adjustment_mode="raw"`；`exchange_tz="Asia/Taipei"`；`fetched_at` 為 timezone-aware UTC。
+2. **VP-018 分流**：空回應僅在具備明確證據時可回 `SUCCESS_NO_DATA`（空 bars + `NO_DATA`）；空回應原因不明不得冒充成功，應回可辨識 provider 錯誤。
+3. **VP-022 分層責任 C（核准）**：
+   - M02 Normalizer：日期標準化、排序、重複日期拒絕、`bar_idx` 0..n-1 連續生成。
+   - M01 Domain（本輪強化）：非空 bars 必須日期嚴格遞增且唯一、`bar_idx` 0 起連續、`actual_start/end` 分別對齊第一/最後一根 Bar 日期。
+4. **Snapshot ID（核准）**：以 canonical payload（schema version、provider/query scope、adjustment、exchange/currency、排序後 bars、必要品質語意）做 UTF-8 JSON（sorted keys）後 SHA-256；不納入 `fetched_at`。
+5. **本輪邊界**：不納入真實行情下載、start/end 正式查詢介面、交易日曆套件、公司行動/成本/損益政策。

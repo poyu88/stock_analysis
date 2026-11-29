@@ -19,16 +19,18 @@
 | VP-012 | Cursor Hooks runtime | 若採用，依實際 runtime 契約重驗 | PENDING | NOT_RUN；L3 非本案完整安全邊界 | 母版 L3 | Owner 決定是否啟用並核實 |
 | VP-013 | Manifest 外部相容 | 取得可信 consumer/schema 並驗證 | PENDING | 未知外部消費者；overall DEPRECATED | template | 不修改模板；若使用外部 consumer 再驗證 |
 | VP-014 | 備份與暫存根 | Owner 指定唯一根、路徑核對 | PASS | Backup=`...\ _private_backups`；Temp=`...\ _temp`；子目錄 `stock_analysis` 已用 | BACKUP_INDEX | 維持單一根；不自建第二根 |
-| VP-015 | 公司行動/行情口徑 | D07及 D01/D04 核准且有權威來源 | PENDING | 未核准或取得可信資料 | SPEC §4/7 | 核准並提供對帳及行情口徑 |
+| VP-015 | 公司行動/行情口徑 | D07及 D01/D04 核准且有權威來源 | PENDING | D07（T03 行情查詢口徑）已核准並落地；D01/D04（成本/損益與公司行動財務口徑）仍未核准 | SPEC §4/7；T03 任務與測試 | 待 D01/D04 核准與真實對帳來源 |
 | VP-017 | WaveRow `change_pct`／`retrace_pct` 單位 | SPEC 明確單位（比例 vs 百分數）並有獨立預期 | PENDING | Owner 已鎖定 ZigZag threshold 為內部小數；**未**將同一規則套用至 wave 百分比欄 | SPEC §2 WaveRow；T02 tests 僅驗證有限浮點 | Owner 裁示單位後更新契約／測試 |
-| VP-018 | 空 Snapshot 與行情成功語意 | 空 bars 是否可稱為查詢成功；與 provider 錯誤區分 | PENDING | T02 契約：空 bars ⇒ `actual_start`/`actual_end` 為 null＋quality_flags；**不**虛構日期／價格；不宣稱抓價成功 | `MarketSnapshot` 驗證；EV-T02-* | T03 provider 定義成功／空／失敗對應 |
+| VP-018 | 空 Snapshot 與行情成功語意 | 空 bars 是否可稱為查詢成功；與 provider 錯誤區分 | PENDING | T03 已落地語意：`SUCCESS_WITH_DATA` / `SUCCESS_NO_DATA`（需 `no_data_confirmed=True`）/ 原因不明空回應→`PROVIDER_UNAVAILABLE`；OR-T03-N1 與 OR-T03-N5/N6 已補強 adapter/provider 邊界錯誤契約；惟尚未有真實 Yahoo 行為與 UAT 證據 | `tests/test_market_provider.py`；OR-T03 evidence；T03 本機回歸 | 後續授權真實行情驗證與 UAT 證據補齊 |
 | VP-019 | CostPolicy 字面值完整詞彙 | fee_mode／corporate_action_policy／PnlRow.calculation_status 受控詞彙 | PENDING | T02 僅保留非空字串＋可表示之 CostMethod 標籤；D01 未核准 | `CostPolicy`／`PnlRow` | D01 核准後鎖定詞彙 |
 | VP-020 | T02 遠端 CI／Independent CR（總覽） | 見 VP-020a／VP-020b 分項皆 PASS | **PASS**（總覽＝分項皆滿足） | 分項分別取證；CR Verdict＝PASS WITH NOTES（CR 三態，勿寫入本欄） | `INDEPENDENT_CR.md` T02；Run `46262142632` | Merge 後另核 master Push CI（不改寫本項 Reviewed Head CI） |
 | VP-020a | T02 遠端 CI（Feature／PR） | 對應 Feature Head SHA 之必要 Jobs SUCCESS | **PASS** | Run `46262142632`；event=`pull_request`；`headSha`=`edac0d4…`；ruff／mypy／pytest success | https://github.com/poyu88/stock_analysis/actions/runs/46262142632 | 若文件 Commit 產生新 Head，須另核對該 Head 之 PR CI |
 | VP-020b | T02 Independent CR | Independent CR 結論；無未關閉阻擋 Finding；Owner Acceptance | **PASS** | Verdict＝**PASS WITH NOTES**（CR 三態）；Owner 2026-11-29 接受；阻擋 Finding＝無 | `docs/test/INDEPENDENT_CR.md` T02；私人 `CR_REPORT_T02.md` | Notes CR-T02-N1／N2 另追蹤 |
 | VP-021 | ZigZag threshold 上下界（資料契約欄位） | 內部比例 0.005–0.30 與 PRD FR-04「可調 0.5–30%」一致；越界拒絕可驗證 | **PASS**（契約欄位） | Owner 接受 PRD FR-04 範圍適用於 ZigZag threshold 契約欄位；實作 `_validate_threshold`＋越界測試（如 `Decimal("5")` 拒絕）；**≠** D02 演算法政策核准 | PRD FR-04；`models.py`；`test_analysis_config_rejects_percent_scale_threshold`；Owner Closeout 裁示 | 演算法行為仍見 VP-004／D02 |
-| VP-022 | Snapshot 多根 bar_idx 連續性／日期遞增 | T03 Preflight 確認 SPEC 依據、責任邊界（契約 vs normalize）、缺口處理與測試 | PENDING | Independent CR Note **CR-T02-N2**（OPEN／非阻擋）；T02 不修改 Snapshot 行為 | `INDEPENDENT_CR.md`；`T03_market_provider.md` | T03 Preflight 處理；不得提前改契約冒充已修 |
+| VP-022 | Snapshot 多根 bar_idx 連續性／日期遞增 | T03 Preflight 確認 SPEC 依據、責任邊界（契約 vs normalize）、缺口處理與測試 | PASS | 已依 Owner 裁示採分層責任 C：Normalizer 生成排序與連續 `bar_idx`；Domain 強化非空集合不變性（遞增唯一日期、0 起連續索引、actual range 對齊）；OR-T03 抽查涵蓋 JSON 反序列化路徑 | `src/app/domain/models.py`；`src/app/market/normalize.py`；`tests/test_domain_models.py`；`tests/test_market_provider.py` | 後續 Independent CR 針對 T03 差異複核 |
 | VP-023 | T02 獨立人工 UAT | 書面確認不適用或完成 UAT | **N/A** | T02 為 M01 資料契約模組：無 UI／無 provider 網路行為／無真實交易路徑；契約子項已由自動化單元測試覆蓋；Owner＋Reviewer 接受不需獨立人工 UAT | PRD／SPEC／T02／VALIDATION_PLAN；`INDEPENDENT_CR.md` §M | **≠** 完整產品 UAT；VP-011 仍 PENDING |
+| VP-024 | T03 遠端 PR CI | 對應 T03 PR Head SHA 之必要 Jobs（ruff/mypy/pytest）SUCCESS | PENDING | 本機已完成 T03 回歸；尚待建立 PR 並取得遠端 CI 結果 | T03 本機 evidence | 建立 PR 後核對對應 run 與 head SHA |
+| VP-025 | T03 Independent CR | 獨立 reviewer 完成 Diff 審查；無未關閉阻擋 Finding | PENDING | Owner Re-Review 完成（PASS WITH NOTES）但非 Independent CR | `OWNER_REVIEW_T03_FINDINGS.md` | Owner 指派 Independent Reviewer 後執行 |
 
 ## Historical FAIL（不覆寫）
 

@@ -28,6 +28,45 @@
 | V13 | FR-13 | 局部區間替換、無資料/重疊拒絕、原始 bar_idx、手動操作不被覆寫 |
 | V14 | NFR | import 無副作用、單一 app、lint/test、交易資訊不出現在 log、圖表標記 active query |
 
+### T03 本輪執行紀錄（2026-11-29）
+
+- 本輪執行範圍：V01 契約子項（合成資料 + 受控 adapter 回應），不含真實 Yahoo 行情下載。
+- 已覆蓋：
+  - period/interval/market scope/query 驗證
+  - 單層與 MultiIndex 欄位正規化
+  - 日期排序/重複日期、NaN/Infinity、非法 OHLC、bar_idx 連續性
+  - 空資料分流（`SUCCESS_NO_DATA` 需明確證據；空回應原因不明不得冒充成功）
+  - Snapshot ID 可重現性（`fetched_at` 變化不影響 ID）
+- 未覆蓋（保持 PENDING）：
+  - 真實 Provider 行為驗證
+  - 真實行情 UAT 與獨立行情來源逐列對帳
+
+### T03 Owner Review Remediation 補測（2026-11-29）
+
+- N1（例外分類）：
+  - 驗證 `requests` / `curl-cffi` / built-in timeout/network 例外映射。
+  - 驗證 `DomainError` passthrough 與 cause/retryable 契約。
+  - 路徑：`YahooFinanceAdapter` + `MarketDataProvider`，非僅最外層 mock。
+- N2（Volume 契約）：
+  - 整數、整數值浮點、`pd.NA` 通過。
+  - 小數、負值、Infinity、bool 拒絕並回 `DATA_QUALITY_ERROR`。
+  - 大整數邊界（`2^53-1`）保留精度。
+- N3（Snapshot Identity）：
+  - 保留一致性測試（更名）。
+  - 新增獨立 Golden Case（手工 canonical JSON + SHA-256）。
+  - 驗證 metadata/query/OHLC/quality_flags 變動影響識別語意。
+
+### T03 Provider Boundary Remediation 補測（OR-T03-N5/N6）
+
+- Provider 公開介面邊界：
+  - object adapter / callable adapter 對稱測試
+  - timeout / connection / unexpected exception / DomainError passthrough
+  - code、retryable、exception cause 契約
+  - `KeyboardInterrupt` / `SystemExit` 不攔截
+- Yahoo Adapter 回歸：
+  - 第三方 timeout / network 例外維持既定分類
+  - 非連線 `RequestException` 不再自動視為 `NETWORK_ERROR`
+
 ## 3. 毛額公式單元檢查（明確標示人工推導，不是實際交易）
 
 以下僅說明已在原型存在的移動平均成本公式；D01 尚未核准，不得據此宣稱正式財務對帳完成。假設零期初且不含費稅：

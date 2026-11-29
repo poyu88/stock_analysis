@@ -1,6 +1,6 @@
 # T03｜行情下載及標準化
 
-- 狀態：NOT_STARTED
+- 狀態：READY_FOR_REREVIEW（OR-T03-N1～N4 已修復；待 Owner Re-Review）
 - 對應需求：FR-01
 - 前置依賴：T02
 - 驗收矩陣：V01
@@ -16,6 +16,36 @@ MarketSnapshot 或 typed error；成功與錯誤採明確契約，保留可追�
 
 ## 驗收條件
 單層/MultiIndex 與有效資料一致；錯誤 ticker、空回應、逾時、非法 OHLC 可辨；重複日期不無聲吞掉；UAT 以真實快照對照。
+
+## 本輪完成摘要（2026-11-29）
+
+- 新增 `src/app/market/__init__.py`、`provider.py`、`yahoo.py`、`normalize.py`。
+- `fetch_snapshot(query) -> MarketSnapshot`：錯誤時統一 raise `DomainError`。
+- 落地 D07（P0）：
+  - `period` 僅 `6mo/1y/2y/3y`
+  - `interval` 僅 `1d`
+  - `auto_adjust=False`
+  - `adjustment_mode="raw"`
+  - 市場範圍：`.TW/.TWO/^TWII`
+- VP-018：
+  - `SUCCESS_WITH_DATA`：非空有效 bars
+  - `SUCCESS_NO_DATA`：僅在 adapter 提供 `no_data_confirmed=True`
+  - 空回應原因不明時回 `PROVIDER_UNAVAILABLE`（不冒充成功）
+- VP-022：
+  - Normalizer：排序、重複日期拒絕、生成連續 `bar_idx`
+  - Domain（MarketSnapshot）新增集合不變性驗證（遞增唯一日期、0 起連續索引、actual range 對齊）
+- Snapshot ID：
+  - canonical payload + UTF-8 + sorted JSON + SHA-256
+  - 不納入 `fetched_at`，相同識別內容產生相同 ID
+
+## Owner Review Remediation（2026-11-29）
+
+- OR-T03-N1：Yahoo Adapter 新增第三方 timeout/network 例外映射（requests/curl-cffi + built-in），Provider 移除重複分類。
+- OR-T03-N2：Volume 契約強化為「非負整數或合法缺失」，拒絕小數截斷、負值、bool、Infinity。
+- OR-T03-N3：新增獨立 Golden Case（手工 canonical JSON + SHA-256），保留原一致性測試並更名。
+- OR-T03-N4：保存修復前 RED（業務缺陷）與修復後 GREEN/REGRESSION 證據，並在 TDD_STATUS 以正確分類記錄。
+- OR-T03-N5：Provider 補回 Adapter 呼叫邊界錯誤契約（DomainError passthrough、Timeout/Connection、`ADAPTER_ERROR`）。
+- OR-T03-N6：新增 object/callable 對稱邊界回歸測試，並驗證不攔截 `KeyboardInterrupt`/`SystemExit`。
 
 ## 依賴及禁止事項
 先核對前置任務實際證據與授權；不自行填補缺 K 棒；不宣稱即時；實際網路測試需允許。

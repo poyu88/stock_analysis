@@ -49,4 +49,4 @@
 - 跨瀏覽器／跨工作階段保存、XLSX、券商 API、trading_report 整合列 P2；本版不自行指定正式資料庫。
 
 ## 5. 治理與核准
-本 PRD 是產品需求唯一權威；D01–D07 仍待 Owner 核准。依 [Workflow](../DEVELOPMENT_WORKFLOW.md)、[TDD](../test/TDD.md)、[Integrity](../AGENT_INTEGRITY.md) 執行。產品規格草案不是實作授權。
+本 PRD 是產品需求唯一權威。D07（T03/M02：P0 yfinance、台股 `.TW/.TWO/^TWII`、`period=6mo/1y/2y/3y`、`interval=1d`、`auto_adjust=False`、`adjustment_mode=raw`、`exchange_tz=Asia/Taipei`）已於 2026-11-29 由 Owner 核准；D01、D04 等仍待核准。依 [Workflow](../DEVELOPMENT_WORKFLOW.md)、[TDD](../test/TDD.md)、[Integrity](../AGENT_INTEGRITY.md) 執行。產品規格草案不是實作授權。

@@ -494,6 +494,38 @@ class MarketSnapshot:
                     affected=("actual_start", "actual_end"),
                     retryable=False,
                 )
+            first = self.bars[0]
+            if first.bar_idx != 0:
+                raise DomainError(
+                    code="INVALID_STRUCTURE",
+                    message="bars must start at bar_idx 0",
+                    affected=("bars",),
+                    retryable=False,
+                )
+            prev_date = first.date
+            for expected_idx, bar in enumerate(self.bars):
+                if bar.bar_idx != expected_idx:
+                    raise DomainError(
+                        code="INVALID_STRUCTURE",
+                        message="bars must have contiguous bar_idx 0..n-1",
+                        affected=("bars",),
+                        retryable=False,
+                    )
+                if expected_idx > 0 and bar.date <= prev_date:
+                    raise DomainError(
+                        code="INVALID_STRUCTURE",
+                        message="bars dates must be strictly increasing and unique",
+                        affected=("bars",),
+                        retryable=False,
+                    )
+                prev_date = bar.date
+            if self.actual_start != self.bars[0].date or self.actual_end != self.bars[-1].date:
+                raise DomainError(
+                    code="INVALID_STRUCTURE",
+                    message="actual_start/actual_end must match first/last bar date",
+                    affected=("actual_start", "actual_end", "bars"),
+                    retryable=False,
+                )
         else:
             if self.actual_start is not None or self.actual_end is not None:
                 raise DomainError(
