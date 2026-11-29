@@ -1,6 +1,6 @@
 # T03｜行情下載及標準化
 
-- 狀態：READY_FOR_REREVIEW（OR-T03-N1～N4 已修復；待 Owner Re-Review）
+- 狀態：D08_ANALYSIS_READY_CONTRACT_AWAITING_OWNER_REVIEW（分析就緒契約已補強；**NOT_COMMITTED**；F1 未正式解除前不得 Merge）
 - 對應需求：FR-01
 - 前置依賴：T02
 - 驗收矩陣：V01
@@ -47,7 +47,26 @@ MarketSnapshot 或 typed error；成功與錯誤採明確契約，保留可追�
 - OR-T03-N5：Provider 補回 Adapter 呼叫邊界錯誤契約（DomainError passthrough、Timeout/Connection、`ADAPTER_ERROR`）。
 - OR-T03-N6：新增 object/callable 對稱邊界回歸測試，並驗證不攔截 `KeyboardInterrupt`/`SystemExit`。
 
+## D08／UAT-T03-F1 Session Remediation（2026-11-29）
+
+- 新增 `src/app/market/session.py`：可注入 `TradingSessionCalendar`、`LookupTradingSessionCalendar`、`apply_session_filter`。
+- `MarketDataProvider` 支援 `session_calendar`；排除已確認非交易日、重編號 `bar_idx`、`NON_TRADING_BAR_EXCLUDED`、`SessionFilterReport`。
+- **不**硬編碼單一 `2026-10-23`；**不**僅以 Volume=0／OHLC 相同排除；**不**新增第三方依賴。
+- 單元測試覆蓋週末／假日／颱風、合法零成交與扁平交易日保留、日曆不完整拒絕、Identity。
+- 固定 UAT 重播：2330／3105 排除休市幽靈棒後與官方日期集合對齊；歷史 F1 FAIL 保留。
+- 後續 T04～T17 契約已於 SPEC §13／PRD D08 增補，本輪不實作。
+
+## D08 Analysis-ready Contract Completion（2026-11-29）
+
+- `fetch_snapshot(purpose="analysis")` 預設要求可信 `session_calendar`。
+- `purpose="diagnostic"` 允許未驗證 bars，標記 `DIAGNOSTIC_ONLY`／`SESSION_UNVALIDATED`。
+- 新增 `CoveredTradingDaysCalendar`／`calendar_from_official_trading_days`／`require_analysis_ready_snapshot`。
+- `SessionFilterReport.snapshot_id` 與 Snapshot 建立最小追溯關聯。
+- Lookup 未列 weekday 預設為 UNKNOWN（不得默認為已確認交易日）。
+- F1 歷史 FAIL 保留；正式解除仍待 Owner。
+
 ## 依賴及禁止事項
+
 先核對前置任務實際證據與授權；不自行填補缺 K 棒；不宣稱即時；實際網路測試需允許。
 
 ## T03 Preflight 必查（來自 T02 Independent CR Note CR-T02-N2）

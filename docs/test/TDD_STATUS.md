@@ -57,6 +57,39 @@
 
 ---
 
+## T03 D08／UAT-T03-F1 Session Remediation（2026-11-29）
+
+| 項目 | 值 |
+|---|---|
+| Commit | **`NOT_COMMITTED`**（本輪未授權 Commit/Push） |
+| 歷史 F1 | **FAIL 保留**（`20261129_t03_real_uat`）；不得覆寫 |
+| 新增模組 | `src/app/market/session.py` |
+| 本機 pytest | **98 passed**；branch coverage **87.78%**（以本輪最終 REGRESSION 為準） |
+
+| 步驟 | 說明 | 狀態 |
+|---|---|---|
+| RED／基線 | 無 calendar 時幽靈休市棒仍進入 Snapshot（單元測試 `test_provider_without_calendar_keeps_holiday_phantom_bar`）；歷史 UAT F1 FAIL | FAIL（預期／歷史保留） |
+| GREEN | 可注入 calendar + session filter；排除後重編號；固定 UAT 重播排除 `2026-10-23` | PASS |
+| REGRESSION | sync／ruff／format／mypy／pytest／diff-check | 見本輪 evidence |
+
+---
+
+## T03 D08 Analysis-ready Contract Completion（2026-11-29）
+
+| 項目 | 值 |
+|---|---|
+| Commit | **`NOT_COMMITTED`** |
+| 歷史 F1 | **FAIL 保留**（未正式解除） |
+| 本機 pytest | **100 passed**；branch coverage **87.15%**（以本輪 REGRESSION 為準） |
+
+| 步驟 | 說明 | 狀態 |
+|---|---|---|
+| RED | `test_analysis_ready_fetch_requires_session_calendar` 修復前未 raise | FAIL（預期；`EV-D08-RED-ANALYSIS-REQUIRES-CALENDAR.txt`） |
+| GREEN | analysis 預設強制 calendar；diagnostic 標記未驗證；CoveredTradingDaysCalendar | PASS |
+| REGRESSION | 全量品質工具 | 見 `20261129_t03_d08_analysis_ready/evidence` |
+
+---
+
 ## T02 現況摘要（2026-11-29；含 Owner Review Remediation）
 
 | 項目 | 值 |

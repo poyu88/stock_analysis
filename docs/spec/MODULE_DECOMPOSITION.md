@@ -36,7 +36,7 @@ Stock Analysis Application
 | 模組 | 輸入 | 輸出 | 上游依賴 | 獨立驗證 |
 |---|---|---|---|---|
 | M01 | 外部參數、欄位值 | Query、Bar、Pivot、Trade、Session、錯誤型別 | 無 | schema、型別、界線、空集合 |
-| M02 | Query、行情 provider | MarketSnapshot、標準 OHLC | M01 | 單/多層欄位、重複日期、無效 OHLC、網路失敗 |
+| M02 | Query、行情 provider、可注入交易日驗證 | MarketSnapshot、標準 OHLC、有效交易 Bars | M01 | 單/多層欄位、重複日期、無效 OHLC、網路失敗、已確認非交易日排除 |
 | M03a | snapshot、MA/HV 參數 | Indicators | M01 | rolling 視窗、NaN、公式、交叉 |
 | M03b | snapshot、window | PivotSet | M01 | 確認日、等值、短資料、邊界 |
 | M03c | snapshot、threshold | PivotSet | M01 | 反轉、初始化索引、暫定、日內不確定性 |

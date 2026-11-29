@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
-from typing import Protocol
+from typing import Literal, Protocol
 
 import pandas as pd
 
@@ -17,10 +17,12 @@ from app.market.normalize import (
     normalize_bars_dataframe,
     utc_now,
 )
+from app.market.session import SessionFilterReport, TradingSessionCalendar, apply_session_filter
 
 SUPPORTED_PERIODS = frozenset({"6mo", "1y", "2y", "3y"})
 SUPPORTED_INTERVAL = "1d"
 SUPPORTED_INDEX = "^TWII"
+SnapshotPurpose = Literal["analysis", "diagnostic"]
 
 
 @dataclass(frozen=True)
@@ -49,25 +51,93 @@ class MarketDataProvider:
         exchange_tz: str = "Asia/Taipei",
         currency: str = "TWD",
         adjustment_mode: str = "raw",
+        session_calendar: TradingSessionCalendar | None = None,
+        require_complete_session_calendar: bool = True,
     ) -> None:
-        """Initialize provider with explicit source metadata and IO adapter."""
+        """Initialize provider with explicit source metadata and IO adapter.
+
+        Args:
+            adapter: External market IO adapter or callable.
+            provider_name: Snapshot provider label.
+            exchange_tz: Exchange timezone for trade dates.
+            currency: Snapshot currency.
+            adjustment_mode: Price adjustment mode label.
+            session_calendar: Trusted trading-session source required for
+                analysis-ready fetches.
+            require_complete_session_calendar: When a calendar is provided,
+                UNKNOWN session days raise DATA_QUALITY_ERROR.
+        """
         self._adapter = adapter
         self._provider_name = provider_name
         self._exchange_tz = exchange_tz
         self._currency = currency
         self._adjustment_mode = adjustment_mode
+        self._session_calendar = session_calendar
+        self._require_complete_session_calendar = require_complete_session_calendar
+        self.last_session_filter_report: SessionFilterReport | None = None
 
     def fetch_snapshot(
         self,
         query: MarketQuery,
         *,
         fetched_at: datetime | None = None,
+        purpose: SnapshotPurpose = "analysis",
     ) -> MarketSnapshot:
-        """Fetch normalized snapshot or raise DomainError."""
+        """Fetch normalized snapshot or raise DomainError.
+
+        ``purpose="analysis"`` (default) is the formal analytics entry and
+        requires a trusted ``session_calendar``. ``purpose="diagnostic"`` may
+        return session-unvalidated bars marked ``DIAGNOSTIC_ONLY`` and must not
+        be consumed by T04+ analytics without ``require_analysis_ready_snapshot``.
+        """
+        if purpose not in {"analysis", "diagnostic"}:
+            raise DomainError(
+                code="INVALID_QUERY",
+                message=f"unsupported snapshot purpose: {purpose!r}",
+                affected=("purpose",),
+                retryable=False,
+            )
         self._validate_query(query)
+        if purpose == "analysis" and self._session_calendar is None:
+            raise DomainError(
+                code="INVALID_QUERY",
+                message="analysis-ready fetch requires a trusted session_calendar",
+                affected=("session_calendar",),
+                retryable=False,
+            )
+
         result = self._call_adapter(query)
         bars = normalize_bars_dataframe(result.frame, ticker=query.ticker)
-        quality_flags: tuple[str, ...] = ("GAP_UNKNOWN",) if bars else ()
+        self.last_session_filter_report = None
+        quality_flags: tuple[str, ...] = ()
+
+        if purpose == "diagnostic" and self._session_calendar is None:
+            if bars:
+                quality_flags = ("GAP_UNKNOWN", "SESSION_UNVALIDATED", "DIAGNOSTIC_ONLY")
+        elif bars and self._session_calendar is not None:
+            bars, report, session_flags = apply_session_filter(
+                bars,
+                ticker=query.ticker,
+                calendar=self._session_calendar,
+                require_complete=self._require_complete_session_calendar,
+            )
+            self.last_session_filter_report = report
+            quality_flags = tuple(
+                dict.fromkeys(("GAP_UNKNOWN", *session_flags, "SESSION_VALIDATED"))
+            )
+            if not bars:
+                raise DomainError(
+                    code="DATA_QUALITY_ERROR",
+                    message=(
+                        "all bars excluded as non-trading after session validation; "
+                        "refusing analysis-ready empty snapshot from non-empty raw feed"
+                    ),
+                    affected=("bars", "session_calendar"),
+                    retryable=False,
+                )
+        elif bars:
+            quality_flags = ("GAP_UNKNOWN",)
+
         if not bars:
             if not result.no_data_confirmed:
                 raise DomainError(
@@ -77,6 +147,7 @@ class MarketDataProvider:
                     retryable=True,
                 )
             quality_flags = ("NO_DATA",)
+
         payload = build_snapshot_identity_payload(
             query=query,
             provider=self._provider_name,
@@ -87,6 +158,11 @@ class MarketDataProvider:
             quality_flags=quality_flags,
         )
         snapshot_id = build_snapshot_id(payload)
+        if self.last_session_filter_report is not None:
+            self.last_session_filter_report = replace(
+                self.last_session_filter_report,
+                snapshot_id=snapshot_id,
+            )
         actual_start = bars[0].date if bars else None
         actual_end = bars[-1].date if bars else None
         return MarketSnapshot(

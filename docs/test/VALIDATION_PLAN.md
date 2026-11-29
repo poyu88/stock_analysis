@@ -67,6 +67,14 @@
   - 第三方 timeout / network 例外維持既定分類
   - 非連線 `RequestException` 不再自動視為 `NETWORK_ERROR`
 
+### T03 D08／UAT-T03-F1 Session Remediation（2026-11-29）
+
+- D08 有效交易 K 棒契約：分析以有效 Bars 為基礎；非交易日不得進入有效序列。
+- 單元測試：週末／假日／颱風排除；休市扁平棒排除；合法交易日 OHLC 相同或 Volume=0 不誤刪；日曆不完整拒絕；排除後 `bar_idx` 重編號；Snapshot Identity 變化／可重現。
+- 固定 UAT 重播（私人證據）：2330／3105 排除 `2026-10-23` 後與官方日期集合對齊；^TWII 本無該日。
+- **歷史 UAT-T03-F1 FAIL 保留**，不得直接覆寫為 PASS；本輪為 remediation replay。
+- Volume 系統性差異、長期交易所日曆維運仍 PENDING。
+
 ## 3. 毛額公式單元檢查（明確標示人工推導，不是實際交易）
 
 以下僅說明已在原型存在的移動平均成本公式；D01 尚未核准，不得據此宣稱正式財務對帳完成。假設零期初且不含費稅：

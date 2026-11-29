@@ -14,9 +14,9 @@
 
 | ID | 優先 | 功能要求 | 驗收條件（規劃，未執行） |
 |---|---|---|---|
-| FR-01 | P0 | 股票日線查詢：預設 2330.TW、1y；可選 6mo/1y/2y/3y；支援上市 .TW、上櫃 .TWO；^TWII 作指數 | 成功後回傳依日期遞增、唯一且有效 OHLC；空資料、錯誤代號、網路錯誤可辨識 |
+| FR-01 | P0 | 股票日線查詢：預設 2330.TW、1y；可選 6mo/1y/2y/3y；支援上市 .TW、上櫃 .TWO；^TWII 作指數 | 成功後回傳依日期遞增、唯一且**有效交易 K 棒** OHLC；週末／休市日不得成為有效 Bars；空資料、錯誤代號、網路錯誤可辨識 |
 | FR-02 | P0 | K 線圖：紅漲綠跌、交易日橫軸、縮放與 hover | 圖上 OHLC 與載入資料逐列一致，非交易日不插入假 K 棒；點位與資料同股票同區間 |
-| FR-03 | P0 | 局部高低點：左右各 n 根交易 K 棒，比較 High/Low；預設選項 5/10/20/60 | 點位含 type、日期、原始價、window、確認狀態；未有右側 n 根不得稱已確認；各 window 可獨立顯示 |
+| FR-03 | P0 | 局部高低點：左右各 n 根**有效交易 K 棒**，比較 High/Low；預設選項 5/10/20/60 | 點位含 type、日期、原始價、window、確認狀態；未有右側 n 根不得稱已確認；各 window 可獨立顯示；視窗長度不以日曆日差計算 |
 | FR-04 | P0 | ZigZag：依反轉門檻標記高低點，預設 5%，可調 0.5–30%，常用 2/5/10% | 點位價格對應原始 High/Low；最後暫定點可辨識，確認日與點位日區分；演算法不將未來資料當成即時已知 |
 | FR-05 | P0 | 點擊 K 棒新增 HIGH/LOW、刪除有效點位；支援 H/L/D | HIGH 取當日 High，LOW 取 Low；刪除後不再顯示或匯出為有效點；不改動 OHLC；無效日期及無目標不修改資料 |
 | FR-06 | P0 | 復原與衝突處理：Z/Ctrl+Z、最多 30 步（原型設定）；狀態一致 | 完整復原一次成功操作（設定、增刪、補點等），手動點不被無聲覆蓋；重新載入／重設前告知將丟失哪些修改 |
@@ -49,4 +49,4 @@
 - 跨瀏覽器／跨工作階段保存、XLSX、券商 API、trading_report 整合列 P2；本版不自行指定正式資料庫。
 
 ## 5. 治理與核准
-本 PRD 是產品需求唯一權威。D07（T03/M02：P0 yfinance、台股 `.TW/.TWO/^TWII`、`period=6mo/1y/2y/3y`、`interval=1d`、`auto_adjust=False`、`adjustment_mode=raw`、`exchange_tz=Asia/Taipei`）已於 2026-11-29 由 Owner 核准；D01、D04 等仍待核准。依 [Workflow](../DEVELOPMENT_WORKFLOW.md)、[TDD](../test/TDD.md)、[Integrity](../AGENT_INTEGRITY.md) 執行。產品規格草案不是實作授權。
+本 PRD 是產品需求唯一權威。D07（T03/M02：P0 yfinance、台股 `.TW/.TWO/^TWII`、`period=6mo/1y/2y/3y`、`interval=1d`、`auto_adjust=False`、`adjustment_mode=raw`、`exchange_tz=Asia/Taipei`）已於 2026-11-29 由 Owner 核准。**D08（有效交易 K 棒序列）** 已於 2026-11-29 由 Owner 核准：技術分析／波段／均線等均以有效交易 K 棒為基礎，不以日曆日連續計算；經可信來源確認的非交易日不得形成有效 K 棒。D01、D04 等仍待核准。依 [Workflow](../DEVELOPMENT_WORKFLOW.md)、[TDD](../test/TDD.md)、[Integrity](../AGENT_INTEGRITY.md) 執行。產品規格草案不是實作授權。
