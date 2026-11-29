@@ -115,3 +115,15 @@ K 線使用 Plotly，交易日 category 軸；可顯示兩種自動點位、編�
 - 原型是輸入參考，不納入正式 import、lint 或 coverage 逃避；T01 確認 input/ 受 gitignore 及工具掃描隔離。若工具掃描到原型，移至 Owner 核准的唯讀參考位置，不改品質門檻。
 - [待決策](DECISIONS_AND_HANDOFF.md) 尚未核准；[待驗證登記](../VERIFICATION_PENDING.md) 是唯一正式列管處。日常 TDD 可用 tmp_path；真實交易 UAT 僅經授權的隔離副本，禁止正式 DB 讀寫。
 - 實際 CI 行為以 .github/workflows/pytest.yml 為準；本機工具、Independent CR、UAT 與 Merge 授權分開。
+
+## 11. T02 Owner 裁示附記（2026-11-29；不改寫上表歷史草案）
+
+下列為 Owner 針對 T02 的範圍與單位裁示，實作見 `src/app/domain/`：
+
+1. **AnalysisConfig／EditCommand** 納入 M01 資料契約；不包含編輯／undo／補點引擎。
+2. **WaveRow** 納入結構契約；不等於 T14 波段功能開工。
+3. **ZigZag `threshold`**：內部小數比例（0.5%→`0.005` … 30%→`0.30`）；不得與百分數字面混用。
+4. **`change_pct`／`retrace_pct`**：單位詞彙尚未鎖定；不得自動套用 threshold 規則（見 `VERIFICATION_PENDING` VP-017）。
+5. **空 `MarketSnapshot.bars`**：不得虛構 OHLC；本輪契約要求 `actual_start`／`actual_end` 為 `null`，並以 `quality_flags` 標記（行情成功語意仍屬 T03／VP-018）。
+6. **`snapshot_id`**：T02 僅接受不透明字串；不發明內容雜湊協定（生成屬 T03）。
+7. **CostPolicy**：可表示 SPEC 討論之 method 標籤；`owner_approved` 區分「資料可表示」與「正式損益核准」；D01／D04 仍未核准。

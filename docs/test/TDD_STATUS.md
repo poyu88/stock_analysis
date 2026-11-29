@@ -1,10 +1,51 @@
 # TDD Status｜股票分析專案
 
-本檔只記真實執行結果。Commit：`NOT_COMMITTED`（本輪未授權 Commit）。
+本檔只記真實執行結果。
 
 ---
 
-## 現況摘要（2026-11-29 最終修復後；非改寫歷史）
+## T02 現況摘要（2026-11-29；含 Owner Review Remediation）
+
+| 項目 | 值 |
+|---|---|
+| Branch | `feature/t02-data-contracts`（起點 `5a34bd0…`） |
+| Commit | **`NOT_COMMITTED`**（Owner 尚未授權 Commit） |
+| 測試檔 | `tests/test_domain_models.py`（合成資料；非真實行情／UAT） |
+| 全庫 pytest（Remediation 後） | **61 passed**；branch cover **87.91%** |
+| ISO（無私有原型副本） | **60 passed + 1 skipped**（skip＝原型 SHA；≠完整性 PASS） |
+| 第三方業務依賴 | 無新增 |
+| Findings | OR-T02-N1～N4 → **READY_FOR_REREVIEW**（見 `OWNER_REVIEW_T02_FINDINGS.md`） |
+
+### T02 初始實作工具回歸（歷史保留）
+
+| 檢查 | Command | Exit Code | Status | Evidence |
+|---|---|---|---|---|
+| Sync | `uv sync --locked --dev` | 0 | PASS | `…/20261129_t02_data_contracts/evidence/EV-T02-UV-SYNC.txt` |
+| Lint | `uv run --locked ruff check .` | 0 | PASS | `EV-T02-RUFF-CHECK.txt` |
+| Format | `uv run --locked ruff format --check .` | 0 | PASS | `EV-T02-RUFF-FORMAT.txt` |
+| Mypy | `uv run --locked mypy` | 0 | PASS | `EV-T02-MYPY.txt` |
+| pytest＋branch cov | `uv run --locked pytest` | 0（**54 passed**；86.32%） | PASS | `EV-T02-PYTEST.txt` |
+
+### T02 初始 TDD 筆記（真實；分類更正）
+
+| 步驟 | 說明 | 狀態／分類 |
+|---|---|---|
+| 初始化失敗 | `app.domain` 不存在 → collect `ModuleNotFoundError` | **import／模組尚未建立**（保留真實輸出；**不**宣稱完整行為 RED） |
+| GREEN | 新增 domain 套件；既有契約測試通過 | PASS |
+| REFACTOR | StrEnum、JSON、Date 別名等 | PASS |
+| REGRESSION | 當時全庫 54 passed | PASS |
+
+### T02 Owner Review Remediation TDD（OR-T02-N1／N2／N4；真實行為 RED）
+
+| 步驟 | 說明 | Evidence | 狀態 |
+|---|---|---|---|
+| RED | 缺 `bar_idx` → `KeyError`；`bool("false")` 寬鬆通過；非法 Enum → `ValueError` | `…/20261129_t02_or_remediation/evidence/EV-OR-T02-RED-BEFORE.txt` | FAIL（預期） |
+| GREEN | `_require_field`／`_require_bool`／`_require_enum` 最小修復 | 程式 diff | PASS |
+| REGRESSION | DEV 61 passed；ISO 60p+1s；ruff／format／mypy 0 | `EV-OR-T02-*` | PASS |
+
+---
+
+## T01 現況摘要（2026-11-29 最終修復後；歷史保留）
 
 ### 目前有效測試清單（`pytest --collect-only`）
 

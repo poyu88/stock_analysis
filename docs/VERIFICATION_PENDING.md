@@ -20,6 +20,13 @@
 | VP-013 | Manifest 外部相容 | 取得可信 consumer/schema 並驗證 | PENDING | 未知外部消費者；overall DEPRECATED | template | 不修改模板；若使用外部 consumer 再驗證 |
 | VP-014 | 備份與暫存根 | Owner 指定唯一根、路徑核對 | PASS | Backup=`...\ _private_backups`；Temp=`...\ _temp`；子目錄 `stock_analysis` 已用 | BACKUP_INDEX | 維持單一根；不自建第二根 |
 | VP-015 | 公司行動/行情口徑 | D07及 D01/D04 核准且有權威來源 | PENDING | 未核准或取得可信資料 | SPEC §4/7 | 核准並提供對帳及行情口徑 |
+| VP-017 | WaveRow `change_pct`／`retrace_pct` 單位 | SPEC 明確單位（比例 vs 百分數）並有獨立預期 | PENDING | Owner 已鎖定 ZigZag threshold 為內部小數；**未**將同一規則套用至 wave 百分比欄 | SPEC §2 WaveRow；T02 tests 僅驗證有限浮點 | Owner 裁示單位後更新契約／測試 |
+| VP-018 | 空 Snapshot 與行情成功語意 | 空 bars 是否可稱為查詢成功；與 provider 錯誤區分 | PENDING | T02 契約：空 bars ⇒ `actual_start`/`actual_end` 為 null＋quality_flags；**不**虛構日期／價格；不宣稱抓價成功 | `MarketSnapshot` 驗證；EV-T02-* | T03 provider 定義成功／空／失敗對應 |
+| VP-019 | CostPolicy 字面值完整詞彙 | fee_mode／corporate_action_policy／PnlRow.calculation_status 受控詞彙 | PENDING | T02 僅保留非空字串＋可表示之 CostMethod 標籤；D01 未核准 | `CostPolicy`／`PnlRow` | D01 核准後鎖定詞彙 |
+| VP-020 | T02 遠端 CI／Independent CR（總覽） | 見 VP-020a／VP-020b 分項 | PENDING（總覽） | 不得用單一 PASS 合併 CI 與 CR；Owner Re-Review ≠ Independent CR | 分項列 | 分別追蹤 a／b |
+| VP-020a | T02 遠端 CI（Feature／PR） | 對應 Feature Head SHA 之必要 Jobs SUCCESS | PENDING | Push／PR 後依實際 Actions 更新；不得用 T01 CI 冒充 | Closeout 報告／Actions URL | Push／PR 後核對 |
+| VP-020b | T02 Independent CR | Independent CR 結論；無未關閉阻擋 Finding | PENDING | Owner Re-Review ≠ Independent CR | `OWNER_REVIEW_T02_FINDINGS.md` | Owner 指派 Independent Reviewer |
+| VP-021 | ZigZag threshold 上下界（資料契約欄位） | 內部比例 0.005–0.30 與 PRD FR-04「可調 0.5–30%」一致；越界拒絕可驗證 | **PASS**（契約欄位） | Owner 接受 PRD FR-04 範圍適用於 ZigZag threshold 契約欄位；實作 `_validate_threshold`＋越界測試（如 `Decimal("5")` 拒絕）；**≠** D02 演算法政策核准 | PRD FR-04；`models.py`；`test_analysis_config_rejects_percent_scale_threshold`；Owner Closeout 裁示 | 演算法行為仍見 VP-004／D02 |
 
 ## Historical FAIL（不覆寫）
 
