@@ -1,0 +1,55 @@
+# 08｜待決策、開發界線與交接
+
+## 1. 決策登錄（全部為草案，非使用者核准）
+
+| ID | 擬議方案 | 影響與解除條件 |
+|---|---|---|
+| D01 | 原型移動平均成本毛額模式；不含手續費、稅及股利；未指定 FIFO | 使用者核准成本法、費稅、精度及會計口徑；正式 PnL UAT PENDING |
+| D02 | 固定窗完整視窗、平台等值候選保留；ZigZag 同 K 棒歧義採原型新極值優先並標示 | 確認平台、邊界、恰門檻、日內順序政策；核准演算法行為 |
+| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態 | 確認同日替換、相鄰衝突、補點策略及門檻重算政策 |
+| D04 | 交易 CSV 統一契約；完整歷史或明示期初；無正式對帳資料 | 提供真實交易/期初、同日順序、公司行動及可信對帳資料；不得自行假設零期初 |
+| D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB | 確認部署、跨工作階段保存需求、效能門檻；若整合 trading_report 須另授權 |
+| D06 | P1 原型功能保留追蹤，可在核心驗收後逐步交付 | 確認 P1 是否為首版發布必要項；不得以 P0 PASS 代替 P1 驗收 |
+| D07 | yfinance 日線、未調整價；不宣稱即時/券商權威行情 | 實際資料可得性與品質、來源使用限制、交易日曆及驗收快照確認 |
+
+## 2. 初始交接
+
+- 設計文件已生成；T01 已於本機獨立 repo 導入骨架（見下「T01 交接」）。
+- T02–T17 仍 NOT_STARTED；產品驗收多為 PENDING；無行情下載／無正式交易對帳。
+- 來源檢查：2545 行、SHA-256，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
+- D01–D07 仍未全部核准；不可假定已生效。
+
+### T01 交接（2026-11-29）
+
+```text
+Task ID: T01
+Status: COMPLETE_PENDING_OWNER_REVIEW (local tools PASS; no Commit/CR/CI)
+Repo / branch / HEAD: C:\Users\billh\python_test\stock_analysis / master / UNBORN (no commits)
+Governance version: 1.1.0-template @ 9bb9cb2a8bb4689533c4b1a3cbf517f2af1fb704 (tag v1.1.0)
+Authorized scope / prohibited actions: T01 only; no Commit/Push/remote/PR/Tag; no T02+; no market download
+Modified files / untracked files: entire tree untracked (first commit not authorized)
+Commands actually executed: uv python install 3.11; uv lock; uv sync --locked --dev; ruff; mypy; pytest
+Results / evidence path / source checksum: _private_backups\stock_analysis\20261129_t01_bootstrap\evidence\; ZIP 1da502…; PY 767574…
+Acceptance ID and judgment: T01 init sub-items PASS locally; full V14 PENDING; historical import FAIL retained
+Pending / blocked / owner / unblock condition: VP-001b/010/011…；Independent CR；Git Commit；Private GitHub
+Next authorized step: Owner Review → Independent CR and/or Commit authorization; then T02
+```
+
+## 3. 交接紀錄模板（每次執行後由 Agent 據實填寫）
+
+```text
+Task ID:
+Status:
+Repo / branch / HEAD:
+Governance version:
+Authorized scope / prohibited actions:
+Modified files / untracked files:
+Commands actually executed:
+Results / evidence path / source checksum:
+Acceptance ID and judgment:
+Pending / blocked / owner / unblock condition:
+Next authorized step:
+```
+
+## 4. 治理對齊後的交接
+本輪只修改文件。工程未完成項登記 [VERIFICATION_PENDING](../VERIFICATION_PENDING.md)；任務 NOT_STARTED 是進度而非驗收狀態。來源靜態診斷為歷史紀錄，沒有重跑原型。

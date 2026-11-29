@@ -1,0 +1,106 @@
+# Independent CR｜股票分析專案
+
+---
+
+## Owner Review（2026-11-29）— 歷史保留
+
+| 欄位 | 內容 |
+|---|---|
+| Reviewer | Owner Review（證據核對；**≠** 自動關閉 VP-010） |
+| 範圍 | 工作樹 `stock_analysis`；UNBORN `master`；`NOT_COMMITTED`；無 remote |
+| 結論 | **PASS WITH NOTES** |
+| 本輪複驗（Owner） | ruff／format／mypy／pytest exit 0；25 passed；branch cover 92.31% |
+
+### Findings（原始）
+
+| Finding ID | Severity | File | Line | Evidence | Violated Rule | Risk | Required Fix | Verification Method |
+|---|---|---|---|---|---|---|---|---|
+| CR-01 | Important | `tests/test_package_bootstrap.py` | 49（修復前） | `assert prototype.is_file()` vs gitignore | 缺失私有產物 ≠ 強制 PASS；CI 可重現性 | Push／CI 必紅 | 結構斷言 vs 私有契約分離 | 無原型環境 pytest |
+| CR-02 | （後續） | `docs/test/TDD_STATUS.md` | — | 測試名／數量與現況不一致 | 文件誠信 | 審查誤判 | 歷史／現況分節；對照表 | 文件複審 |
+| CR-03 | （後續） | `tests/test_package_bootstrap.py` | unavailable 測試 | 內聯 raise 未呼叫 `load_private_text` | 測試須驗證真實 SUT | 假性覆蓋 | 真呼叫或沿用既有 loader 測試 | 程式／契約複審 |
+
+### NOTES（非阻擋；歷史）
+
+1. 品質證據宜標 `exit=`。
+2. 曾有 `cpython-312.pyc`；runtime 3.11.18。
+3. 繼承 `TDD.md` demo／hello 原文保留。
+
+---
+
+## CR-01 Remediation Reply（歷史：READY_FOR_REREVIEW）
+
+| 欄位 | 內容 |
+|---|---|
+| Status by implementer (historical) | **READY_FOR_REREVIEW** |
+| Evidence | `_private_backups/stock_analysis/20261129_cr01_remediation/evidence/` |
+
+---
+
+## CR-01 Resolution（局部複審）
+
+| 欄位 | 內容 |
+|---|---|
+| Finding ID | CR-01 |
+| Original Severity | Important |
+| Resolution | **RESOLVED** |
+| Reviewer Conclusion | **PASS WITH NOTES**（局部複審） |
+| Owner Acceptance | 2026-11-29 |
+| Remediation Evidence | `20261129_cr01_remediation/evidence/`（含修復前 ISO FAIL） |
+| Scope limit | 局部 ≠ 完整 T01 Independent CR（當時） |
+
+---
+
+## CR-02 Remediation Reply（歷史：READY_FOR_REREVIEW）
+
+| 欄位 | 內容 |
+|---|---|
+| Finding | TDD_STATUS 歷史與現況測試名／數量混淆 |
+| Fix | 新增「現況摘要」；歷史區段保留原文；對照表 |
+| Status by implementer (historical) | **READY_FOR_REREVIEW** |
+
+---
+
+## CR-03 Remediation Reply（歷史：READY_FOR_REREVIEW）
+
+| 欄位 | 內容 |
+|---|---|
+| Finding | 內聯 raise 未呼叫 `load_private_text` |
+| Fix | 移除無效測試；沿用 `test_private_fixture_loader.py` |
+| Status by implementer (historical) | **READY_FOR_REREVIEW** |
+
+---
+
+## T01 Final Independent CR（完整複審；Owner 接受）
+
+| 欄位 | 內容 |
+|---|---|
+| Reviewer | Independent CR Reviewer（T01 Final Independent CR Report） |
+| Review Date | 2026-11-29 |
+| Review Scope | T01 專案初始化／母版繼承／bootstrap／CR-01～03 修復；**不含**業務功能／遠端 CI／正式 UAT |
+| Reviewed Worktree Fingerprint | content SHA-256 `c26fd7f7fd9bea8ef17fe7e3d01a1079c41c09d0464a2bc4e05406075d14b383` |
+| Manifest Reference | `_private_backups/stock_analysis/20261129_t01_final_remediation/evidence/WORKTREE_MANIFEST.md`（78 included／3 ignored；**歷史基準，不覆寫**） |
+| DEV Verification Evidence | `EV-FINAL-DEV-*`（sync／ruff／format／mypy／pytest exit 0；26 passed；cover 92.31%） |
+| ISO Verification Evidence | `EV-FINAL-ISO-*`（exit 0；25 passed、1 skipped；非 GitHub CI） |
+| Findings（裁決） | 見下表 |
+| Final Independent CR Verdict | **PASS WITH NOTES** |
+| Owner Acceptance | 2026-11-29；本輪 Closeout 正式接受 |
+| Remaining Non-blocking Notes | CR-02-N1（文件名對照已修正）；CR-04（gitignore／reference 排除；Owner 接受現階段 OPEN） |
+
+### Findings 複審裁決（完整 T01）
+
+| Finding ID | Resolution | Notes |
+|---|---|---|
+| CR-01 | **RESOLVED** | 結構／私有完整性分離；修復前 FAIL 保留 |
+| CR-02 | **RESOLVED WITH NOTE** | 歷史／現況分節完成；見 CR-02-N1 |
+| CR-03 | **RESOLVED** | 無效內聯 raise 已移除；契約沿用母版 loader 測試 |
+| CR-02-N1 | Non-blocking Note | 舊名 `test_prototype_reference_is_outside_app_package` → 新名 `test_prototype_reference_path_is_outside_app_package`（非「同名函式」） |
+| CR-04 | **OPEN**（非阻擋） | `input/*` 使 `input/reference` 下原型／README／`.gitkeep` 皆被 ignore；Owner 接受現階段不改 `.gitignore`、不提交原型 |
+
+**阻擋性 Finding：無。**
+
+### 工程驗收 vs CR 三態（防混用）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** |
+| VP-010（工程四態） | **PASS**（完整 T01 Independent CR 已符合既定條件；見 `VERIFICATION_PENDING.md`） |

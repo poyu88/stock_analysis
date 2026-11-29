@@ -1,0 +1,58 @@
+# VALIDATION_PLAN｜股票分析驗證計畫
+
+文件狀態：DRAFT；本次未執行原型、下載行情、啟動 Dash 或跑 pytest。唯一實際檢查為來源靜態閱讀及 Python compile 診斷，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
+
+## 1. 測試分層
+
+- Unit：純函式、資料契約、指標、點位、編輯、波段、交易、損益及 CSV。
+- Integration：provider 替身、session revision、圖/表/匯出同源、交易與點位分離；不依賴網路。
+- UI：實際瀏覽器點 K 棒、H/L/D/Z、縮放、輸入框焦點、刷新及下載。
+- UAT：使用經授權、固定來源的行情快照與實際交易/期初部位，比對原始資料及獨立計算。真實資料未提供時維持 PENDING。測試替身及公式推導的人工案例只屬 unit 層，不能當真實成交或對帳證據。
+
+## 2. 驗收矩陣
+
+| 驗收 ID | 對應 | 案例與預期（待執行） |
+|---|---|---|
+| V01 | FR-01 | 指定有效股票與區間；實際行情日期/欄位/值對來源快照；錯誤股票與斷網時不改 committed snapshot |
+| V02 | FR-02 | K 線 OHLC 與快照同值、日期順序、週末無假 K 棒、縮放正常 |
+| V03 | FR-03 | 公式推導的短序列驗證左右 n 根、等高、尾端、同日雙點；未滿完整窗不確認 |
+| V04 | FR-04 | 已知人工轉折序列、恰好門檻、初始化索引、空集合、同日歧義與暫定末點 |
+| V05 | FR-05 | HIGH/LOW 取真實 High/Low；刪除後不復活；兩個同型手動點與無中間 K 棒時提示衝突 |
+| V06 | FR-06 | 增刪/門檻/補點後 undo 一步，參數與點位同步；空 history、非法點擊、過期 revision 不提交 |
+| V07 | FR-07 | CSV BOM、固定欄位、空表、排序、精確價格、與目前畫面有效集合/版本一致 |
+| V08 | FR-08 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕 |
+| V09 | FR-09 | 平均成本、部分賣出、清倉、超賣、缺資料及精度；真實對帳需核准成本政策與權威基準 |
+| V10 | FR-09 | PnL trace 與 PnlSeries 逐列相等、正紅負綠、零線、缺值不畫成零、點位增刪不改損益 |
+| V11 | FR-10/11 | 波段數與有效點位對應、回檔分母為零、少於兩點、最新暫定標記真實狀態 |
+| V12 | FR-12 | MA/HV 預熱及交叉、指數缺值不 ffill、真實交易與策略訊號不同 |
+| V13 | FR-13 | 局部區間替換、無資料/重疊拒絕、原始 bar_idx、手動操作不被覆寫 |
+| V14 | NFR | import 無副作用、單一 app、lint/test、交易資訊不出現在 log、圖表標記 active query |
+
+## 3. 毛額公式單元檢查（明確標示人工推導，不是實際交易）
+
+以下僅說明已在原型存在的移動平均成本公式；D01 尚未核准，不得據此宣稱正式財務對帳完成。假設零期初且不含費稅：
+
+| 順序 | 操作 | 股數 | 剩餘成本 | 收盤 | 預期未實現損益 |
+|---|---|---:|---:|---:|---:|
+| 1 | 買 100 股 @100 | 100 | 10000 | 110 | 1000 |
+| 2 | 買 100 股 @120 | 200 | 22000 | 115 | 1000 |
+| 3 | 賣 50 股 @130 | 150 | 16500 | 100 | -1500 |
+| 4 | 賣 150 股 @105 | 0 | 0 | 105 | 0 |
+
+這是公式示意，不是券商交易、golden dataset 或已執行結果；超賣應拒絕並無新結果，不能以 0 損益掩蓋錯誤。測試預期須獨立於受測函式計算，不可從實際輸出反推預期。
+
+## 4. 正式品質檢查（母版，逐項記錄）
+```powershell
+uv sync --locked --dev
+uv run --locked ruff check .
+uv run --locked ruff format --check .
+uv run --locked mypy
+uv run --locked pytest
+```
+pytest 依 pyproject.toml 包含 app branch coverage 80%；不得降低範圍或門檻。局部 pytest 用於 RED/GREEN，不替代完整 regression；若全域 coverage 阻礙局部診斷，記錄工具原始結果，不把診斷當正式驗收。每個命令各記 Command、Exit Code、Summary、Status、Evidence；TDD_STATUS 只追加真實執行結果。CI 以 YAML 及對應 SHA 實際 jobs 為準。
+
+## 5. 工程驗收四態與角色
+依 Integrity：PASS（有效執行且符合）；FAIL（已有效驗證且不符合）；PENDING（缺規則、可信資料、環境、授權或有效結果）；N/A（有書面不適用依據）。任務進度、工具原生 NOT_RUN/BLOCKED、CR 三態、Backlog 狀態皆非此四態。必要驗證 PENDING 或 FAIL 時不得宣稱全部完成；不設 VALIDATION_PASS 或 Overall 聚合器。缺口寫 VERIFICATION_PENDING，已證實 FAIL 不可降級或覆寫。獨立 CR 由非實作 Agent 執行；UAT 由 Owner 或其授權者裁決；本機全綠不代替兩者或 CI。合成資料僅用於核准契約單元測試，獨立推導預期，不以 SUT 自身輸出當唯一 oracle。
+
+## 6. 隔離與證據
+日常 TDD 使用 tmp_path 或隔離工作區；真實資料 UAT 使用 `data/uat/stock_analysis/` 與 `output/uat_stock_analysis/`，正式或敏感驗收優先 clean clone 或適當隔離。檢查外部路徑、環境變數、venv、私人測資與輸出；clone/worktree 非 OS 沙箱。不直接操作正式資料。Owner 指定唯一 Backup Root／Temp Root；長期保存 CR/RCA、證據、SHA-256、索引，不備份可重建環境；無授權不建立根目錄、不刪除來源、不覆寫證據。

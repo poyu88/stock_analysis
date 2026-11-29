@@ -1,0 +1,117 @@
+# SPEC｜股票分析技術規格（v0.2.0-draft）
+
+## 1. 架構選擇
+
+保留原型的 Python、pandas、NumPy、SciPy、yfinance、Plotly、Dash。採分層架構 + 小型 provider 介面 + 純函式；不引入微服務或正式資料庫。Python 3.11、uv、hatchling；沿用母版 `src/app` 可安裝套件及 `import app`。業務依賴由 T01 實測並經授權更新 pyproject.toml／uv.lock；不預填未核實版本。Ruff、Mypy strict、pytest 及 branch coverage 80% 為正式基準。單一 `create_app()`，啟動與 import 分離。
+
+```text
+stock_analysis/
+├── pyproject.toml
+├── src/app/
+│   ├── domain/       # models.py, errors.py, contracts.py
+│   ├── market/       # provider.py, yahoo.py, normalize.py
+│   ├── analytics/    # indicators.py, extrema.py, zigzag.py, waves.py
+│   ├── editing/      # commands.py, reconcile.py, session.py
+│   ├── portfolio/    # trades.py, cost_policy.py, unrealized.py
+│   ├── visualization/ # kline.py, pnl.py, scatter.py
+│   ├── exporting/    # pivots_csv.py, waves_csv.py
+│   ├── application/  # services.py, view_model.py
+│   ├── ui/           # layout.py, callbacks.py, assets/hotkeys.js
+│   └── __main__.py
+├── tests/           # test_*.py；support/ 嚴格型別；分層子目錄按需求建立
+├── hooks/           # 母版 L3 輔助，不新增框架
+├── docs/{prd,spec,test,audit,tasks}/
+├── input/           # 私有來源原型保留於 gitignore 範圍，不執行
+├── data/            # 資料；UAT 使用 data/uat/<主題>/
+└── output/          # 匯出；UAT 使用 output/uat_<主題>/
+```
+
+## 2. 資料契約（草案）
+
+資料表可用 DataFrame，邊界使用 dataclass/typed model 驗證，轉 JSON 時將 NaN 轉 null。日期用 ISO YYYY-MM-DD（交易所本地日），價格欄原始值不可乘圖形偏移。空表亦保留固定 schema。
+
+| 型別 | 欄位與限制 |
+|---|---|
+| MarketQuery | ticker, period, interval=1d, auto_adjust=false |
+| MarketSnapshot | snapshot_id, ticker, exchange_tz, currency, provider, fetched_at(UTC), actual_start/end, adjustment_mode, bars, quality_flags；ID 由行情內容與查詢口徑識別 |
+| Bar | date, bar_idx(0起連續交易列序), open, high, low, close, volume?(原型部分省略)；OHLC 有限正值且 low<=open/close<=high |
+| AnalysisConfig | method=LOCAL_EXTREMA/ZIGZAG/HYBRID, window 或 threshold(內部 0.05，UI 5%), override_ranges, algorithm_version |
+| Pivot | pivot_id, ticker, snapshot_id, series_id, date, bar_idx, type=HIGH/LOW, price, source=AUTO/MANUAL/AUTO_FILL/LOCAL_OVERRIDE, status=CONFIRMED/PROVISIONAL/MANUAL, confirmed_at_date(nullable), window(nullable), threshold(nullable), algorithm_version |
+| EditCommand | command_id, expected_revision, series_id, operation=ADD/REMOVE/UNDO/RESET/RECONFIGURE, date 或 pivot_id, type(ADD), timestamp；不得自行傳成交價 |
+| Session | active_query, snapshot_id, config, auto_pivots, edit_events/tombstones, effective_pivots, history<=30, revision, optional trade_batch_id；互不共享使用者可變狀態 |
+| Trade | trade_id, ticker, trade_date, sequence 或可信成交時間, side=BUY/SELL, shares(正整數股), price(正 Decimal), fee?(Decimal), tax?(Decimal), currency=TWD, source_row_id |
+| OpeningPosition | ticker, as_of(首根交易日前的持倉截止), shares>=0, total_cost>=0, cost_method, provenance；零持倉也須明確聲明或由完整流水證明 |
+| CostPolicy | policy_id, method, fee_mode, corporate_action_policy, currency, rounding_display；未核准不可標示正式損益 |
+| PnlRow | date, ticker, shares, average_cost(nullable 若無持股), remaining_cost, close, market_value, unrealized_pnl, policy_id, calculation_status |
+| WaveRow | series_id, start/end pivot_id, start/end date, prices, direction, price_change, change_pct, bars, retrace_pct(nullable), status |
+
+序列 ID 包含股票、分析方法及參數設定；單次 snapshot/revision 內 pivot_id 唯一。跨重抓不盲目沿用 bar_idx 或 ID；人工覆寫以股票、方法／序列、日期與類型的語意鍵匹配，須檢查新資料是否有效。
+
+## 3. 建議服務介面（示意，非已實作）
+
+```python
+fetch_snapshot(query, provider) -> MarketSnapshot
+detect_local_extrema(snapshot, window) -> PivotSet
+detect_zigzag(snapshot, threshold) -> PivotSet
+apply_edit(session, command, snapshot) -> EditResult
+build_waves(pivots) -> WaveTable
+validate_trades(rows, snapshot, opening) -> TradeBatch
+calculate_unrealized(snapshot, trade_batch, opening, policy) -> PnlSeries
+build_kline_figure(snapshot, pivots, indicators=None) -> Figure
+build_pnl_figure(snapshot, pnl) -> Figure
+export_pivots_csv(committed_session) -> ExportResult
+```
+
+失敗回傳結構化錯誤（code、message、affected rows、是否可重試）；不以全零或空白假裝成功。舊 committed session 在查詢失敗時保留，畫面顯示載入失敗及目前股票；只以 active_query 標記圖表與匯出。
+
+## 4. 行情與指標
+
+- provider adapter 使用 `auto_adjust=False` 與指定 interval；處理單層與 MultiIndex 欄位、正確選取 ticker，不盲目丟棄層級。檢查欄位、日期、排序、重複及 OHLC 範圍。資料不完整不自行填造 K 棒。缺交易日的判斷須有交易日曆或可信資料來源；無法判定則標示缺口未知。
+- MA5/MA20 為收盤簡單移動平均；Log_Return=ln(Close_t/Close_t-1)，HV20=最近20筆 log return 的樣本標準差（ddof=1）×sqrt(252)。預熱不足保留 null。黃金／死亡交叉沿用原型，但只是訊號。
+- ^TWII 顯示其真實 OHLC，以個股交易日對齊，無資料位置留空。禁止以 ffill 合成大盤 K 棒（原型 L135）。
+
+## 5. 局部極值與 ZigZag
+
+- Local Extrema：完整左右各 n 根才可確認；High >= 全視窗 High 或 Low <= 全視窗 Low（來源使用 >=/<=），等價平台如何呈現列 D02；建議保留所有等值候選並標示，不強制交替。尾端可選不顯示或暫定；首端無完整左窗不標為已確認。確認日為右側第 n 根交易日。
+- ZigZag：上升趨勢追蹤最高 High，跌至 peak*(1-p) 確認高點；下降趨勢追蹤最低 Low，升至 trough*(1+p) 確認低點。維護分離 high_idx/low_idx 避免初始化錯配。空資料與單根回傳明確空／未確認結果。
+- 同 K 棒同時創新極值及觸發反轉：OHLC 無法知道先後；建議延續原型分支優先採創新極值、記錄 ambiguity flag，不宣稱日內順序；此規則需核准（D02）。確認點不回填為當時已知交易訊號。末點若無反轉確認，status=PROVISIONAL。
+- HYBRID：主幹及區間局部門檻分離；區間採含起迄、依交易日切片，維持原始 bar_idx。建議重疊區間拒絕、少於三根拒絕、不無聲刪主幹；合併後執行一致性檢核。屬 P1。
+
+## 6. 點位編輯、衝突與復原
+
+1. UI 明確選擇序列及模式；點擊日期從該 snapshot 讀 High/Low。點擊感應 trace 只傳識別資訊，不當成價格來源。
+2. 以 immutable auto set + manual event log + tombstone 派生有效點位；删除僅作用目標序列與點位，禁止同一語意鍵於自動補點時復活。Local Extrema 可同日 HIGH/LOW；ZigZag 單序列一日最多一點（同日衝突須明示替換）。
+3. ZigZag 必須高低交替；兩相鄰同型點之間可從嚴格中間交易日取反向極值（同價建議取最早交易日），補點標記 AUTO_FILL；不得取已刪點。無合法中間點、兩個手動點衝突、或相反型點價格方向不合理時，拒絕或提示使用者確認調整，保留原 committed state。不得靜默丟棄人工點。這是擬議的安全改進，非原型現有行為（D03）。
+4. 調整門檻時重新生成 auto set；對既有手動事件提供保留／重設選擇（建議保留並檢核；無法匹配列衝突）；不可靜默清空。更換股票／區間先提示未匯出變更。undo 恢復整個 revision（含 config、事件與補點），不只 pivot list。
+5. 使用 expected_revision 防止過期 click 重覆套用；變更成功後 graph/table/export 一律使用新 revision；無效操作不推入歷史。P0 使用本機單頁 session；重新整理可能丟失，須提示並提供匯出；長期保存列 P2。
+
+## 7. 未實現損益引擎
+
+資料來自交易紀錄與期初持倉，不得從 ZigZag、MA 交叉或範例交易推導。暫定原型的移動加權平均（毛額、不含費稅，待 D01 核准）；若需 FIFO，另設 CostPolicy 實作，不暗中替換。
+
+以 Decimal 保存股數對應的成交價與剩餘成本 C，逐日先依明確順序套用當日成交，再以收盤價評價：
+
+- BUY q：Q'=Q+q，C'=C+q×price（毛額模式）。
+- SELL q：若 q>Q，拒絕；若 q=Q，Q'=C'=0；否則 Q'=Q-q，C'=C×(Q-q)/Q（保留高精度，剩餘成本為主，不反覆用展示均價計算）。
+- average_cost=C/Q（Q>0），market_value=Q×Close，unrealized_pnl=market_value-C；Q=0 則市值/損益為0、平均成本=null。
+- 當日有多筆交易必須有可信順序。非交易日交易、跨 ticker、重複 ID、超賣、缺期初、缺收盤或未處理公司行動須列出問題並阻擋受影響範圍正式結果；不可跳過交易、假填 0 或直接 `max(0,shares-sell)`。
+- 計算不得自動納入已實現損益、股利或費稅；毛額模式明顯標籤；正式精度及成本政策由使用者核准。區間前交易可用完整歷史回放或可信期初部位解決。若資料不足，行情與點位仍可獨立使用。
+
+## 8. 圖表與匯出
+
+K 線使用 Plotly，交易日 category 軸；可顯示兩種自動點位、編輯序列、買賣訊號或真實交易（樣式區分）。PnL 使用共享日期的下方圖、零線、紅正綠負；不得將 missing 填成 0。波段圖/表共用同一 WaveTable；暫定星號僅由 status 決定。回檔/反彈分母為前一段絕對價差，為零時 null；下跌幅度保留有號數值並明確軸標，與原型一致。
+
+點位 CSV 固定欄序：`ticker,snapshot_id,revision,series_id,method,date,bar_idx,type,price,source,status,confirmed_at_date,window,threshold,algorithm_version`。有效點位按 series/date/type 排序；不包含刪除點，操作事件另外保留於 session。輸出 UTF-8 BOM、ISO 日期、數值非格式化字串、空值空欄；檔名用 active ticker 安全字元及 revision。匯出按目前編輯序列／選定有效序列，顯示範圍，避免圖例隱藏造成誤解。波段 CSV 另有獨立欄位，不混用。
+
+## 9. 整合與安全
+
+單一 Dash layout / callback registration；Application service 集中提交 session，render 僅讀 committed state。可將 `dcc.Store` 用作單使用者 session 容器，但所有輸入重新驗證，不信任 client state 作正式金融紀錄。捷鍵避免輸入框、contenteditable、修飾鍵衝突；不預設公開 server 或 debug。測試採注入 provider，實際行情與實際對帳另列 UAT。新增檔案前檢查 repo/治理；不得操作正式 DB。
+
+## 10. 工程環境及驗證矩陣
+- [PRD](../prd/PRD.md) 管產品範圍；本 SPEC 管契約；[MODULE_DECOMPOSITION](MODULE_DECOMPOSITION.md) 管模組責任；[VALIDATION_PLAN](../test/VALIDATION_PLAN.md) 管 V01–V14 計畫；不得複製第二份規格。
+- Python 3.11、PEP 8/257、100 字元、Google Style 公開 docstring、型別標註。Mypy strict 適用 src、hooks、tests/support；第三方型別缺口採精準處理，未決記 PENDING，不用全域 ignore。
+- 保留母版 Ruff 選規、pytest branch coverage 80%（app）、CI jobs；只增加實際業務依賴。禁止 pip、poetry、conda、requirements.txt；禁止新增品質聚合器。
+- 目錄為目標草案：依功能逐步建立，不預建空套件或多餘抽象；單元測試置 tests/test_*.py 為預設，若分層子目錄需確認現有 Ruff 豁免的適用範圍。
+- 原型是輸入參考，不納入正式 import、lint 或 coverage 逃避；T01 確認 input/ 受 gitignore 及工具掃描隔離。若工具掃描到原型，移至 Owner 核准的唯讀參考位置，不改品質門檻。
+- [待決策](DECISIONS_AND_HANDOFF.md) 尚未核准；[待驗證登記](../VERIFICATION_PENDING.md) 是唯一正式列管處。日常 TDD 可用 tmp_path；真實交易 UAT 僅經授權的隔離副本，禁止正式 DB 讀寫。
+- 實際 CI 行為以 .github/workflows/pytest.yml 為準；本機工具、Independent CR、UAT 與 Merge 授權分開。
