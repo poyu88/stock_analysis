@@ -7,7 +7,7 @@
 | VP-001 | 母版導入／目標 repo | 核對來源 SHA、規範版本、實際設定與路徑 | PASS（本機導入） | 本機已於 `C:\Users\billh\python_test\stock_analysis` 導入 pin SHA；**遠端 GitHub／CI 仍未建立** | `docs/audit/TEMPLATE_ADOPTION.md`；`EV-T01-INHERIT-HASH*.txt` | Owner 授權建立 Private remote 後另驗 CI |
 | VP-001b | 遠端 GitHub Actions | 候選 SHA 必要 jobs（ruff／mypy／pytest）SUCCESS | **PASS** | Push `7653bb1…` 觸發 Python CI；Run `46246159328` conclusion=success；jobs ruff／mypy／pytest 皆 success | `https://github.com/poyu88/stock_analysis/actions/runs/46246159328`；私人 `EV-REMOTE-CI-RUN-JSON.txt` | 後續 Commit 須各自查對應 SHA 的 CI；本項僅證明 Initial Commit |
 | VP-002 | 業務依賴與本機工具 | locked sync、各必要工具各有 exit code 及證據 | PASS（工程工具）／PENDING（業務依賴） | 工程工具鏈已 PASS；pandas／yfinance／plotly／dash **尚未**授權安裝 | `EV-T01-UV-SYNC.txt` 等 | 後續任務授權後再 lock／重驗 |
-| VP-003 | 行情真實資料 UAT V01/V02 | 來源快照及逐列一致 | PENDING | 未下載或提供快照；本輪禁止行情下載 | none | Owner 授權行情讀取與隔離快照 |
+| VP-003 | 行情真實資料 UAT V01/V02 | 來源快照及逐列一致 | PENDING（V01 局部） | T03 已完成 12／12 analysis-ready 日期／OHLC 對帳；Volume 仍 PENDING（VP-027）；完整 V01／V02 不得標 PASS | `20261129_t03_d08_rereview_uat` | Volume 單位對帳後再補 V01；V02 待圖表任務 |
 | VP-004 | 極值與 ZigZag V03/V04 | D02 確認且獨立預期測試通過 | PENDING | 邊界/平台/同日規則待核准；未實作 | SPEC §5 | 核准 D02，執行 T04/T05 |
 | VP-005 | 編輯/Undo/CSV V05–V07 | D03 核准，圖表/匯出同 revision | PENDING | 未實作／未核准 D03 | SPEC §6/8 | 核准 D03，T06–T09 |
 | VP-006 | 交易與損益 V08–V10 | 成本口徑及可信真實交易對帳逐日一致 | PENDING | D01/D04 未決，缺交易及期初 | 原型範例非真實證據 | 取得核准成本法、資料與獨立對帳 |
@@ -29,11 +29,11 @@
 | VP-021 | ZigZag threshold 上下界（資料契約欄位） | 內部比例 0.005–0.30 與 PRD FR-04「可調 0.5–30%」一致；越界拒絕可驗證 | **PASS**（契約欄位） | Owner 接受 PRD FR-04 範圍適用於 ZigZag threshold 契約欄位；實作 `_validate_threshold`＋越界測試（如 `Decimal("5")` 拒絕）；**≠** D02 演算法政策核准 | PRD FR-04；`models.py`；`test_analysis_config_rejects_percent_scale_threshold`；Owner Closeout 裁示 | 演算法行為仍見 VP-004／D02 |
 | VP-022 | Snapshot 多根 bar_idx 連續性／日期遞增 | T03 Preflight 確認 SPEC 依據、責任邊界（契約 vs normalize）、缺口處理與測試 | PASS | 已依 Owner 裁示採分層責任 C：Normalizer 生成排序與連續 `bar_idx`；Domain 強化非空集合不變性（遞增唯一日期、0 起連續索引、actual range 對齊）；OR-T03 抽查涵蓋 JSON 反序列化路徑 | `src/app/domain/models.py`；`src/app/market/normalize.py`；`tests/test_domain_models.py`；`tests/test_market_provider.py` | 後續 Independent CR 針對 T03 差異複核 |
 | VP-023 | T02 獨立人工 UAT | 書面確認不適用或完成 UAT | **N/A** | T02 為 M01 資料契約模組：無 UI／無 provider 網路行為／無真實交易路徑；契約子項已由自動化單元測試覆蓋；Owner＋Reviewer 接受不需獨立人工 UAT | PRD／SPEC／T02／VALIDATION_PLAN；`INDEPENDENT_CR.md` §M | **≠** 完整產品 UAT；VP-011 仍 PENDING |
-| VP-024 | T03 遠端 PR CI | 對應 T03 PR Head SHA 之必要 Jobs（ruff/mypy/pytest）SUCCESS | **PASS**（Reviewed Head） | Run `46272387852` 對齊 `8ec1a66…` success；F1 remediation 後若產生新 Head 須另核對 | https://github.com/poyu88/stock_analysis/actions/runs/46272387852 | remediation Commit／Push 後核對新 CI |
-| VP-025 | T03 Independent CR | 獨立 reviewer 完成 Diff 審查；無未關閉阻擋 Finding | **PASS** | Owner 接受 PASS WITH NOTES；阻擋 Finding 無；F1 為後續 UAT Finding | `CR_REPORT_T03.md`；私人 UAT | F1 remediation 後針對性 Re-Review |
-| VP-026 | UAT-T03-F1 非交易日幽靈 K 棒 | 分析就緒入口強制交易日驗證；經確認非交易日不得進入有效 Bars；無 calendar 不得冒充就緒 | **FAIL**（歷史未解除；流程：Remediation Implemented／Awaiting Independent Re-Review＋UAT 複驗） | Owner 已接受 D08 remediation（PASS WITH NOTES）；F1 正式解除仍待固定版本 Re-Review 與 UAT 複驗 | `20261129_t03_real_uat`；`20261129_t03_f1_session_remediation`；`20261129_t03_d08_analysis_ready` | Commit/Push → 新 CI → Independent Re-Review（舊 Head…新 Head）→ 正式 UAT 複驗；**F1 未解除前不得 Merge** |
-| VP-027 | Volume 獨立對帳口徑 | Yahoo vs TWSE/TPEx exact 或具權威單位映射 | PENDING | 真實 UAT 顯示系統性偏低；未擅自調整 | UAT stage_b volume audit | 查明單位／交易範圍後重對 |
-| VP-028 | 長期交易所交易日來源 | 可追溯 TWSE/TPEx／臨時休市來源納入正式 Provider 預設路徑 | PENDING | 本輪僅可注入最小 calendar；未授權第三方日曆套件或長期維運資料集 | D08；`session.py` | Owner 授權資料來源／維運方案 |
+| VP-024 | T03 遠端 PR CI | 對應 T03 PR Head SHA 之必要 Jobs（ruff/mypy/pytest）SUCCESS | **PASS** | D08／UAT Reviewed Head `c6b7c93…`：Run `46280258621` success（ruff／mypy／pytest）；歷史 Run `46272387852` @ `8ec1a66…` 保留 | https://github.com/poyu88/stock_analysis/actions/runs/46280258621 | 若結案文件 Commit 產生新 Head，須另核對該 Head PR CI（僅文件差異可承接） |
+| VP-025 | T03 Independent CR | 獨立 reviewer 完成 Diff 審查；無未關閉阻擋 Finding | **PASS** | 原 CR PASS WITH NOTES @ `8ec1a66…`；D08 Re-Review PASS WITH NOTES @ `c6b7c93…`；Owner 2026-11-30 接受；阻擋 Finding 無 | `INDEPENDENT_CR.md` T03；私人 `CR_REPORT_T03.md`／`CR_REREVIEW_T03_D08.md` | Notes CR-T03-N1～N4／CR-D08-N1～N3 維持 OPEN／非阻擋 |
+| VP-026 | UAT-T03-F1 非交易日幽靈 K 棒 | 分析就緒入口強制交易日驗證；經確認非交易日不得進入有效 Bars；無 calendar 不得冒充就緒 | **PASS** | Owner 接受 F1 Resolution（10／10）；Merge 阻擋解除；**歷史 FAIL 列永久保留** | `20261129_t03_d08_rereview_uat`；`EV-F1-RESOLUTION.md` | Findings Resolution＝RESOLVED（見 Historical FAIL 註記） |
+| VP-027 | Volume 獨立對帳口徑 | Yahoo vs TWSE/TPEx exact 或具權威單位映射 | PENDING | 真實 UAT OHLC PASS；Volume exact 0／242（單位未決）；**非** T03 Merge 必要阻擋 | Stage F reconcile | 查明單位／交易範圍後重對 |
+| VP-028 | 長期交易所交易日來源 | 可追溯 TWSE/TPEx／臨時休市來源納入正式 Provider 預設路徑 | PENDING | 本輪 UAT 注入 TWSE TAIEX 市場日曆（涵蓋 2023-11-01…2026-11-29；適用 `.TW/.TWO/^TWII` 本輪驗收）；長期自動更新／預設來源／臨時休市維運未完成；超出涵蓋不得冒充已驗證；**非** T03 Merge 必要阻擋 | D08；`session.py`；`EV-E-CALENDAR-META.json` | Owner 授權長期來源／維運方案 |
 
 ## Historical FAIL（不覆寫）
 
@@ -42,7 +42,7 @@
 | T01-IMPORT-BROKEN | demo 刪除後 `__init__` 仍引用 → import FAIL | FAIL→已重驗 PASS | `EV-T01-IMPORT-FAIL-before.txt`；`EV-T01-IMPORT-PASS-after.txt` |
 | T01-FORMAT-1 | 首次 `ruff format --check` 因 bootstrap test 格式 FAIL | FAIL→已重驗 PASS | `EV-T01-RUFF-FORMAT.txt`；`EV-T01-RUFF-FORMAT-RECHECK.txt` |
 | CR-01 | 必要測試 `assert prototype.is_file()` 依賴 gitignored 私有原型 → 無檔環境 FAIL | FAIL→修復後複審 **RESOLVED**（Owner 登記；歷史 FAIL 保留） | `EV-CR01-BEFORE-ISO-PYTEST.txt`；`INDEPENDENT_CR.md` Resolution |
-| UAT-T03-F1 | Yahoo 對 2330／3105 產出官方休市日 `2026-10-23` 幽靈 K 棒 | **FAIL**（歷史保留；remediation 待 Owner 正式解除） | `20261129_t03_real_uat`；replay `20261129_t03_f1_session_remediation` |
+| UAT-T03-F1 | Yahoo 對 2330／3105 產出官方休市日 `2026-10-23` 幽靈 K 棒 | **FAIL**（歷史永久保留）→ Findings Resolution **RESOLVED**（Owner 2026-11-30；VP-026＝PASS；不覆寫本列 FAIL 原文） | `20261129_t03_real_uat`；`20261129_t03_d08_rereview_uat` |
 
 ## 私有來源完整性（VP-016；分環境）
 

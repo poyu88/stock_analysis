@@ -138,3 +138,63 @@
 | Independent CR Verdict | **PASS WITH NOTES** |
 | VP-020a（工程四態） | **PASS**（Remote CI Run `46262142632`） |
 | VP-020b（工程四態） | **PASS**（Independent CR 已接受；Verdict 本身為 CR 三態） |
+
+---
+
+## T03 Independent CR（PR #2｜2026-11-29；保留）
+
+| 欄位 | 內容 |
+|---|---|
+| PR | [#2](https://github.com/poyu88/stock_analysis/pull/2) |
+| Base SHA | `e502c78ead439b0f571e76bd4d51d77e2bd94bb6`（`master`） |
+| Reviewed Head SHA | `8ec1a6607b1d6b25e7fc8bd8230d4c8ce93d1d8f` |
+| Reviewed CI | [46272387852](https://github.com/poyu88/stock_analysis/actions/runs/46272387852) success |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Owner Acceptance | **接受並保留**（後續 D08 差異另開 Re-Review） |
+| Evidence | 私人 `20261129_t03_independent_cr/CR_REPORT_T03.md` |
+
+### Findings（原 T03；維持）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| OR-T03-N1～N6 | — | **RESOLVED** | Owner Review Remediation |
+| CR-T03-N1 | Low | **OPEN／非阻擋** | `requests`／`curl_cffi` 直接 import 未列直接依賴 |
+| CR-T03-N2 | Low | **OPEN／非阻擋** | MultiIndex ticker@level0 自動化不足 |
+| CR-T03-N3 | Info | **OPEN／非阻擋** | Yahoo `except Exception`→可重試偏寬 |
+| CR-T03-N4 | Info | **OPEN／非阻擋** | 文件狀態曾落後（結案文件本輪更新） |
+
+**阻擋性 Finding：無。**
+
+---
+
+## T03 D08 Independent Re-Review（PR #2｜2026-11-29／30）
+
+| 欄位 | 內容 |
+|---|---|
+| 範圍 | `8ec1a66…` … `c6b7c93073d9c6f85d3cc1ec5c45bfaca19eba76` |
+| Reviewed Candidate Head | `c6b7c93073d9c6f85d3cc1ec5c45bfaca19eba76` |
+| Reviewed CI | [46280258621](https://github.com/poyu88/stock_analysis/actions/runs/46280258621) success |
+| Clean Clone | 99 passed、1 skipped；branch cover **87.15%**；成熟工具 exit 0 |
+| Independent Re-Review Verdict | **PASS WITH NOTES** |
+| Owner Acceptance | **2026-11-30 正式接受** |
+| Formal UAT | **12／12 analysis-ready PASS**；F1 Resolution **RESOLVED**（歷史 FAIL 保留） |
+| Evidence | 私人 `20261129_t03_d08_rereview_uat/`（`CR_REREVIEW_T03_D08.md`／`UAT_REREVIEW_T03_D08.md`） |
+
+### Findings（D08 Re-Review）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| CR-D08-N1 | Info | **OPEN／非阻擋** | diagnostic＋calendar 自動化案例偏少 |
+| CR-D08-N2 | Info | **OPEN／非阻擋** | `GAP_UNKNOWN` 分支在現行 purpose 下實際不可達 |
+| CR-D08-N3 | Info | **OPEN／非阻擋** | 任務文件狀態曾落後（本輪結案文件更新） |
+
+**阻擋性 Finding：無。** 不得虛構 Notes 已修復。
+
+### 工程驗收 vs CR 三態（T03）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict（原） | **PASS WITH NOTES** @ `8ec1a66…` |
+| Independent Re-Review Verdict | **PASS WITH NOTES** @ `c6b7c93…` |
+| VP-024／VP-025／VP-026（工程四態） | **PASS** |
+| UAT-T03-F1 Findings Resolution | **RESOLVED**（Historical FAIL 列保留） |

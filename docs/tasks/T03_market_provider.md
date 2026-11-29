@@ -1,9 +1,11 @@
 # T03｜行情下載及標準化
 
-- 狀態：D08_ANALYSIS_READY_CONTRACT_AWAITING_OWNER_REVIEW（分析就緒契約已補強；**NOT_COMMITTED**；F1 未正式解除前不得 Merge）
+- 狀態：READY_FOR_MERGE（Owner 2026-11-30 接受 Re-Review／UAT／F1 Resolution；**尚未 MERGED**；本檔不提前寫入 Merge SHA）
 - 對應需求：FR-01
 - 前置依賴：T02
-- 驗收矩陣：V01
+- 驗收矩陣：V01（局部：日期／OHLC／session；Volume／完整 V01 仍 PENDING）
+- Reviewed／UAT Head：`c6b7c93073d9c6f85d3cc1ec5c45bfaca19eba76`
+- 原 Independent CR Head：`8ec1a6607b1d6b25e7fc8bd8230d4c8ce93d1d8f`
 
 ## 輸入格式
 MarketQuery、provider 回應。欄位定義以 `../spec/SPEC.md` 為準，缺欄或未核准的政策不得自行補造。
@@ -64,6 +66,16 @@ MarketSnapshot 或 typed error；成功與錯誤採明確契約，保留可追�
 - `SessionFilterReport.snapshot_id` 與 Snapshot 建立最小追溯關聯。
 - Lookup 未列 weekday 預設為 UNKNOWN（不得默認為已確認交易日）。
 - F1 歷史 FAIL 保留；正式解除仍待 Owner。
+
+## Owner Final Acceptance（2026-11-30；合併前）
+
+- Independent Re-Review：**PASS WITH NOTES** @ `c6b7c93…`（原 CR @ `8ec1a66…` 保留）。
+- 正式 UAT：**12／12 analysis-ready PASS**；固定 F1 重播 PASS。
+- F1／VP-026：Merge 阻擋**正式解除**；Historical FAIL 永久保留；Findings Resolution＝RESOLVED。
+- OR-T03-N1～N6：RESOLVED；CR-T03-N1～N4／CR-D08-N1～N3：OPEN／非阻擋。
+- 非阻擋 PENDING：VP-027 Volume、VP-028 長期日曆、VP-018 真實 NO_DATA、VP-015 D01／D04、VP-011 完整產品 UAT。
+- 完整 V01：**不得**標 PASS（Volume 等子項未完）。
+- PR #2：授權 Merge Commit（前置條件齊備後）；本輪不改業務程式、不開始 T04。
 
 ## 依賴及禁止事項
 

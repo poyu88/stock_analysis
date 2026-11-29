@@ -75,6 +75,17 @@
 - **歷史 UAT-T03-F1 FAIL 保留**，不得直接覆寫為 PASS；本輪為 remediation replay。
 - Volume 系統性差異、長期交易所日曆維運仍 PENDING。
 
+### T03 D08 Formal UAT／F1 Resolution（2026-11-30；Owner 接受）
+
+- Reviewed Head：`c6b7c93073d9c6f85d3cc1ec5c45bfaca19eba76`；CI Run `46280258621`。
+- Independent Re-Review：**PASS WITH NOTES**；Clean Clone 99 passed＋1 skipped／87.15%。
+- 固定 F1 重播：2330／3105 243→242 排除 `2026-10-23`；TWII 242→242；date extra/missing＝0。
+- 真實 analysis-ready：**12／12 PASS**（2330／3105／^TWII × 6mo／1y／2y／3y）。
+- Calendar：TWSE TAIEX 市場交易日集合（涵蓋 2023-11-01…2026-11-29）注入本輪驗收；適用 `.TW/.TWO/^TWII`；VP-028 長期維運仍 PENDING。
+- OHLC vs 官方：PASS；Volume：**PENDING**（VP-027；非 Merge 阻擋）。
+- F1 Findings Resolution：**RESOLVED**；Historical FAIL 永久保留；VP-026＝PASS。
+- 完整 V01：**PENDING**（局部子項 PASS≠完整 V01 PASS）。
+
 ## 3. 毛額公式單元檢查（明確標示人工推導，不是實際交易）
 
 以下僅說明已在原型存在的移動平均成本公式；D01 尚未核准，不得據此宣稱正式財務對帳完成。假設零期初且不含費稅：

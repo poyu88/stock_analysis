@@ -78,8 +78,8 @@
 
 | 項目 | 值 |
 |---|---|
-| Commit | **`NOT_COMMITTED`** |
-| 歷史 F1 | **FAIL 保留**（未正式解除） |
+| Commit | **`c6b7c93073d9c6f85d3cc1ec5c45bfaca19eba76`**（後續已授權 Commit／Push） |
+| 歷史 F1 | **FAIL 保留**（當時未正式解除） |
 | 本機 pytest | **100 passed**；branch coverage **87.15%**（以本輪 REGRESSION 為準） |
 
 | 步驟 | 說明 | 狀態 |
@@ -87,6 +87,22 @@
 | RED | `test_analysis_ready_fetch_requires_session_calendar` 修復前未 raise | FAIL（預期；`EV-D08-RED-ANALYSIS-REQUIRES-CALENDAR.txt`） |
 | GREEN | analysis 預設強制 calendar；diagnostic 標記未驗證；CoveredTradingDaysCalendar | PASS |
 | REGRESSION | 全量品質工具 | 見 `20261129_t03_d08_analysis_ready/evidence` |
+
+---
+
+## T03 Owner Final Acceptance（2026-11-30；合併前登記）
+
+| 項目 | 值 |
+|---|---|
+| Reviewed／UAT Head | `c6b7c93073d9c6f85d3cc1ec5c45bfaca19eba76` |
+| 原 Independent CR | PASS WITH NOTES @ `8ec1a66…`（保留） |
+| D08 Re-Review | **PASS WITH NOTES**（Owner 接受） |
+| Formal UAT | **12／12 analysis-ready PASS** |
+| F1／VP-026 | Findings Resolution **RESOLVED**；工程四態 **PASS**；Historical FAIL 保留 |
+| Clean Clone | 99 passed＋1 skipped；cover 87.15% |
+| PR CI @ c6b7c93 | Run `46280258621` success |
+| 任務狀態 | READY_FOR_MERGE（**尚未**寫入 Merge／CLOSED） |
+| 本輪文件 Commit | 僅結案文件（若執行）；不改業務程式／測試行為 |
 
 ---
 

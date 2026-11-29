@@ -17,6 +17,10 @@
 | Phase 3 CR | 結論 **FAIL**；報告與證據不得改寫為 PASS | Evidence ID：`EV-P3-CR-FAIL`（私人稽核） |
 | 歷史執行 Log | 母版不附帶上一輪 Self-check／Hook 原始 Log；新專案不得繼承母版 PASS 作自身驗收 | Release Hygiene；`EV-SR-SELFCHECK-LOGS`／`EV-F09-CLI-LOGS` |
 | Manifest `overall` | 欄位保留且 **DEPRECATED**；不得作工程驗收聚合 | VP-002；ENG-004 |
+| T03 Volume 準確性 | Yahoo 與 TWSE/TPEx Volume exact 對帳未通過；不得宣稱成交量準確性已驗收 | VP-027 |
+| T03 長期交易日曆 | Provider 預設無內建自動更新交易所日曆；本輪 UAT 以可注入 TWSE TAIEX 市場日集合覆蓋驗收區間；超出涵蓋不得冒充已驗證；個股缺列≠市場休市 | VP-028；D08 |
+| T03 真實 SUCCESS_NO_DATA | 契約已區分；真實 Yahoo 確認空資料路徑仍缺證據 | VP-018 |
+| 完整產品 UAT／完整 V01 | T03 局部 analysis-ready UAT ≠ 完整產品 UAT；Volume 等子項未完前完整 V01 不得 PASS | VP-011；VP-003 |
 
 > **對照（1.1.0-template）**：上表「NOT_RUN」等為**歷史／證據用語**，予以保留不抹除。工程驗收層對未完成項使用 `PENDING`（見 `AGENT_INTEGRITY.md`）。Hooks 列中的 Cursor runtime **NOT_RUN** 同此對照（VP-003）。既有 **FAIL** 不得改寫。
 

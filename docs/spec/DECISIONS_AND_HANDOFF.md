@@ -11,7 +11,7 @@
 | D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB | 確認部署、跨工作階段保存需求、效能門檻；若整合 trading_report 須另授權 |
 | D06 | P1 原型功能保留追蹤，可在核心驗收後逐步交付 | 確認 P1 是否為首版發布必要項；不得以 P0 PASS 代替 P1 驗收 |
 | D07 | **已核准（2026-11-29）**：P0 僅 yfinance；市場 `.TW/.TWO/^TWII`；`period=6mo/1y/2y/3y`；`interval=1d`；`auto_adjust=False`；`adjustment_mode=raw`；`exchange_tz=Asia/Taipei`；`start/end` 暫不納入正式查詢介面 | 真實 Provider 行為與真實行情 UAT 仍需另行授權與證據 |
-| D08 | **已核准（2026-11-29）**：有效交易 K 棒序列原則；分析不以日曆日連續計算；經可信來源確認之非交易日不得形成有效 Bars；`bar_idx` 僅對有效 Bars 編號；排除須可追溯；analysis 入口強制可信 Calendar；Owner Acceptance PASS WITH NOTES（Notes A–D 見 SPEC §13） | UAT-T03-F1 歷史 FAIL 保留至 Independent Re-Review＋正式 UAT 複驗；VP-028 長期日曆維運 PENDING；Volume 對帳仍 PENDING |
+| D08 | **已核准（2026-11-29）**：有效交易 K 棒序列原則；分析不以日曆日連續計算；經可信來源確認之非交易日不得形成有效 Bars；`bar_idx` 僅對有效 Bars 編號；排除須可追溯；analysis 入口強制可信 Calendar；Owner Acceptance PASS WITH NOTES（Notes A–D 見 SPEC §13） | F1 Findings Resolution **RESOLVED**（Owner 2026-11-30；Historical FAIL 保留）；VP-028 長期日曆維運 PENDING；Volume 對帳 VP-027 PENDING |
 
 ## 2. 初始交接
 
@@ -20,9 +20,20 @@
   - **T01**：CLOSED（master／`origin/master` @ `5a34bd0…`）。
   - **T02**：本機資料契約已實作；Owner Review Remediation（OR-T02-N1～N4）進行中／待複審；**NOT_COMMITTED**（未 Push／PR）。
   - **T03～T17**：NOT_STARTED。
-- 產品驗收多為 PENDING；無行情下載／無正式交易對帳。
+- **任務進度追加（2026-11-30；合併前）**：
+  - **T01／T02**：CLOSED（維持）。
+  - **T03**：READY_FOR_MERGE；Reviewed／UAT Head `c6b7c93…`；原 CR Head `8ec1a66…`；F1 阻擋已解除；**尚未 MERGED／CLOSED**。
+  - **T04～T17**：NOT_STARTED（本輪不開始）。
+- 產品驗收多為 PENDING；T03 局部行情 UAT 已接受；完整 V01／Volume／長期日曆仍 PENDING。
 - 來源檢查：2545 行、SHA-256，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
-- D07 已核准並落地於 T03；D01、D02、D03、D04、D05、D06 仍未全部核准，不可假定已生效。
+- D07／D08 已核准並落地於 T03；D01、D02、D03、D04、D05、D06 仍未全部核准，不可假定已生效。
+
+### T04 契約交接規則（僅交接；不開始 T04）
+
+- 使用 analysis-ready `MarketSnapshot`；未驗證 diagnostic 行情不得進入正式分析。
+- 有效 `bar_idx` 為分析位置基礎；固定視窗 N＝N 根有效 K 棒；不以日曆日差計算。
+- 不補造週末、假日及休市日行情；空行情／資料不足須有明確語意。
+- Volume 尚未完成獨立準確性驗收（VP-027）；VP-028 長期日曆限制仍存在。
 
 ### T01 交接（2026-11-29）— 歷史紀錄保留
 
