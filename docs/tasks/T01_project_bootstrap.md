@@ -1,10 +1,10 @@
 # T01｜專案骨架及原型隔離
 
-- 狀態：CLOSED（T01 Closeout；Independent CR＝PASS WITH NOTES；VP-010＝PASS；Initial Commit 見交接）
+- 狀態：CLOSED（T01 Closeout；Independent CR＝PASS WITH NOTES；VP-010＝PASS；Initial Commit＋Remote CI＝PASS）
 - 對應需求：NFR-01/05
 - 前置依賴：—
 - 驗收矩陣：V14（僅 T01 初始化子項 PASS；完整 V14 仍 PENDING）
-- 實作日：2026-11-29；CR 基準 Manifest `c26fd7…`；無 remote（Push 未授權）
+- 實作日：2026-11-29；Commit `7653bb1…`；Remote CI Run `46246159328`；VP-001b＝PASS
 
 ## 輸入格式
 原始 Py、既有 repo 與治理文件。欄位定義以 `../spec/SPEC.md` 為準，缺欄或未核准的政策不得自行補造。

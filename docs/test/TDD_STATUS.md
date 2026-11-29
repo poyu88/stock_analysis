@@ -90,6 +90,20 @@
 
 Worktree 識別：見私人證據 `…/20261129_t01_final_remediation/evidence/WORKTREE_MANIFEST.md`（避免將 content SHA 寫回 tracked 文件造成循環雜湊）。
 
+## 遠端 GitHub Actions（Initial Commit；2026-11-29）
+
+| 項目 | 值 |
+|---|---|
+| Workflow | Python CI（`.github/workflows/pytest.yml`） |
+| Run ID | `46246159328` |
+| URL | https://github.com/poyu88/stock_analysis/actions/runs/46246159328 |
+| Event／Branch | `push`／`master` |
+| Head SHA | `7653bb103dfc6fbd2bce00c263783c5743fc281e` |
+| Native status／conclusion | completed／**success** |
+| Jobs | `ruff`（lint＋format）／`mypy`／`pytest`（含 branch coverage）皆 **success** |
+| Engineering VP-001b | **PASS**（僅此 SHA；非母版／本機結果替代） |
+| Note | 本段為遠端證據登錄；結案文件更新若產生本機 diff，**尚未**授權 Commit／Push |
+
 ## 尚未執行（維持 PENDING）
 
 產品功能 TDD（行情／極值／ZigZag／編輯／PnL／Dash）尚未開始；不得填寫虛構測試數字。

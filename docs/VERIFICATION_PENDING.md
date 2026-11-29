@@ -5,7 +5,7 @@
 | ID | Requirement | Acceptance Criteria | Status | Reason | Evidence | Next Action |
 |---|---|---|---|---|---|---|
 | VP-001 | 母版導入／目標 repo | 核對來源 SHA、規範版本、實際設定與路徑 | PASS（本機導入） | 本機已於 `C:\Users\billh\python_test\stock_analysis` 導入 pin SHA；**遠端 GitHub／CI 仍未建立** | `docs/audit/TEMPLATE_ADOPTION.md`；`EV-T01-INHERIT-HASH*.txt` | Owner 授權建立 Private remote 後另驗 CI |
-| VP-001b | 遠端 GitHub Actions | 候選 SHA 必要 jobs SUCCESS | PENDING | 無 remote／無 Push／無 CI run | none | Owner 授權 remote＋Push 後查實際 jobs |
+| VP-001b | 遠端 GitHub Actions | 候選 SHA 必要 jobs（ruff／mypy／pytest）SUCCESS | **PASS** | Push `7653bb1…` 觸發 Python CI；Run `46246159328` conclusion=success；jobs ruff／mypy／pytest 皆 success | `https://github.com/poyu88/stock_analysis/actions/runs/46246159328`；私人 `EV-REMOTE-CI-RUN-JSON.txt` | 後續 Commit 須各自查對應 SHA 的 CI；本項僅證明 Initial Commit |
 | VP-002 | 業務依賴與本機工具 | locked sync、各必要工具各有 exit code 及證據 | PASS（工程工具）／PENDING（業務依賴） | 工程工具鏈已 PASS；pandas／yfinance／plotly／dash **尚未**授權安裝 | `EV-T01-UV-SYNC.txt` 等 | 後續任務授權後再 lock／重驗 |
 | VP-003 | 行情真實資料 UAT V01/V02 | 來源快照及逐列一致 | PENDING | 未下載或提供快照；本輪禁止行情下載 | none | Owner 授權行情讀取與隔離快照 |
 | VP-004 | 極值與 ZigZag V03/V04 | D02 確認且獨立預期測試通過 | PENDING | 邊界/平台/同日規則待核准；未實作 | SPEC §5 | 核准 D02，執行 T04/T05 |
