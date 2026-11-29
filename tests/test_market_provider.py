@@ -542,7 +542,9 @@ def test_provider_boundary_maps_adapter_exceptions(
     expected_code: str,
     expected_retryable: bool,
 ) -> None:
-    adapter = _ObjectAdapter(raised) if adapter_kind == "object" else _callable_adapter_factory(raised)
+    adapter = (
+        _ObjectAdapter(raised) if adapter_kind == "object" else _callable_adapter_factory(raised)
+    )
     provider = MarketDataProvider(adapter)
     with pytest.raises(DomainError) as excinfo:
         provider.fetch_snapshot(_query())
@@ -559,7 +561,11 @@ def test_provider_boundary_domain_error_passthrough(adapter_kind: str) -> None:
         affected=("provider",),
         retryable=True,
     )
-    adapter = _ObjectAdapter(original) if adapter_kind == "object" else _callable_adapter_factory(original)
+    adapter = (
+        _ObjectAdapter(original)
+        if adapter_kind == "object"
+        else _callable_adapter_factory(original)
+    )
     provider = MarketDataProvider(adapter)
     with pytest.raises(DomainError) as excinfo:
         provider.fetch_snapshot(_query())
@@ -572,7 +578,9 @@ def test_provider_boundary_does_not_catch_base_exception(
     adapter_kind: str,
     raised: BaseException,
 ) -> None:
-    adapter = _ObjectAdapter(raised) if adapter_kind == "object" else _callable_adapter_factory(raised)
+    adapter = (
+        _ObjectAdapter(raised) if adapter_kind == "object" else _callable_adapter_factory(raised)
+    )
     provider = MarketDataProvider(adapter)
     with pytest.raises(type(raised)):
         provider.fetch_snapshot(_query())
