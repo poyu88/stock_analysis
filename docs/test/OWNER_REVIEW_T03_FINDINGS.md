@@ -1,6 +1,6 @@
 # OWNER_REVIEW_T03_FINDINGS
 
-狀態：CLOSED（Owner Re-Review completed）  
+狀態：CLOSED（Owner Re-Review completed）
 範圍：`feature/t03-market-provider`（未 Commit）
 
 | Finding ID | Severity | File / Scope | Actual Evidence | Required Fix | Verification Method | Implementation Status | Re-Review Status |
