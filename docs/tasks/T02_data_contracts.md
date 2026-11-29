@@ -1,6 +1,6 @@
 # T02｜共用資料契約
 
-- 狀態：LOCAL_COMPLETE_AWAITING_PR_CI_CR（Owner Re-Review PASS；OR-T02-N1～N4 **RESOLVED**；**非**完整 CLOSED；待 PR／CI／Independent CR）
+- 狀態：AWAITING_MERGE（Independent CR **PASS WITH NOTES** 已接受；VP-020a／b **PASS**；T02 獨立 UAT **N/A**；**尚未** Merge／CLOSED）
 - 對應需求：NFR-02/03
 - 模組：M01
 - 前置依賴：T01（CLOSED @ `5a34bd0…`）
@@ -51,7 +51,10 @@ models/errors/contract tests；成功與錯誤採明確契約，保留可追溯�
 | ISO（無私有原型副本） | 0 | PASS（60 passed + 1 skipped；非 Git clean clone） |
 
 證據根：`_private_backups/stock_analysis/20261129_t02_or_remediation/evidence/`
-Findings 追蹤：`docs/test/OWNER_REVIEW_T02_FINDINGS.md`
+Findings 追蹤：`docs/test/OWNER_REVIEW_T02_FINDINGS.md`  
+Independent CR：`docs/test/INDEPENDENT_CR.md`（T02）；Verdict＝PASS WITH NOTES；Owner Acceptance＝2026-11-29  
+T02 獨立人工 UAT：**N/A**（契約模組；見 VP-023）；完整產品 UAT／VP-011：**PENDING**  
+Notes（非阻擋）：CR-T02-N1（`_parse_decimal` except）、CR-T02-N2（bar_idx 連續性→T03／VP-022）
 
 ## 品質及交接
 - 開工：讀 AGENTS.md、PRD、SPEC、Workflow、Coding Standards、TDD、Integrity、Pending 及相關任務；核對 repo、branch、HEAD、工作樹及 Owner 授權，不擴大範圍。

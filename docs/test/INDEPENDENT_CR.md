@@ -104,3 +104,37 @@
 |---|---|
 | Independent CR Verdict | **PASS WITH NOTES** |
 | VP-010（工程四態） | **PASS**（完整 T01 Independent CR 已符合既定條件；見 `VERIFICATION_PENDING.md`） |
+
+---
+
+## T02 Independent CR（PR #1｜2026-11-29）
+
+| 欄位 | 內容 |
+|---|---|
+| PR | [#1](https://github.com/poyu88/stock_analysis/pull/1) |
+| Base SHA | `5a34bd014491ea4768a183b7e80953092a57855a`（`master`） |
+| Reviewed Head SHA | `edac0d44df92b2c06298365bf938f4d90fdde440` |
+| Reviewed CI | [46262142632](https://github.com/poyu88/stock_analysis/actions/runs/46262142632)（`pull_request`；ruff／mypy／pytest **success**；`headSha`＝Reviewed Head） |
+| Independent Reviewer | Independent Code Reviewer（Owner 正式指派；非 T02 實作 Agent） |
+| Clean Clone | 60 passed、1 skipped；branch cover 87.91%；各成熟工具 exit 0（歷史證據；見私人 CR Report） |
+| Independent CR Verdict | **PASS WITH NOTES**（CR 三態；勿寫入工程四態欄） |
+| Owner Acceptance | **2026-11-29 正式接受**；無未關閉阻擋性 Finding；授權後續 Merge Commit 流程 |
+| Evidence Reference | 私人 `…/20261129_t02_independent_cr/CR_REPORT_T02.md` 及 `evidence/`（不入 Git） |
+
+### Findings（T02）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| OR-T02-N1～N4 | — | **RESOLVED**（維持；Owner Re-Review＋Independent CR 複核） | 見 `OWNER_REVIEW_T02_FINDINGS.md` |
+| CR-T02-N1 | Low（Note） | **OPEN／非阻擋** | `_parse_decimal` 的 `except Exception` 偏寬；建議後續改具體例外；本輪不改碼 |
+| CR-T02-N2 | Info（Note） | **OPEN／非阻擋** | 多根 `bar_idx` 連續性偏 T03 normalize；見 VP-022／T03 前置 |
+
+**阻擋性 Finding：無。**
+
+### 工程驗收 vs CR 三態（T02）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** |
+| VP-020a（工程四態） | **PASS**（Remote CI Run `46262142632`） |
+| VP-020b（工程四態） | **PASS**（Independent CR 已接受；Verdict 本身為 CR 三態） |

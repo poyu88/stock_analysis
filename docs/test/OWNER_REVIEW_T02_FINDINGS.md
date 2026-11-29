@@ -69,6 +69,13 @@ Independent CR：**尚未執行**（VP-020 CR 子項仍 PENDING）。
 
 ---
 
-## Owner Re-Review 備註（移交 Independent CR；本輪不改碼）
+## Owner Re-Review 備註（移交 Independent CR）
 
-`_parse_decimal` 仍使用 `except Exception` 包裝 Decimal 轉換。Independent CR 須評估捕捉範圍是否過寬、是否隱藏非預期錯誤、是否應改具體例外型別。
+`_parse_decimal` 仍使用 `except Exception` 包裝 Decimal 轉換。
+
+### Independent CR 後續（2026-11-29）
+
+- Independent CR Verdict：**PASS WITH NOTES**；Owner Acceptance。
+- 該備註落為 **CR-T02-N1**（OPEN／非阻擋）；見 `INDEPENDENT_CR.md`／`ENGINEERING_BACKLOG.md` ENG-T02-N1。
+- **CR-T02-N2**：多根 `bar_idx` 連續性 → VP-022／T03 Preflight。
+- 本輪 Merge Closeout **不**修改正式程式。

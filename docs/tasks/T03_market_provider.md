@@ -20,6 +20,17 @@ MarketSnapshot 或 typed error；成功與錯誤採明確契約，保留可追�
 ## 依賴及禁止事項
 先核對前置任務實際證據與授權；不自行填補缺 K 棒；不宣稱即時；實際網路測試需允許。
 
+## T03 Preflight 必查（來自 T02 Independent CR Note CR-T02-N2）
+
+在開始實作前確認（**本檔僅登記；不等於授權開工**）：
+
+1. SPEC「bar_idx 0 起連續」對多根 bars 的實際契約依據。
+2. 連續性／日期遞增責任屬 M01 資料契約或 M02 normalize。
+3. 缺失交易日及資料缺口的處理與 quality_flags。
+4. 必要測試及獨立預期結果（合成資料可標示）。
+
+見 `docs/VERIFICATION_PENDING.md` VP-022。不得在 T02 結案時提前改 Snapshot 行為。
+
 ## 品質及交接
 - 開工：讀 AGENTS.md、PRD、SPEC、Workflow、Coding Standards、TDD、Integrity、Pending 及相關任務；核對 repo、branch、HEAD、工作樹及 Owner 授權，不擴大範圍。
 - TDD：依核准契約記錄 RED → GREEN → REFACTOR → REGRESSION；既有原型特徵化不是當次 RED。測試預期獨立於 SUT；合成資料清楚標記、不得冒充真實 UAT。

@@ -76,6 +76,19 @@ Evidence: 20261129_t02_or_remediation/evidence/ ; docs/test/OWNER_REVIEW_T02_FIN
 Next: Owner re-review → Commit auth → Push/PR → CI (VP-020) → Independent CR
 ```
 
+### T02 Independent CR Acceptance（2026-11-29；追加；Merge 前）
+
+```text
+Task ID: T02
+Status: AWAITING_MERGE (Independent CR accepted; Merge not yet executed)
+PR: #1 ; Reviewed Head edac0d4… ; Reviewed CI Run 46262142632
+Independent CR Verdict: PASS WITH NOTES (CR 三態)
+Owner Acceptance: 2026-11-29
+VP-020a/b: PASS ; VP-023 T02 manual UAT: N/A ; VP-011 full UAT: PENDING
+Notes OPEN (non-blocking): CR-T02-N1, CR-T02-N2→VP-022/T03 Preflight
+Next: authorized doc commit (if any) → verify PR CI → Merge Commit → sync master → master CI → CLOSED
+```
+
 ## 3. 交接紀錄模板（每次執行後由 Agent 據實填寫）
 
 ```text

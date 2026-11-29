@@ -14,7 +14,10 @@
 | 全庫 pytest（Remediation 後） | **61 passed**；branch cover **87.91%** |
 | ISO（無私有原型副本） | **60 passed + 1 skipped**（skip＝原型 SHA；≠完整性 PASS） |
 | 第三方業務依賴 | 無新增 |
-| Findings | OR-T02-N1～N4 → **READY_FOR_REREVIEW**（見 `OWNER_REVIEW_T02_FINDINGS.md`） |
+| Findings | OR-T02-N1～N4 → **RESOLVED**；CR-T02-N1／N2 → OPEN／非阻擋 |
+| Independent CR | **PASS WITH NOTES**；Owner Acceptance 2026-11-29；Reviewed Head `edac0d4…` |
+| VP-020a／b | **PASS**（工程四態；Verdict 本身為 CR 三態） |
+| T02 獨立 UAT | **N/A**（VP-023）；完整產品 UAT／VP-011 **PENDING** |
 
 ### T02 初始實作工具回歸（歷史保留）
 
