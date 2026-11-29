@@ -14,12 +14,16 @@
 
 ## 2. 初始交接
 
-- 設計文件已生成；T01 已於本機獨立 repo 導入骨架（見下「T01 交接」）。
-- T02–T17 仍 NOT_STARTED；產品驗收多為 PENDING；無行情下載／無正式交易對帳。
+- 設計文件已生成；T01 已於本機獨立 repo 導入骨架（見下「T01 交接」歷史）。
+- **任務進度現況（2026-11-29；追加，不覆寫歷史交接區塊）**：
+  - **T01**：CLOSED（master／`origin/master` @ `5a34bd0…`）。
+  - **T02**：本機資料契約已實作；Owner Review Remediation（OR-T02-N1～N4）進行中／待複審；**NOT_COMMITTED**（未 Push／PR）。
+  - **T03～T17**：NOT_STARTED。
+- 產品驗收多為 PENDING；無行情下載／無正式交易對帳。
 - 來源檢查：2545 行、SHA-256，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
 - D01–D07 仍未全部核准；不可假定已生效。
 
-### T01 交接（2026-11-29）
+### T01 交接（2026-11-29）— 歷史紀錄保留
 
 ```text
 Task ID: T01
@@ -33,6 +37,56 @@ Results / evidence path / source checksum: _private_backups\stock_analysis\20261
 Acceptance ID and judgment: T01 init sub-items PASS locally; full V14 PENDING; historical import FAIL retained
 Pending / blocked / owner / unblock condition: VP-001b/010/011…；Independent CR；Git Commit；Private GitHub
 Next authorized step: Owner Review → Independent CR and/or Commit authorization; then T02
+```
+
+### 現況摘要（2026-11-29；追加，不覆寫上列歷史）
+
+```text
+T01 Status: CLOSED
+master / origin/master HEAD: 5a34bd014491ea4768a183b7e80953092a57855a
+Remote: origin https://github.com/poyu88/stock_analysis.git (PUBLIC)
+Initial CI: Run 46246159328 SUCCESS @ 7653bb1…
+Closeout CI: Run 46246634176 SUCCESS @ 5a34bd0…
+```
+
+### T02 交接（2026-11-29）— 初始實作（歷史保留）
+
+```text
+Task ID: T02
+Status: READY_FOR_OWNER_REVIEW (local tools PASS; NOT_COMMITTED; no Push/PR/CI/CR)
+Repo / branch / HEAD base: master @ 5a34bd0… ; feature/t02-data-contracts (uncommitted worktree)
+Governance version: 1.1.0-template @ 9bb9cb2a8bb4689533c4b1a3cbf517f2af1fb704
+Authorized scope: T02 domain contracts only; no Commit/Push/PR/Merge; no T03+
+Modified / added: src/app/domain/* ; tests/test_domain_models.py ; docs updates (T02/TDD_STATUS/VP/SPEC附記/交接)
+Commands: uv sync --locked --dev; ruff check; ruff format --check; mypy; pytest
+Results: 54 passed; branch cover 86.32%; evidence under 20261129_t02_data_contracts/evidence/
+Acceptance: contract-layer local PASS; V01/V03/V08/V14 full FR PENDING; VP-017/018/019 added
+Next authorized step: Owner Review → Commit auth → Push/PR → CI → Independent CR → Merge
+```
+
+### T02 Owner Review Remediation 交接（2026-11-29；追加）
+
+```text
+Task ID: T02
+Status: READY_FOR_REREVIEW (OR-T02-N1..N4 fixed locally; NOT_COMMITTED; no Push/PR/CI/CR)
+Branch: feature/t02-data-contracts @ base 5a34bd0…
+Scope: N1 DomainError for missing JSON fields; N2 strict bool; N3 docs; N4 negative tests
+Results: DEV 61 passed / 87.91% cover; ISO 60 passed + 1 skipped
+Evidence: 20261129_t02_or_remediation/evidence/ ; docs/test/OWNER_REVIEW_T02_FINDINGS.md
+Next: Owner re-review → Commit auth → Push/PR → CI (VP-020) → Independent CR
+```
+
+### T02 Independent CR Acceptance（2026-11-29；追加；Merge 前）
+
+```text
+Task ID: T02
+Status: AWAITING_MERGE (Independent CR accepted; Merge not yet executed)
+PR: #1 ; Reviewed Head edac0d4… ; Reviewed CI Run 46262142632
+Independent CR Verdict: PASS WITH NOTES (CR 三態)
+Owner Acceptance: 2026-11-29
+VP-020a/b: PASS ; VP-023 T02 manual UAT: N/A ; VP-011 full UAT: PENDING
+Notes OPEN (non-blocking): CR-T02-N1, CR-T02-N2→VP-022/T03 Preflight
+Next: authorized doc commit (if any) → verify PR CI → Merge Commit → sync master → master CI → CLOSED
 ```
 
 ## 3. 交接紀錄模板（每次執行後由 Agent 據實填寫）

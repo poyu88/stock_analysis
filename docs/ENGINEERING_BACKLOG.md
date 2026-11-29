@@ -149,3 +149,19 @@
 | Future Acceptance | 針對真實規避案例可失敗並阻擋 |
 | Status | **DEFERRED** |
 | Owner Decision | 不納入 v1.0 |
+
+---
+
+## ENG-T02-N1 — Narrow `_parse_decimal` exception types
+
+| 欄位 | 內容 |
+|---|---|
+| Source Finding | Independent CR **CR-T02-N1**（OPEN／非阻擋） |
+| Description | `contracts._parse_decimal` 使用 `except Exception` 包住 `Decimal(value)` |
+| Reason for Deferral | Independent CR 判定非阻擋；Owner 接受 Merge 前不改業務程式 |
+| Current Risk | 理論上可包住非預期例外型別；實務上僅包 Decimal 建構 |
+| Interim Control | 仍轉 `DomainError` 並 `from exc`；非法字串有測試 |
+| Required Preconditions | 後續相關任務授權；建議改 `except (InvalidOperation, ValueError)` |
+| Future Acceptance | 非法 Decimal 仍 → DomainError；非預期例外不靜默吞掉 |
+| Status | **OPEN／NOTE**（非 DEFERRED Backlog 啟動授權） |
+| Owner Decision | 2026-11-29 保留 Note；T02 不改碼 |
