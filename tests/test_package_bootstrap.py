@@ -32,12 +32,12 @@ def test_import_app_exposes_version_and_template_provenance() -> None:
 
 
 def test_import_app_does_not_bind_network_or_dash_modules() -> None:
-    """Importing app must not pull Dash/yfinance (business deps not installed yet)."""
-    assert "dash" not in sys.modules
-    assert "yfinance" not in sys.modules
+    """Reloading app must not newly import Dash/yfinance side-effect modules."""
+    before = set(sys.modules)
     importlib.reload(app)
-    assert "dash" not in sys.modules
-    assert "yfinance" not in sys.modules
+    newly_loaded = set(sys.modules) - before
+    assert "dash" not in newly_loaded
+    assert "yfinance" not in newly_loaded
 
 
 def test_main_module_import_does_not_start_server() -> None:

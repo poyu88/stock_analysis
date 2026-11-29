@@ -1,6 +1,6 @@
 # T02｜共用資料契約
 
-- 狀態：AWAITING_MERGE（Independent CR **PASS WITH NOTES** 已接受；VP-020a／b **PASS**；T02 獨立 UAT **N/A**；**尚未** Merge／CLOSED）
+- 狀態：CLOSED（PR #1 MERGED；master 已對齊 Merge Commit）
 - 對應需求：NFR-02/03
 - 模組：M01
 - 前置依賴：T01（CLOSED @ `5a34bd0…`）
@@ -62,3 +62,14 @@ Notes（非阻擋）：CR-T02-N1（`_parse_decimal` except）、CR-T02-N2（bar_
 - 正式工具：依 [VALIDATION_PLAN](../test/VALIDATION_PLAN.md) 逐項執行 locked Ruff lint、format check、strict Mypy、pytest＋80% app branch coverage；記錄實際命令、exit code、摘要、證據與工程四態。
 - 初始驗收：本機工具 **PASS**；遠端 CI／Independent CR／UAT **PENDING**。缺條件登記 [VERIFICATION_PENDING](../VERIFICATION_PENDING.md)。自檢非 Independent CR。
 - Commit／Push／PR／Merge／Tag 各自授權；禁止 Force Push、擅自啟動 DEFERRED、降低品質門檻、讀寫正式資料或建 Overall 聚合器。
+
+## Merge / Closeout 追加（2026-11-29）
+
+- PR：[#1](https://github.com/poyu88/stock_analysis/pull/1)（MERGED）
+- Merge Commit：`e502c78ead439b0f571e76bd4d51d77e2bd94bb6`
+- T02 Merge Final Head：`9ff1549a39b7ed793c5b81ccb4c5630b97cb8c20`
+- master 基準：`e502c78...`（local `HEAD` 與 `origin/master` 一致）
+- master CI Run：`46263817040`（success，交接紀錄）
+- CR Notes 狀態：
+  - `CR-T02-N1`：OPEN／非阻擋（保留）
+  - `CR-T02-N2`：OPEN／非阻擋，已在 T03 實作 VP-022 對應修補

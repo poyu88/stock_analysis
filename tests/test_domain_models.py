@@ -167,6 +167,89 @@ def test_snapshot_with_bars_requires_actual_range() -> None:
     assert excinfo.value.code == "INVALID_STRUCTURE"
 
 
+def test_snapshot_rejects_non_increasing_dates_and_duplicate_dates() -> None:
+    bars_non_increasing = (
+        _sample_bar(date=date(2024, 1, 3), bar_idx=0),
+        _sample_bar(date=date(2024, 1, 2), bar_idx=1),
+    )
+    with pytest.raises(DomainError) as excinfo_non_inc:
+        MarketSnapshot(
+            snapshot_id="snap-bad-order",
+            ticker="2330.TW",
+            exchange_tz="Asia/Taipei",
+            currency="TWD",
+            provider="synthetic",
+            fetched_at=datetime(2024, 1, 1, 0, 0, tzinfo=UTC),
+            actual_start=date(2024, 1, 2),
+            actual_end=date(2024, 1, 3),
+            adjustment_mode="raw",
+            bars=bars_non_increasing,
+            quality_flags=(),
+        )
+    assert excinfo_non_inc.value.code == "INVALID_STRUCTURE"
+
+    bars_duplicate_date = (
+        _sample_bar(date=date(2024, 1, 2), bar_idx=0),
+        _sample_bar(date=date(2024, 1, 2), bar_idx=1),
+    )
+    with pytest.raises(DomainError) as excinfo_dup:
+        MarketSnapshot(
+            snapshot_id="snap-dup-date",
+            ticker="2330.TW",
+            exchange_tz="Asia/Taipei",
+            currency="TWD",
+            provider="synthetic",
+            fetched_at=datetime(2024, 1, 1, 0, 0, tzinfo=UTC),
+            actual_start=date(2024, 1, 2),
+            actual_end=date(2024, 1, 2),
+            adjustment_mode="raw",
+            bars=bars_duplicate_date,
+            quality_flags=(),
+        )
+    assert excinfo_dup.value.code == "INVALID_STRUCTURE"
+
+
+def test_snapshot_rejects_non_contiguous_bar_idx_and_mismatched_actual_range() -> None:
+    bars_gap_idx = (
+        _sample_bar(date=date(2024, 1, 2), bar_idx=0),
+        _sample_bar(date=date(2024, 1, 3), bar_idx=2),
+    )
+    with pytest.raises(DomainError) as excinfo_gap:
+        MarketSnapshot(
+            snapshot_id="snap-gap-idx",
+            ticker="2330.TW",
+            exchange_tz="Asia/Taipei",
+            currency="TWD",
+            provider="synthetic",
+            fetched_at=datetime(2024, 1, 1, 0, 0, tzinfo=UTC),
+            actual_start=date(2024, 1, 2),
+            actual_end=date(2024, 1, 3),
+            adjustment_mode="raw",
+            bars=bars_gap_idx,
+            quality_flags=(),
+        )
+    assert excinfo_gap.value.code == "INVALID_STRUCTURE"
+
+    with pytest.raises(DomainError) as excinfo_range:
+        MarketSnapshot(
+            snapshot_id="snap-bad-range",
+            ticker="2330.TW",
+            exchange_tz="Asia/Taipei",
+            currency="TWD",
+            provider="synthetic",
+            fetched_at=datetime(2024, 1, 1, 0, 0, tzinfo=UTC),
+            actual_start=date(2024, 1, 1),
+            actual_end=date(2024, 1, 3),
+            adjustment_mode="raw",
+            bars=(
+                _sample_bar(date=date(2024, 1, 2), bar_idx=0),
+                _sample_bar(date=date(2024, 1, 3), bar_idx=1),
+            ),
+            quality_flags=(),
+        )
+    assert excinfo_range.value.code == "INVALID_STRUCTURE"
+
+
 def test_analysis_config_zigzag_threshold_is_internal_ratio() -> None:
     cfg = AnalysisConfig(
         method=AnalysisMethod.ZIGZAG,

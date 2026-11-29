@@ -34,7 +34,7 @@ stock_analysis/
 |---|---|
 | MarketQuery | ticker, period, interval=1d, auto_adjust=false |
 | MarketSnapshot | snapshot_id, ticker, exchange_tz, currency, provider, fetched_at(UTC), actual_start/end, adjustment_mode, bars, quality_flags；ID 由行情內容與查詢口徑識別 |
-| Bar | date, bar_idx(0起連續交易列序), open, high, low, close, volume?(原型部分省略)；OHLC 有限正值且 low<=open/close<=high |
+| Bar | date, bar_idx(0起連續**有效交易 K 棒**列序；休市／週末不佔索引), open, high, low, close, volume?(原型部分省略)；OHLC 有限正值且 low<=open/close<=high |
 | AnalysisConfig | method=LOCAL_EXTREMA/ZIGZAG/HYBRID, window 或 threshold(內部 0.05，UI 5%), override_ranges, algorithm_version |
 | Pivot | pivot_id, ticker, snapshot_id, series_id, date, bar_idx, type=HIGH/LOW, price, source=AUTO/MANUAL/AUTO_FILL/LOCAL_OVERRIDE, status=CONFIRMED/PROVISIONAL/MANUAL, confirmed_at_date(nullable), window(nullable), threshold(nullable), algorithm_version |
 | EditCommand | command_id, expected_revision, series_id, operation=ADD/REMOVE/UNDO/RESET/RECONFIGURE, date 或 pivot_id, type(ADD), timestamp；不得自行傳成交價 |
@@ -66,8 +66,11 @@ export_pivots_csv(committed_session) -> ExportResult
 
 ## 4. 行情與指標
 
-- provider adapter 使用 `auto_adjust=False` 與指定 interval；處理單層與 MultiIndex 欄位、正確選取 ticker，不盲目丟棄層級。檢查欄位、日期、排序、重複及 OHLC 範圍。資料不完整不自行填造 K 棒。缺交易日的判斷須有交易日曆或可信資料來源；無法判定則標示缺口未知。
-- MA5/MA20 為收盤簡單移動平均；Log_Return=ln(Close_t/Close_t-1)，HV20=最近20筆 log return 的樣本標準差（ddof=1）×sqrt(252)。預熱不足保留 null。黃金／死亡交叉沿用原型，但只是訊號。
+- provider adapter 使用 `auto_adjust=False` 與指定 interval；處理單層與 MultiIndex 欄位、正確選取 ticker，不盲目丟棄層級。檢查欄位、日期、排序、重複及 OHLC 範圍。資料不完整不自行填造 K 棒。
+- **有效交易 K 棒（D08）**：僅納入經可信交易日來源確認可交易之日；週末、國定假日、補假、颱風臨時休市及其他正式休市不得形成有效 Bars。排除須可追溯（quality flag 如 `NON_TRADING_BAR_EXCLUDED` + 排除報告），不得靜默刪除。不得只以星期幾、Volume=0 或 OHLC 相同作為唯一排除依據。個股停牌／零成交 ≠ 市場休市。
+- **分析就緒入口**：`MarketDataProvider.fetch_snapshot(..., purpose="analysis")`（預設）**必須**注入可信 `session_calendar`；成功後標記 `SESSION_VALIDATED`。無 calendar／涵蓋不足／日期 UNKNOWN 時不得回傳可被誤認為分析就緒的行情。`purpose="diagnostic"` 可保留未驗證原始 bars，但必須標記 `DIAGNOSTIC_ONLY`／`SESSION_UNVALIDATED`，下游應呼叫 `require_analysis_ready_snapshot` 拒絕誤用。`GAP_UNKNOWN` 在未證明日曆完整前仍可保留。長期交易所日曆自動更新屬 VP-028；本輪以可注入之官方交易日集合（`CoveredTradingDaysCalendar`／`calendar_from_official_trading_days`）作為分析就緒最小可用來源。
+- `bar_idx`：僅對最終有效 Bars 自 0 連續編號；波段索引距離使用 `end_bar_idx - start_bar_idx`（若需含端點總數須另於欄位 SPEC 定義）。
+- MA5/MA20 為收盤簡單移動平均（以**有效 K 棒序列**計數）；Log_Return=ln(Close_t/Close_t-1)，HV20=最近20筆 log return 的樣本標準差（ddof=1）×sqrt(252)。預熱不足保留 null。黃金／死亡交叉沿用原型，但只是訊號。
 - ^TWII 顯示其真實 OHLC，以個股交易日對齊，無資料位置留空。禁止以 ffill 合成大盤 K 棒（原型 L135）。
 
 ## 5. 局部極值與 ZigZag
@@ -127,3 +130,31 @@ K 線使用 Plotly，交易日 category 軸；可顯示兩種自動點位、編�
 5. **空 `MarketSnapshot.bars`**：不得虛構 OHLC；本輪契約要求 `actual_start`／`actual_end` 為 `null`，並以 `quality_flags` 標記（行情成功語意仍屬 T03／VP-018）。
 6. **`snapshot_id`**：T02 僅接受不透明字串；不發明內容雜湊協定（生成屬 T03）。
 7. **CostPolicy**：可表示 SPEC 討論之 method 標籤；`owner_approved` 區分「資料可表示」與「正式損益核准」；D01／D04 仍未核准。
+
+## 12. T03 Owner 裁示落地附記（2026-11-29）
+
+1. **D07 查詢口徑（核准）**：P0 僅 `yfinance`；市場 `.TW/.TWO/^TWII`；`period` 僅 `6mo/1y/2y/3y`；`interval="1d"`；`auto_adjust=False`；`adjustment_mode="raw"`；`exchange_tz="Asia/Taipei"`；`fetched_at` 為 timezone-aware UTC。
+2. **VP-018 分流**：空回應僅在具備明確證據時可回 `SUCCESS_NO_DATA`（空 bars + `NO_DATA`）；空回應原因不明不得冒充成功，應回可辨識 provider 錯誤。
+3. **VP-022 分層責任 C（核准）**：
+   - M02 Normalizer：日期標準化、排序、重複日期拒絕、`bar_idx` 0..n-1 連續生成。
+   - M01 Domain（本輪強化）：非空 bars 必須日期嚴格遞增且唯一、`bar_idx` 0 起連續、`actual_start/end` 分別對齊第一/最後一根 Bar 日期。
+4. **Snapshot ID（核准）**：以 canonical payload（schema version、provider/query scope、adjustment、exchange/currency、排序後 bars、必要品質語意）做 UTF-8 JSON（sorted keys）後 SHA-256；不納入 `fetched_at`。
+5. **本輪邊界**：不納入真實行情下載、start/end 正式查詢介面、交易日曆套件、公司行動/成本/損益政策。
+
+## 13. D08 有效交易 K 棒契約附記（2026-11-29）
+
+Owner 核准：所有依賴 K 棒天數之分析（局部高低、ZigZag、波段、均線等）以有效交易 K 棒序列為基礎，不以日曆日差計算。T03 落地最小可注入 `TradingSessionCalendar`；未授權不得新增第三方日曆套件或大型通用日曆框架。後續模組契約：
+
+- T04：固定視窗以有效 K 棒數計算。
+- T05：ZigZag 使用有效 K 棒序列。
+- T06／T07：人工編輯及狀態使用有效 `bar_idx`。
+- T08：K 線圖預設不為休市日建立空白 K 棒。
+- T14：波段長度依有效 K 棒索引計算。
+- T15：均線及波動率使用有效行情序列。
+
+### D08 Owner Notes（Acceptance，2026-11-29）
+
+1. **purpose 與驗證狀態**：`purpose="analysis"` 必須具備可信 Calendar 且通過 session 驗證（`SESSION_VALIDATED`）。`purpose="diagnostic"` 即使注入 Calendar，若實際已完成可信驗證並標記 `SESSION_VALIDATED`，該結果可作為分析就緒；未驗證結果必須保留 `DIAGNOSTIC_ONLY`／`SESSION_UNVALIDATED` 且不得冒充就緒。
+2. **空 NO_DATA**：合法空 Snapshot（`NO_DATA`）可接受，但不得解釋為「已有行情」或「已具備執行技術分析的足夠資料」；T04／T05 須各自驗證資料數量。
+3. **Calendar 可信性**：僅完整可信的**市場**交易日集合可用於涵蓋期間內判定；不得以個股停牌、缺少成交或不完整官方資料推論市場休市。
+4. **VP-028**：長期交易日曆自動更新、預設來源及臨時休市維運繼續 PENDING；本輪不虛構長期維護能力。

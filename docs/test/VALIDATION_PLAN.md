@@ -28,6 +28,64 @@
 | V13 | FR-13 | 局部區間替換、無資料/重疊拒絕、原始 bar_idx、手動操作不被覆寫 |
 | V14 | NFR | import 無副作用、單一 app、lint/test、交易資訊不出現在 log、圖表標記 active query |
 
+### T03 本輪執行紀錄（2026-11-29）
+
+- 本輪執行範圍：V01 契約子項（合成資料 + 受控 adapter 回應），不含真實 Yahoo 行情下載。
+- 已覆蓋：
+  - period/interval/market scope/query 驗證
+  - 單層與 MultiIndex 欄位正規化
+  - 日期排序/重複日期、NaN/Infinity、非法 OHLC、bar_idx 連續性
+  - 空資料分流（`SUCCESS_NO_DATA` 需明確證據；空回應原因不明不得冒充成功）
+  - Snapshot ID 可重現性（`fetched_at` 變化不影響 ID）
+- 未覆蓋（保持 PENDING）：
+  - 真實 Provider 行為驗證
+  - 真實行情 UAT 與獨立行情來源逐列對帳
+
+### T03 Owner Review Remediation 補測（2026-11-29）
+
+- N1（例外分類）：
+  - 驗證 `requests` / `curl-cffi` / built-in timeout/network 例外映射。
+  - 驗證 `DomainError` passthrough 與 cause/retryable 契約。
+  - 路徑：`YahooFinanceAdapter` + `MarketDataProvider`，非僅最外層 mock。
+- N2（Volume 契約）：
+  - 整數、整數值浮點、`pd.NA` 通過。
+  - 小數、負值、Infinity、bool 拒絕並回 `DATA_QUALITY_ERROR`。
+  - 大整數邊界（`2^53-1`）保留精度。
+- N3（Snapshot Identity）：
+  - 保留一致性測試（更名）。
+  - 新增獨立 Golden Case（手工 canonical JSON + SHA-256）。
+  - 驗證 metadata/query/OHLC/quality_flags 變動影響識別語意。
+
+### T03 Provider Boundary Remediation 補測（OR-T03-N5/N6）
+
+- Provider 公開介面邊界：
+  - object adapter / callable adapter 對稱測試
+  - timeout / connection / unexpected exception / DomainError passthrough
+  - code、retryable、exception cause 契約
+  - `KeyboardInterrupt` / `SystemExit` 不攔截
+- Yahoo Adapter 回歸：
+  - 第三方 timeout / network 例外維持既定分類
+  - 非連線 `RequestException` 不再自動視為 `NETWORK_ERROR`
+
+### T03 D08／UAT-T03-F1 Session Remediation（2026-11-29）
+
+- D08 有效交易 K 棒契約：分析以有效 Bars 為基礎；非交易日不得進入有效序列。
+- 單元測試：週末／假日／颱風排除；休市扁平棒排除；合法交易日 OHLC 相同或 Volume=0 不誤刪；日曆不完整拒絕；排除後 `bar_idx` 重編號；Snapshot Identity 變化／可重現。
+- 固定 UAT 重播（私人證據）：2330／3105 排除 `2026-10-23` 後與官方日期集合對齊；^TWII 本無該日。
+- **歷史 UAT-T03-F1 FAIL 保留**，不得直接覆寫為 PASS；本輪為 remediation replay。
+- Volume 系統性差異、長期交易所日曆維運仍 PENDING。
+
+### T03 D08 Formal UAT／F1 Resolution（2026-11-30；Owner 接受）
+
+- Reviewed Head：`c6b7c93073d9c6f85d3cc1ec5c45bfaca19eba76`；CI Run `46280258621`。
+- Independent Re-Review：**PASS WITH NOTES**；Clean Clone 99 passed＋1 skipped／87.15%。
+- 固定 F1 重播：2330／3105 243→242 排除 `2026-10-23`；TWII 242→242；date extra/missing＝0。
+- 真實 analysis-ready：**12／12 PASS**（2330／3105／^TWII × 6mo／1y／2y／3y）。
+- Calendar：TWSE TAIEX 市場交易日集合（涵蓋 2023-11-01…2026-11-29）注入本輪驗收；適用 `.TW/.TWO/^TWII`；VP-028 長期維運仍 PENDING。
+- OHLC vs 官方：PASS；Volume：**PENDING**（VP-027；非 Merge 阻擋）。
+- F1 Findings Resolution：**RESOLVED**；Historical FAIL 永久保留；VP-026＝PASS。
+- 完整 V01：**PENDING**（局部子項 PASS≠完整 V01 PASS）。
+
 ## 3. 毛額公式單元檢查（明確標示人工推導，不是實際交易）
 
 以下僅說明已在原型存在的移動平均成本公式；D01 尚未核准，不得據此宣稱正式財務對帳完成。假設零期初且不含費稅：

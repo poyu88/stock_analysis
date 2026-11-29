@@ -4,6 +4,108 @@
 
 ---
 
+## T03 現況摘要（2026-11-29）
+
+| 項目 | 值 |
+|---|---|
+| Branch | `feature/t03-market-provider`（基準 `e502c78...`） |
+| Commit | **`NOT_COMMITTED`**（本輪未授權 Commit/Push/PR） |
+| 新增依賴 | `pandas==3.1.1`、`yfinance==1.8.0`；dev 新增 `pandas-stubs==3.1.0.261029` |
+| 新增模組 | `src/app/market/{provider.py,yahoo.py,normalize.py}` |
+| Domain 強化 | `MarketSnapshot` 新增 VP-022 集合不變性驗證 |
+| 主要測試檔 | `tests/test_market_provider.py`（新增）、`tests/test_domain_models.py`（追加 VP-022） |
+| 本機全庫 pytest（最新） | **79 passed**；branch coverage **86.93%** |
+| 真實行情 UAT | **未執行**（本輪禁止真實下載） |
+
+### T03 TDD 紀錄（真實）
+
+| 步驟 | 說明 | Evidence | 狀態 |
+|---|---|---|---|
+| RED | 新增 `tests/test_market_provider.py` 後，因 `app.market` 不存在而 `ModuleNotFoundError` | 本輪 pytest 首次執行輸出 | FAIL（預期） |
+| GREEN | 建立 market provider/adapter/normalizer 最小實作；補齊 VP-022 Domain 驗證 | 程式 diff | PASS |
+| REFACTOR | 型別邊界收斂（`pandas-stubs`、精準 import ignore）；canonical snapshot payload 整理 | 程式 diff | PASS |
+| REGRESSION | `uv sync --locked --dev`、ruff、format、mypy、pytest 全部 exit 0 | 本輪最終品質鏈輸出 | PASS |
+
+---
+
+## T03 Owner Review Remediation（2026-11-29）
+
+| Finding | 修復前狀態 | 修復後狀態 | Evidence |
+|---|---|---|---|
+| OR-T03-N1 | curl timeout 例外被歸入 `PROVIDER_UNAVAILABLE` | 第三方/built-in timeout→`TIMEOUT`；network→`NETWORK_ERROR`；`DomainError` passthrough；保留 cause | `EV-OR-T03-RED-BEFORE-N1-N3.txt`；`EV-OR-T03-PYTEST-AFTER.txt` |
+| OR-T03-N2 | Volume 小數值未拒絕（例如 123.9） | 嚴格整數/缺失契約；拒絕小數、負值、Infinity、bool | 同上 |
+| OR-T03-N3 | snapshot hash 測試 oracle 依賴 SUT payload helper | 新增獨立 Golden Case（手工 canonical JSON + SHA-256）；保留一致性測試並更名 | 同上 |
+
+### TDD 分類（本輪）
+
+| 步驟 | 說明 | 狀態 |
+|---|---|---|
+| 既有歷史 | `ModuleNotFoundError: app.market` | **IMPORT FAILURE**（歷史保留；非業務 RED） |
+| RED（本輪業務） | 新增 N1/N2/N3 測試先行失敗（3 failing） | FAIL（預期） |
+| GREEN | 完成 adapter 例外映射、Volume 契約修補、獨立 Golden Case | PASS |
+| REGRESSION | 正式品質鏈：sync/ruff/format/mypy/pytest 全部 exit 0；`79 passed`、branch coverage `86.93%` | PASS |
+
+---
+
+## T03 Provider Boundary Remediation（OR-T03-N5/N6，2026-11-29）
+
+| 步驟 | 說明 | 狀態 |
+|---|---|---|
+| RED | 新增 N5/N6 邊界測試後，修復前出現 7 failing（Provider 邊界未轉換；RequestException 分類過寬） | FAIL（預期） |
+| GREEN | Provider 補上 Adapter 邊界分類；Yahoo Adapter 收斂非連線 `RequestException` 分類；測試通過 | PASS |
+| REGRESSION | 正式品質鏈全綠：`uv sync` / `ruff` / `format` / `mypy` / `pytest` 均 exit 0 | PASS |
+
+---
+
+## T03 D08／UAT-T03-F1 Session Remediation（2026-11-29）
+
+| 項目 | 值 |
+|---|---|
+| Commit | **`NOT_COMMITTED`**（本輪未授權 Commit/Push） |
+| 歷史 F1 | **FAIL 保留**（`20261129_t03_real_uat`）；不得覆寫 |
+| 新增模組 | `src/app/market/session.py` |
+| 本機 pytest | **98 passed**；branch coverage **87.78%**（以本輪最終 REGRESSION 為準） |
+
+| 步驟 | 說明 | 狀態 |
+|---|---|---|
+| RED／基線 | 無 calendar 時幽靈休市棒仍進入 Snapshot（單元測試 `test_provider_without_calendar_keeps_holiday_phantom_bar`）；歷史 UAT F1 FAIL | FAIL（預期／歷史保留） |
+| GREEN | 可注入 calendar + session filter；排除後重編號；固定 UAT 重播排除 `2026-10-23` | PASS |
+| REGRESSION | sync／ruff／format／mypy／pytest／diff-check | 見本輪 evidence |
+
+---
+
+## T03 D08 Analysis-ready Contract Completion（2026-11-29）
+
+| 項目 | 值 |
+|---|---|
+| Commit | **`c6b7c93073d9c6f85d3cc1ec5c45bfaca19eba76`**（後續已授權 Commit／Push） |
+| 歷史 F1 | **FAIL 保留**（當時未正式解除） |
+| 本機 pytest | **100 passed**；branch coverage **87.15%**（以本輪 REGRESSION 為準） |
+
+| 步驟 | 說明 | 狀態 |
+|---|---|---|
+| RED | `test_analysis_ready_fetch_requires_session_calendar` 修復前未 raise | FAIL（預期；`EV-D08-RED-ANALYSIS-REQUIRES-CALENDAR.txt`） |
+| GREEN | analysis 預設強制 calendar；diagnostic 標記未驗證；CoveredTradingDaysCalendar | PASS |
+| REGRESSION | 全量品質工具 | 見 `20261129_t03_d08_analysis_ready/evidence` |
+
+---
+
+## T03 Owner Final Acceptance（2026-11-30；合併前登記）
+
+| 項目 | 值 |
+|---|---|
+| Reviewed／UAT Head | `c6b7c93073d9c6f85d3cc1ec5c45bfaca19eba76` |
+| 原 Independent CR | PASS WITH NOTES @ `8ec1a66…`（保留） |
+| D08 Re-Review | **PASS WITH NOTES**（Owner 接受） |
+| Formal UAT | **12／12 analysis-ready PASS** |
+| F1／VP-026 | Findings Resolution **RESOLVED**；工程四態 **PASS**；Historical FAIL 保留 |
+| Clean Clone | 99 passed＋1 skipped；cover 87.15% |
+| PR CI @ c6b7c93 | Run `46280258621` success |
+| 任務狀態 | READY_FOR_MERGE（**尚未**寫入 Merge／CLOSED） |
+| 本輪文件 Commit | 僅結案文件（若執行）；不改業務程式／測試行為 |
+
+---
+
 ## T02 現況摘要（2026-11-29；含 Owner Review Remediation）
 
 | 項目 | 值 |
