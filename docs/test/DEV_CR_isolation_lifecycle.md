@@ -5,10 +5,13 @@
 | Task | Isolation Environment Lifecycle Stage B（治理；非產品功能） |
 | Reviewer | Implementing Agent（**非** Independent CR） |
 | Date | 2026-11-30 |
-| Branch | `feature/isolation-lifecycle-governance` |
+| Branch | `feature/isolation-lifecycle-governance`（已合併） |
 | Base master | `84b6cc60753ea87bb00c374b797f05bff6f9e2ee` |
+| Policy Commit | `228a6d28da4ed987ca9051ae60a808e1066dfb1e` |
+| Reviewed／Candidate HEAD | `7e82e877989cd413c7409e2c07ee6b857235fee5` |
+| Merge SHA | `d02252298c19246ff73fd5d6c3da4e5253f7c18a`（PR #4；2026-11-30T05:06:38Z） |
 | Scope | 僅 docs／AGENTS／STANDARDS／Backlog；**無**產品／測試碼變更 |
-| Verdict | **PASS WITH NOTES**（CR 三態；Owner 2026-11-30 維持） |
+| Verdict | **PASS WITH NOTES**（CR 三態；Owner 2026-11-30 維持；Stage B **CLOSED**） |
 
 ## Scope reviewed
 
@@ -70,10 +73,24 @@
 |---|---|---|
 | 文件一致性（Dev CR） | PASS WITH NOTES | Owner 維持 |
 | 本機成熟工具 | **PASS**（各 exit 0） | 127 passed；cover 88.37% |
-| GitHub CI | **PASS** | PR #4；Run `46356701665` SUCCESS；`headSha`＝`228a6d2…`；jobs ruff／mypy／pytest success |
+| GitHub CI（PR／Candidate） | **PASS** | PR #4；Run `46356974463` @ `7e82e87…` SUCCESS（政策正文另有 `46356701665` @ `228a6d2…`） |
+| GitHub CI（master Merge） | **PASS** | Run `46357409479`；`headSha`＝Merge `d022522…`；ruff／mypy／pytest success |
 | 產品 Independent CR／UAT | **N/A** | 純治理文件；不冒充產品驗收 |
-| 治理 Independent Review | **PASS WITH NOTES** | 私人 `20261130_isolation_lifecycle_pr/CR_GOV_ISO_LIFECYCLE.md`；Candidate＝CI Head；無阻擋 Finding |
-| 實際 Temp 清理 | PENDING | Stage C／VP-029 另行授權 |
+| 治理 Independent Review | **PASS WITH NOTES** | 私人 `20261130_isolation_lifecycle_pr/CR_GOV_ISO_LIFECYCLE.md`；CR-GOV-ISO-N1／N2 非阻擋 |
+| 實際 Temp 清理 | PENDING | Stage C／VP-029 另行授權；**Merge ≠ §7.5 清理授權** |
+
+## Stage B Closeout（2026-11-30）
+
+| 識別 | SHA／依據 |
+|---|---|
+| Reviewed／Candidate | `7e82e87…` |
+| Merge SHA | `d022522…`（PR #4 MERGED） |
+| Policy 生效基準 | master 含 Merge 後之 `BACKUP_AND_ARTIFACT_POLICY` §7（方案 B）＋`DEVELOPMENT_WORKFLOW` §2.10 |
+| Standards | 母版仍 `1.1.0-template`；專案 amendment 追溯 Policy B |
+| Closeout 文件 Commit | 本結案同步 Commit（於 Push 後登錄；**不**預填自身 SHA） |
+
+**正式生效範圍**：未來 Agent 自建、符合 §7.3 之可重建 Temp → 例行清理預授權。  
+**未生效／未授權**：既有歷史 Temp 清除（仍須 §7.5 清單＋Owner）；Backup／Repo／Cache／他專案刪除。
 
 ## Stage C Remaining Pending（不在本輪）
 

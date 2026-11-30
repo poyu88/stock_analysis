@@ -10,8 +10,8 @@ Final Independent CR **優先**於符合規範之 **Clean Clone** 執行（允�
 
 ### Governance Review pointer（2026-11-30｜非產品 CR）
 
-Isolation Lifecycle Stage B 治理文件審查：私人 Backup `20261130_isolation_lifecycle_pr/CR_GOV_ISO_LIFECYCLE.md`；Reviewed／CI Head `228a6d2…`；PR #4；Verdict **PASS WITH NOTES**。  
-**≠** 產品 Independent CR／UAT；**≠** Stage C Temp 清理授權。
+Isolation Lifecycle Stage B：私人 Backup `20261130_isolation_lifecycle_pr/`；Reviewed／Candidate `7e82e87…`；Policy `228a6d2…`；Merge `d022522…`（PR #4）；master CI `46357409479` SUCCESS；Verdict **PASS WITH NOTES**；Stage B **CLOSED**。  
+**≠** 產品 Independent CR／UAT；**≠** Stage C Temp 清理授權（VP-029／DEV-ISO-N1 仍 OPEN）。
 
 ---
 
