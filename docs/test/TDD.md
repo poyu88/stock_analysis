@@ -33,6 +33,8 @@
 
 `tmp_path`／合成資料；禁正式／敏感生產資料；缺私有測資 ≠ PASS。
 
+日常 TDD **不要求** Full Clean Clone。隔離程度與 Temp／Backup 生命週期見 [`DEVELOPMENT_WORKFLOW.md`](../DEVELOPMENT_WORKFLOW.md) §2.10 與 [`BACKUP_AND_ARTIFACT_POLICY.md`](../BACKUP_AND_ARTIFACT_POLICY.md) §7。本機 pytest 通過 ≠ Independent CR／正式 UAT。
+
 ---
 
 ## 4. 執行方式（PowerShell，專案根目錄）

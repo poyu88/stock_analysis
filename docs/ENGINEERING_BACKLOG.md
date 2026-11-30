@@ -165,3 +165,19 @@
 | Future Acceptance | 非法 Decimal 仍 → DomainError；非預期例外不靜默吞掉 |
 | Status | **OPEN／NOTE**（非 DEFERRED Backlog 啟動授權） |
 | Owner Decision | 2026-11-29 保留 Note；T02 不改碼 |
+
+---
+
+## ENG-GOV-ISO-LIFECYCLE — Upstream Template：Isolation Lifecycle Policy B
+
+| 欄位 | 內容 |
+|---|---|
+| Source Finding | stock_analysis Owner 2026-11-30 Stage B（方案 B Temp 例行清理預授權＋風險導向隔離矩陣） |
+| Description | 將 consumering 專案已採用之 Temp 生命週期／例行清理預授權條件、安全防護、清理紀錄位置，以及 Final CR＝Clean／shallow＋完整必要範圍、獨立 `.venv`＋可共用 uv Cache 等治理增補，移植回上游 `python-engineering-template` |
+| Reason for Deferral／Proposed | 本輪**明確不修改**上游 Template；僅 consumering 專案文件增補並 pin `1.1.0-template` |
+| Current Risk | 新專案若僅繼承舊 Template 文案，可能仍預設「逐次刪除授權」或過重／過輕隔離，導致 Temp／`.venv` 累積或驗收冒充 |
+| Interim Control | stock_analysis：`BACKUP_AND_ARTIFACT_POLICY` §7、`DEVELOPMENT_WORKFLOW` §2.10、`STANDARDS_VERSION` amendment note |
+| Required Preconditions | Owner 授權啟動 Template 移植；對齊 Template Standards Version 升級策略（patch／minor）與相容性說明 |
+| Future Acceptance | Template 含單一權威 Temp 生命週期政策＋引用式 Workflow／Independent CR／TDD 指針；歷史 Temp 首次清理仍需清單授權；禁止路徑越界刪除 |
+| Status | **PROPOSED**（非本輪啟動授權） |
+| Owner Decision | 2026-11-30 列後續可移植治理改善；本輪不改 Template |

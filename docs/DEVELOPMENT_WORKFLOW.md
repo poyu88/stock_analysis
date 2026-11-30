@@ -96,25 +96,29 @@ UAT 個別項目結果使用工程四態；整體結論欄位語意見 UAT 範�
 
 ### 2.10 風險導向獨立驗收環境（Isolated Verification）
 
-依**風險**選擇隔離程度；**不**預設一律 Worktree／Clean Clone。
-UAT 路徑細節見 §2.8 與 [`test/templates/UAT_TEMPLATE.md`](test/templates/UAT_TEMPLATE.md)；TDD 測資見 [`test/TDD.md`](test/TDD.md)；備份／產物分類見 [`BACKUP_AND_ARTIFACT_POLICY.md`](BACKUP_AND_ARTIFACT_POLICY.md)。
+依**風險**選擇隔離程度；**不**預設一律 Full Clean Clone。  
+UAT 路徑見 §2.8 與 [`test/templates/UAT_TEMPLATE.md`](test/templates/UAT_TEMPLATE.md)；TDD 見 [`test/TDD.md`](test/TDD.md)；Temp／Backup／清理權威見 [`BACKUP_AND_ARTIFACT_POLICY.md`](BACKUP_AND_ARTIFACT_POLICY.md)（含 §7 例行 Temp 清理預授權）。
 
-| 情境 | 隔離選擇 |
-|---|---|
-| 日常 TDD | **不強制**每次建立獨立 Clone；可用工作區＋`tmp_path`／合成測資 |
-| CI | 遠端 Job 各自環境**不代表**本機已完成安全隔離；本機仍須自行檢查路徑／venv／DB |
-| 平行開發 | Git Worktree 可用（仍 ≠ OS 沙箱） |
-| 正式版本驗收（含持久化／敏感／DB 寫入） | **優先 Clean Clone** 或其他適當隔離環境 |
-| 真實資料 UAT | 僅用**經授權**之必要測資＋隔離產出／資料路徑（§2.8）；**不得**直接操作正式資料 |
-| Database Migration 驗收 | 使用**獨立資料庫**、可重建測試庫，或**經核准**的 DB 副本；**禁止**未授權對正式 DB 執行 Migration |
-| 高風險（破壞性、權限擴大、不可逆） | 評估 Container／VM／權限隔離 |
+| 驗證目的 | 建議隔離 | 必要內容 | 明確限制 |
+|---|---|---|---|
+| 日常 TDD／局部 RED–GREEN | 開發工作區＋`tmp_path`／合成測資 | 受測程式＋測試 | ≠ Independent CR／正式 UAT |
+| 單一 Runner／固定資料重播 | Targeted Copy、Git Archive、Sparse，或 Backup runners＋獨立 install | runner／oracle／輸入契約資料；受驗 SHA 可追溯 | 無完整範圍時不得宣稱 Full Regression／Full CR |
+| 局部缺失診斷 | 輕量抽出相關檔 | 相關路徑＋鎖定依賴版本 | 不可冒充完整正式驗收 |
+| 本機完整工具回歸（非 CR） | Worktree 或 clone；獨立 `.venv`；**可**共用 uv Cache | 全樹必要原始碼＋`uv.lock`＋成熟工具 | 須記錄 SHA；≠ 遠端 CI |
+| **Final Independent CR** | **優先 Clean Clone**（允許 **shallow** @ Candidate）；獨立 `.venv`；共用 uv Cache 可接受 | 完整必要程式／測試／文件／鎖定依賴；Base→Candidate 比對；與 CI Head 核對 | **局部抽樣 ≠ Full CR**；不得與正式專案共用正在使用的 venv |
+| 真實／固定行情 UAT | 隔離環境＋授權測資；產出進 Backup | 受驗 SHA、獨立預期／oracle、報告、Manifest | 不寫正式資料；不把真實行情提交 PUBLIC repo |
+| 平行開發 | Git Worktree | 共享 `.git` 物件 | ≠ OS 沙箱；正式 CR 仍宜另建 Clean Clone |
+| Database Migration／高風險 | 獨立 DB／Container／VM 等 | 經授權之隔離目標 | 禁未授權碰正式 DB |
 
 共通強制：
 
-- Worktree／Clean Clone **≠** OS 安全沙箱。
-- **禁止**未授權讀寫正式／敏感生產資料庫或正式資料路徑；**禁止**未授權對正式 DB 執行 Migration。
-- 驗收前檢查：外部路徑、環境變數、私人測資位置、獨立 venv、DB／產出路徑是否指向隔離位置。
-- 缺環境或權限時，相關驗收項標 **`PENDING`**，登記於 [`VERIFICATION_PENDING.md`](VERIFICATION_PENDING.md)；不停止其他已具備條件的工作。
+- Worktree／Clean Clone／Temp **≠** OS 安全沙箱。  
+- **禁止**未授權讀寫正式／敏感生產資料庫或正式資料路徑；**禁止**未授權對正式 DB 執行 Migration。  
+- 驗收前檢查：外部路徑、環境變數、私人測資、獨立 venv、DB／產出路徑是否隔離。  
+- 空間成本主要常在 `.venv`：優先用共用 uv Cache＋驗後依 Backup Policy 清理 Temp；**不得**為省少量原始碼而降低正式 CR／UAT 範圍，或增加無益複雜度。  
+- 邏輯目錄大小加總（尤 hardlink）**≠** 可釋放實際磁碟空間。  
+- 缺環境或權限 → 相關項 **`PENDING`**（[`VERIFICATION_PENDING.md`](VERIFICATION_PENDING.md)）；不停止其他可完成工作。  
+- 局部驗證 **不得**冒充完整 Regression、Independent CR 或正式 UAT。
 
 ### 2.11 任務現況摘要、版本識別與文件同步
 
@@ -148,6 +152,8 @@ UAT 路徑細節見 §2.8 與 [`test/templates/UAT_TEMPLATE.md`](test/templates/
 | 啟動 DEFERRED Backlog | **禁止** | Owner 明確授權 |
 | 讀寫正式／敏感生產資料 | **禁止** | 使用者明確本機驗收指示 |
 | 自行建立 Git Tag／冒充 Independent CR | **禁止** | Owner 明確授權（CR 另指派） |
+| 刪除 Backup／Project／uv Cache／他專案 | **禁止** | Owner 明示授權（無預授權） |
+| 例行清理可重建 Temp | **禁止**（預設） | 僅當 [`BACKUP_AND_ARTIFACT_POLICY.md`](BACKUP_AND_ARTIFACT_POLICY.md) §7 條件**全部**滿足（方案 B 預授權） |
 
 ---
 

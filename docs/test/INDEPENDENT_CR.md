@@ -1,5 +1,13 @@
 # Independent CR｜股票分析專案
 
+## 隔離與範圍（治理指針｜2026-11-30）
+
+Final Independent CR **優先**於符合規範之 **Clean Clone** 執行（允許 **shallow** 指向 Candidate／Reviewed SHA），且必須涵蓋**完整必要**程式、測試、文件、鎖定依賴，並能取得 Base／Candidate 比對資料。  
+獨立 `.venv` 可搭配**共用** uv Cache；**不得**共用正在使用的正式專案 venv。  
+局部 Runner／抽樣／Targeted Copy **不得**冒充完整 Independent CR。細節見 [`DEVELOPMENT_WORKFLOW.md`](../DEVELOPMENT_WORKFLOW.md) §2.10；Temp 證據封存與清理見 [`BACKUP_AND_ARTIFACT_POLICY.md`](../BACKUP_AND_ARTIFACT_POLICY.md) §7。
+
+本檔其餘章節為各任務 CR **歷史證據**（追加保留，不覆寫）。
+
 ---
 
 ## Owner Review（2026-11-29）— 歷史保留
