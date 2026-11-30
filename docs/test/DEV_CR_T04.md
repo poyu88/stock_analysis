@@ -6,8 +6,9 @@
 | Reviewer | Implementing Agent（**非** Independent CR） |
 | Date | 2026-11-30 |
 | Branch | `feature/t04-local-extrema` |
-| Base | `971d6593983d7d262585265a17fe97b61e4b6ebb` |
-| Commit | 見本檔 Owner Review Remediation 段（修復後本機 Commit） |
+| Base master | `971d6593983d7d262585265a17fe97b61e4b6ebb` |
+| Implementation SHA | `de6da4e921f45ef8702d01eabb578761e2df3515`（實作＋OR-T04-N3；已審查基準） |
+| Candidate HEAD | 文件 Closeout 後之 PR／分支 Head（於 Push／PR 報告登錄；本檔不預填自身 Commit SHA） |
 | Verdict | **PASS WITH NOTES**（CR 三態） |
 
 ## Scope reviewed
@@ -15,6 +16,7 @@
 - `src/app/analytics/extrema.py`、`__init__.py`
 - `tests/test_local_extrema.py`
 - SPEC §5.1、D02-T04、T04／T03 任務文件、VP-004、TDD_STATUS
+- Implementation SHA `de6da4e…`（含 OR-T04-N2／N3 處置）
 
 ## Checks
 
@@ -26,9 +28,9 @@
 | 無新增第三方依賴 | PASS |
 | 未實作 ZigZag／圖表／編輯／匯出 | PASS |
 | 獨立 Golden Case（非 SUT 反推） | PASS |
-| Ruff／format／mypy／pytest≥80% | PASS（本機；見 TDD_STATUS） |
+| Ruff／format／mypy／pytest≥80% | PASS（本機；127 passed／88.37%） |
 | 真實行情 UAT | PENDING（未授權） |
-| Independent CR／CI | N/A（尚未） |
+| Independent CR／CI | N/A／PENDING（尚未） |
 
 ## Findings（初始 Development CR）
 
@@ -45,6 +47,7 @@
 | OR-T04-N1 | Info | OPEN／PENDING | 真實 UAT、遠端 CI、Independent CR 未完成；V03／VP-004 維持 PENDING；T04 不標 CLOSED |
 | OR-T04-N2 | Info | **RESOLVED** | `local_extrema_pivot_id` 非 SPEC 公開服務介面；呼叫端使用 Pivot.pivot_id；**不**納入 `app.analytics.__all__` |
 | OR-T04-N3 | Medium | **RESOLVED** | 修復前可接受任意 `config.algorithm_version` 卻仍跑 v1；現改為必須等於 `ALGORITHM_VERSION`，否則 `INVALID_VALUE` |
+| OR-T04-N4 | Info | **RESOLVED**（本輪文件） | TDD_STATUS 現況摘要與 Implementation SHA／127／88.37% 同步；歷史表保留；Implementation≠Candidate HEAD |
 
 ### OR-T04-N3 設計理由
 
@@ -54,8 +57,8 @@
 
 ## Blocking findings
 
-無（OR-T04-N3 已修復）。
+無（OR-T04-N3／N4 已處置）。
 
 ## Next
 
-Owner 授權 Push／PR → CI → Final Independent CR → 授權固定行情 UAT → Merge 授權。
+Push／PR／遠端 CI → Final Independent CR（完整 Candidate HEAD）→ 授權固定行情 UAT → Merge 授權。

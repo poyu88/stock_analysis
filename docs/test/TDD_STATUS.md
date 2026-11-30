@@ -4,18 +4,23 @@
 
 ---
 
-## T04 現況摘要（2026-11-30）
+## T04 現況摘要（2026-11-30；OR-T04-N4 同步）
 
 | 項目 | 值 |
 |---|---|
 | Branch | `feature/t04-local-extrema`（基準 master `971d6593983d7d262585265a17fe97b61e4b6ebb`） |
-| Commit | **`NOT_COMMITTED`**（本輪未授權 Commit／Push／PR） |
+| 任務狀態 | READY_FOR_PR（本機實作＋OR Remediation＋文件 Closeout；**未** CLOSED） |
+| Implementation SHA | `de6da4e921f45ef8702d01eabb578761e2df3515`（含 OR-T04-N3 修復之實作 Commit） |
+| Candidate HEAD | 文件 Closeout Commit 完成後之分支 HEAD（於 Push／PR／後續附記登錄；**不**在本 Commit 內容預填自身 SHA） |
 | D02 | D02-T04-1～8 **已核准**；ZigZag 子集仍未核准 |
 | 新增模組 | `src/app/analytics/{__init__.py,extrema.py}` |
 | 主要測試 | `tests/test_local_extrema.py`（合成 OHLC；非真實 UAT） |
 | 第三方依賴 | **無新增**（不引入 scipy） |
-| 本機全庫 pytest | **124 passed**；branch coverage **88.34%** |
-| 真實行情 UAT | **未執行**（本輪禁止下載；待後續授權） |
+| 最新本機全庫 pytest | **127 passed**；branch coverage **88.37%**（見下方「OR Remediation 最終 REGRESSION」；歷史 124／88.34% 表保留） |
+| Development CR | PASS WITH NOTES（`DEV_CR_T04.md`）；≠ Independent CR |
+| 真實行情 UAT | **PENDING**（OR-T04-N1；未授權） |
+| V03／VP-004 | **PENDING**（本機單元≠正式產品驗收） |
+| 遠端 CI／Independent CR／Merge | **PENDING** |
 
 ### T04 TDD 紀錄（真實）
 
@@ -55,6 +60,15 @@
 | `uv run --locked ruff format --check .` | 0 | 79 files already formatted | PASS |
 | `uv run --locked mypy` | 0 | Success: 18 source files | PASS |
 | `uv run --locked pytest -q` | 0 | **127 passed**；branch cover **88.37%** | PASS |
+
+### T04 OR-T04-N4 文件一致性（2026-11-30；追加）
+
+| 項 | 說明 |
+|---|---|
+| Finding | 現況摘要仍寫 NOT_COMMITTED／124／88.34%，與 Implementation Commit 及最新 REGRESSION 不一致 |
+| 處置 | 僅更新上方「現況摘要」；下方歷史 RED／GREEN／REGRESSION 表**保留不覆寫** |
+| Implementation SHA | `de6da4e921f45ef8702d01eabb578761e2df3515` |
+| Candidate HEAD | 於文件 Closeout Commit／Push／PR 後登錄（避免自指循環） |
 
 ---
 

@@ -60,7 +60,11 @@ uv run --locked pytest -q
 
 ## 6. 狀態紀錄
 
-更新 `TDD_STATUS.md`：真實指令、通過／失敗數、Commit 或 `NOT_COMMITTED`。禁止虛構通過。
+更新 `TDD_STATUS.md`：真實指令、通過／失敗數、Commit 狀態（或 `NOT_COMMITTED`）。禁止虛構通過。
+
+**現況摘要**須與最新已驗證結果一致；歷史 RED／FAIL／REGRESSION 列保留追加，不得覆寫。Commit／Push／PR／Merge 後應依 [`DEVELOPMENT_WORKFLOW.md`](../DEVELOPMENT_WORKFLOW.md) §2.11 區分 Implementation／Candidate／CI／Merge SHA，並避免在同一 Commit 內容預填自身 SHA。
+
+本機 REGRESSION 或 Development CR 通過 **≠** Independent CR／UAT／產品驗收完成。
 
 ---
 

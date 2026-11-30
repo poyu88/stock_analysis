@@ -1,10 +1,12 @@
 # T04｜固定視窗局部極值
 
-- 狀態：READY_FOR_OWNER_REVIEW（Owner Review Remediation 完成；本機 Commit 見 TDD_STATUS；**未** Push／PR；**未** CLOSED）
+- 狀態：READY_FOR_PR（OR Remediation＋文件 Closeout；**未** CLOSED；V03／VP-004／OR-T04-N1 **PENDING**）
 - 對應需求：FR-03
 - 前置依賴：T02（資料契約）、T03／D08（analysis-ready Snapshot）
 - 驗收矩陣：V03
 - Branch：`feature/t04-local-extrema`（基準 master `971d659…`）
+- Implementation SHA：`de6da4e921f45ef8702d01eabb578761e2df3515`
+- Candidate HEAD：文件 Closeout 後之 PR Head（Push／PR 報告登錄）
 - Algorithm version：`local-extrema-v1`
 
 ## 輸入格式
