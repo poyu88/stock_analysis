@@ -102,6 +102,14 @@
 - Clean Clone：126 passed＋1 skipped（私有原型 skip≠完整性 PASS）；cover 88.37%。
 - 私人證據：`20261130_t04_independent_cr_uat`；Manifest 32／32 核對通過。
 
+### T05 本輪執行紀錄（2026-11-30）
+
+- 範圍：V04 合成 Golden Case（ZZ-01～15 及對稱／邊界）；D02-T05-1～9 已核准並凍結於 SPEC §5.2。
+- 本機單元：Decimal 門檻、NEUTRAL／UP／DOWN、分離索引、同價最早端點、S1 同棒極值優先、中立雙向／起始極值歧義、單調行情 CONFIRMED＋PROVISIONAL、確認點前綴穩定、ID／版本／D08 錯誤契約；關鍵案例 exact-set。
+- 真實固定行情 UAT：**PENDING**（待授權；規劃重用 T03／T04 私人 analysis-ready，不重抓）。
+- V04 正式產品驗收／Independent CR／CI：**PENDING**。
+- 不以原型 `calculate_zigzag` 為唯一 Oracle。
+
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 
 1. **關鍵演算法 Golden Case**：優先對完整輸出集合做 exact-set 斷言（同時捕捉誤判、漏判、重複與非預期多餘輸出）；子集斷言可作輔助，但不宜作為唯一集合完整性證明。既有已正式受驗測試不因本指引自動重寫。
