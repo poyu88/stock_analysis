@@ -4,17 +4,20 @@
 
 ---
 
-## T05 現況摘要（2026-11-30；Owner Review Remediation）
+## T05 現況摘要（2026-11-30；Closeout／Push 準備）
 
 | 項目 | 值 |
 |---|---|
 | Branch／Base | `feature/t05-zigzag-engine`／master `4c29fd84fdc1f70431f4c75176ce74e3e7110a3e` |
-| 任務狀態 | READY_FOR_COMMIT；Owner Review **PASS WITH NOTES**；本輪授權本機 Commit |
-| D02 | D02-T05-1～9 **已核准**；OR-T05-N1～N5 已處置 |
-| 最新本機 pytest | 見下方「OR Remediation REGRESSION」 |
+| Implementation SHA | `928633d5da698388c99dd11046d87d0472ea6288` |
+| Candidate HEAD | Closeout Commit tip（Push／PR 後登錄；不預填自身 SHA，§2.11） |
+| 任務狀態 | PUSH_PR_READY；Owner Review **PASS WITH NOTES**；本輪授權 Push／PR／CI |
+| D02 | D02-T05-1～9 **已核准**；OR-T05-N1～N8 已處置 |
+| 最新本機 pytest | 見下方「Closeout REGRESSION」 |
 | Development CR | **PASS WITH NOTES**（`DEV_CR_T05.md`）；非 Independent CR |
 | V04／VP-004b | **PENDING**（OR-T05-N1） |
-| 禁止事項遵守 | 未 Push／PR／Merge；未下載行情；未新增依賴；未開始 T06+ |
+| 禁止事項遵守 | 未 Merge／Independent CR／UAT；未下載行情；未新增依賴；未開始 T06+ |
+| §2.11 根因 | 規範已涵蓋（含防自指）；本次為執行未即時同步文件（同 OR-T04-N4 類） |
 
 ### T05 TDD 紀錄（真實）
 
@@ -25,6 +28,7 @@
 | REFACTOR | ruff format；修正 `_step_up`／`_step_down` 回傳值；測試 helper | 程式 diff | PASS |
 | REGRESSION（初版） | 153 passed；cover 89.18% | 下方初版品質鏈（保留） | PASS |
 | OR Remediation | N2 SPEC 用語；N3 版本別名＋localcontext；N5 死碼／DOWN hold；N4 交接 | 下方修復後品質鏈 | PASS |
+| Closeout | N6/N8 文件同步；N7 UP hold；Decimal 精確 token＋運算元精度；不相等 threshold 不撞名 | 下方 Closeout 品質鏈 | PASS |
 
 ### T05 REGRESSION 命令結果（2026-11-30；初版實作，保留）
 
@@ -45,6 +49,16 @@
 | `uv run --locked ruff format --check .` | 0 | 83 files already formatted | PASS |
 | `uv run --locked mypy` | 0 | Success: 19 source files | PASS |
 | `uv run --locked pytest -q` | 0 | **157 passed**；branch cover **89.36%** | PASS |
+
+### T05 Closeout REGRESSION（2026-11-30；追加）
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv sync --locked --dev` | 0 | Resolved／Checked OK | PASS |
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | 83 files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 19 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **160 passed**；branch cover **88.97%** | PASS |
 
 ---
 

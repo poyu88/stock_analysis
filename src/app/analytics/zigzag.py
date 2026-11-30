@@ -28,7 +28,7 @@ ALGORITHM_VERSION = "zigzag-v1"
 PivotSet = tuple[Pivot, ...]
 
 _ONE = Decimal("1")
-_DECIMAL_PREC = 28
+_MIN_DECIMAL_PREC = 28
 
 
 class _Trend(Enum):
@@ -37,6 +37,12 @@ class _Trend(Enum):
     NEUTRAL = 0
     UP = 1
     DOWN = -1
+
+
+def _operand_prec(*values: Decimal) -> int:
+    """Return Decimal precision large enough to preserve operand distinctions."""
+    digit_total = sum(len(value.as_tuple().digits) for value in values)
+    return max(_MIN_DECIMAL_PREC, digit_total + 4)
 
 
 def make_zigzag_config(threshold: Decimal) -> AnalysisConfig:
@@ -58,7 +64,12 @@ def make_zigzag_config(threshold: Decimal) -> AnalysisConfig:
 
 
 def normalize_threshold_token(threshold: Decimal) -> str:
-    """Return a stable threshold token for series_id (equal ratios → same token).
+    """Return a stable threshold token for series_id.
+
+    Equal mathematical ratios (e.g. ``0.05`` vs ``0.0500``) share one token.
+    Unequal Decimals keep distinct tokens even when ambient/fixed normalize
+    precision would otherwise collapse them (exact coefficient trailing-zero
+    strip; no context rounding).
 
     Args:
         threshold: Finite Decimal ratio.
@@ -66,11 +77,37 @@ def normalize_threshold_token(threshold: Decimal) -> str:
     Returns:
         Non-scientific decimal string without redundant trailing zeros.
     """
-    with localcontext() as ctx:
-        ctx.prec = _DECIMAL_PREC
-        text = format(threshold.normalize(), "f")
-    if "." in text:
-        text = text.rstrip("0").rstrip(".")
+    if not threshold.is_finite():
+        msg = "threshold token requires a finite Decimal"
+        raise ValueError(msg)
+    sign, digits, raw_exponent = threshold.as_tuple()
+    # Finite Decimals always expose an int exponent (not NaN/Infinity markers).
+    assert isinstance(raw_exponent, int)
+    exponent = raw_exponent
+    digs = list(digits)
+    while len(digs) > 1 and digs[-1] == 0:
+        digs.pop()
+        exponent += 1
+
+    if exponent >= 0:
+        text = "".join(str(digit) for digit in digs) + ("0" * exponent)
+    else:
+        place = -exponent
+        if len(digs) <= place:
+            digs = [0] * (place - len(digs)) + digs
+            int_digits = [0]
+            frac_digits = digs
+        else:
+            split_at = len(digs) - place
+            int_digits = digs[:split_at]
+            frac_digits = digs[split_at:]
+        text = (
+            "".join(str(digit) for digit in int_digits)
+            + "."
+            + "".join(str(digit) for digit in frac_digits)
+        )
+    if sign:
+        return f"-{text}"
     return text
 
 
@@ -247,16 +284,20 @@ def _price_dec(price: float) -> Decimal:
 
 def _meets_up_from_trough(trough: float, high: float, threshold: Decimal) -> bool:
     """True when High reaches upward move from trough (neutral up or DOWN→UP)."""
+    trough_d = _price_dec(trough)
+    high_d = _price_dec(high)
     with localcontext() as ctx:
-        ctx.prec = _DECIMAL_PREC
-        return _price_dec(high) >= _price_dec(trough) * (_ONE + threshold)
+        ctx.prec = _operand_prec(trough_d, high_d, threshold)
+        return high_d >= trough_d * (_ONE + threshold)
 
 
 def _meets_down_from_peak(peak: float, low: float, threshold: Decimal) -> bool:
     """True when Low reaches downward move from peak (neutral down or UP→DOWN)."""
+    peak_d = _price_dec(peak)
+    low_d = _price_dec(low)
     with localcontext() as ctx:
-        ctx.prec = _DECIMAL_PREC
-        return _price_dec(low) <= _price_dec(peak) * (_ONE - threshold)
+        ctx.prec = _operand_prec(peak_d, low_d, threshold)
+        return low_d <= peak_d * (_ONE - threshold)
 
 
 def _update_neutral_candidates(

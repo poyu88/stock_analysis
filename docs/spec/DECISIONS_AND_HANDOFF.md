@@ -38,9 +38,14 @@
 - D07／D08 已核准並落地於 T03；**D02 局部極值（T04）與 ZigZag（T05，D02-T05-1～9）子集已核准**；D01、D03、D04、D05、D06 仍未全部核准。
 - **任務進度追加（2026-11-30；T05 實作中）**：
   - **T01～T04**：CLOSED（維持）。
-  - **T05**：實作中於 `feature/t05-zigzag-engine`；D02-T05 已凍結於 SPEC §5.2；**NOT_COMMITTED**（本輪未授權 Commit／Push／PR）。
+  - **T05**：實作中於 `feature/t05-zigzag-engine`；D02-T05 已凍結於 SPEC §5.2；**NOT_COMMITTED**（歷史；後續交接覆寫現況）。
   - **T06～T17**：NOT_STARTED。
   - V04／VP-004b：維持 **PENDING**（待 Independent CR＋固定行情 UAT）。
+- **任務進度追加（2026-11-30；T05 Commit／Push／PR 準備）**：
+  - **T01～T04**：CLOSED（維持）。
+  - **T05**：Implementation `928633d…` 已本機 Commit；Closeout／OR-T05-N6～N8 進行中；授權 Push／PR／CI；**未** Merge／Independent CR／UAT。
+  - **T06～T17**：NOT_STARTED。
+  - V04／VP-004b：維持 **PENDING**。
 
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）
 
@@ -56,6 +61,20 @@ Results: see TDD_STATUS T05 REGRESSION (post-remediation)
 Acceptance: V04 synthetic local PASS; Independent CR / fixed UAT / CI PENDING (VP-004b)
 OR notes: N1 formal PENDING retained; N2 SPEC wording; N3 version aliases + Decimal localcontext; N4 handoff; N5 dead code + DOWN hold test
 Next: local Commit → Owner auth Push/PR → CI → Independent CR → fixed-snapshot UAT
+```
+
+### T05 Closeout／Push 交接（2026-11-30；追加；不覆寫上列歷史）
+
+```text
+Task ID: T05
+Status: PUSH_PR_READY (Implementation committed; Closeout remediation; Push/PR/CI authorized; no Merge/UAT/Independent CR)
+Repo / branch / Base: master @ 4c29fd84… ; feature/t05-zigzag-engine
+Implementation SHA: 928633d5da698388c99dd11046d87d0472ea6288
+Candidate HEAD: branch tip after Closeout Commit (logged in PR/CI report; not self-filled here per Workflow §2.11)
+OR-T05-N6/N8: docs synced to committed state; root cause = execution lag vs §2.11 (norm already adequate; no new rule)
+OR-T05-N7: UP hold exact-set added (symmetric to DOWN hold)
+Decimal: exact coefficient token + operand-adequate prec (unequal legal thresholds must not collide)
+Next: Push → PR → CI Head == Candidate → Owner auth Independent CR + fixed UAT
 ```
 
 ### T04 契約交接規則（僅交接；不開始 T04）

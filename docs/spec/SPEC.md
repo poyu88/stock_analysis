@@ -97,7 +97,7 @@ Owner 核准固定視窗局部極值（T04／FR-03／V03）行為如下；**不�
 
 Owner 核准 ZigZag（T05／FR-04／V04）行為如下；**不以**原型 `calculate_zigzag` 為正式契約或唯一 Oracle。與 Local Extrema 為**獨立**分析序列，不得以 T04 輸出作為必要前置篩選。公開介面以本節為準：`detect_zigzag(snapshot, config) -> PivotSet`（§3 歷史示意之 `threshold` 參數形式不再生效）。
 
-1. **門檻與精度（D02-T05-1）**：沿用 `AnalysisConfig.threshold` 內部 `Decimal` 比例（0.005–0.30；0.05＝5%）。比較優先 `Decimal(str(price))` 與既有 `Decimal` threshold，並在足夠精度之 local Decimal context 下運算；**不**使用任意 epsilon；**不**修改 Bar／Pivot 的 float 儲存契約。`Bar` 既有契約已要求 OHLC 為有限**正**值，足以支援百分比門檻；零價／負價不得進入合法 Bar（不放寬）。**用語（OR-T05-N2；不改行為）**須區分：
+1. **門檻與精度（D02-T05-1）**：沿用 `AnalysisConfig.threshold` 內部 `Decimal` 比例（0.005–0.30；0.05＝5%；**未**另設有效位數上限）。比較優先 `Decimal(str(price))` 與既有 `Decimal` threshold；運算採**足以保留運算元差異**之 local Decimal precision（隨運算元位數成長，非單靠固定 prec 捨入）；**不**使用任意 epsilon；**不**修改 Bar／Pivot 的 float 儲存契約。`series_id` threshold token 以係數尾零剝除做數值等價正規化（`0.05`≡`0.0500`），**不得**因固定 normalize 精度使**不相等**之合法 Decimal 撞名。`Bar` 既有契約已要求 OHLC 為有限**正**值，足以支援百分比門檻；零價／負價不得進入合法 Bar（不放寬）。**用語（OR-T05-N2；不改行為）**須區分：
    - **中立態向上方向成立**：`High >= trough × (1 ＋ threshold)` → 確認先前候選 LOW，進入 `UP`。
    - **中立態向下方向成立**：`Low <= peak × (1 − threshold)` → 確認先前候選 HIGH，進入 `DOWN`。
    - **`UP` 之向下反轉（結束上升波段）**：`Low <= peak × (1 − threshold)` → 確認候選 HIGH，進入 `DOWN`。

@@ -461,6 +461,24 @@ def test_zz12d_down_hold_without_new_low_or_upward_reversal() -> None:
     )
 
 
+def test_zz12e_up_hold_without_new_high_or_downward_reversal() -> None:
+    """UP: bar neither new high nor downward reversal → keep provisional high (OR-T05-N7)."""
+    snap = _snapshot_from_hl(
+        highs=[95.0, 100.0, 99.0],
+        lows=[95.0, 95.0, 96.0],
+    )
+    # bar1: CONFIRM L@0; UP H@1=100
+    # bar2: H99 not > 100; L96 > 100*0.95=95 → hold
+    pivots = detect_zigzag(snap, _cfg("0.05"))
+    _assert_exact(
+        pivots,
+        [
+            _expect(0, PivotType.LOW, 95.0, PivotStatus.CONFIRMED, snap.bars[1].date),
+            _expect(1, PivotType.HIGH, 100.0, PivotStatus.PROVISIONAL, None),
+        ],
+    )
+
+
 # ---------------------------------------------------------------------------
 # ZZ-13: neutral dual-threshold and start-extremum deferral
 # ---------------------------------------------------------------------------
@@ -545,6 +563,39 @@ def test_zz15h_distinct_thresholds_distinct_series_tokens() -> None:
     ]
     tokens = [normalize_threshold_token(r) for r in ratios]
     assert len(tokens) == len(set(tokens))
+
+
+def test_zz15j_unequal_fine_thresholds_keep_distinct_identity() -> None:
+    """Unequal legal Decimals must not share series_id after token normalize."""
+    base = Decimal("0.05")
+    fine = Decimal("0.05000000000000000000000000000001")
+    assert base != fine
+    # AnalysisConfig has range only — no digit-count cap — so fine ratio is legal.
+    assert make_zigzag_config(fine).threshold == fine
+    assert normalize_threshold_token(base) != normalize_threshold_token(fine)
+    assert zigzag_series_id("2330.TW", base, ALGORITHM_VERSION) != zigzag_series_id(
+        "2330.TW", fine, ALGORITHM_VERSION
+    )
+
+
+def test_zz15k_fine_threshold_gate_differs_from_base_ratio() -> None:
+    """At Low==95 / peak==100: t=0.05 confirms; slightly larger t does not."""
+    base = Decimal("0.05")
+    fine = Decimal("0.05000000000000000000000000000001")
+    snap = _snapshot_from_hl(
+        highs=[100.0, 100.0, 99.0],
+        lows=[100.0, 100.0, 95.0],
+    )
+    with_base = detect_zigzag(snap, _cfg(base))
+    with_fine = detect_zigzag(snap, _cfg(fine))
+    _assert_exact(
+        with_base,
+        [
+            _expect(0, PivotType.HIGH, 100.0, PivotStatus.CONFIRMED, snap.bars[2].date),
+            _expect(2, PivotType.LOW, 95.0, PivotStatus.PROVISIONAL, None),
+        ],
+    )
+    assert with_fine == ()
 
 
 def test_zz15i_package_version_aliases_are_algorithm_specific() -> None:

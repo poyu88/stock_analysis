@@ -7,8 +7,8 @@
 | Date | 2026-11-30 |
 | Branch | `feature/t05-zigzag-engine` |
 | Base master | `4c29fd84fdc1f70431f4c75176ce74e3e7110a3e` |
-| Implementation | 本輪授權本機 Commit（見 TDD_STATUS／git log；Push／PR 未授權） |
-| Candidate HEAD | N/A（尚未 Push／PR） |
+| Implementation SHA | `928633d5da698388c99dd11046d87d0472ea6288` |
+| Candidate HEAD | Closeout tip（Push／PR 後登錄；不預填自身 SHA） |
 | Verdict | **PASS WITH NOTES**（CR 三態；Owner Review 同） |
 
 ## Scope reviewed
@@ -50,9 +50,11 @@
 |---|---|---|---|
 | OR-T05-N1 | Info | **ACK／維持 PENDING** | 本機≠V04／VP-004b／Independent CR／CI／UAT |
 | OR-T05-N2 | Info | **RESOLVED** | SPEC §5.2 區分中立方向成立 vs UP／DOWN 反轉用語；行為不變 |
-| OR-T05-N3 | Medium | **RESOLVED** | 公開 `LOCAL_EXTREMA_ALGORITHM_VERSION`／`ZIGZAG_ALGORITHM_VERSION`；保留 `ALGORITHM_VERSION`＝local-extrema；比較／normalize 使用 prec=28 localcontext；補別名與低精度 context／token 不撞名測試 |
+| OR-T05-N3 | Medium | **RESOLVED** | 公開版本別名；Closeout 再修：精確係數 token＋運算元足夠精度（避免固定 prec=28 使不相等合法 threshold 撞名／誤判） |
 | OR-T05-N4 | Info | **RESOLVED** | DECISIONS 追加 T05 結構化實作交接；任務／TDD_STATUS 同步 |
 | OR-T05-N5 | Info | **RESOLVED** | 移除 `test_zz12` 死碼 snap；補 DOWN hold 業務案例 |
+| OR-T05-N6／N8 | Info | **RESOLVED** | 文件與 Implementation Commit 狀態同步；§2.11 已足夠（執行落差，非規範缺口） |
+| OR-T05-N7 | Info | **RESOLVED** | 補 UP hold exact-set（與 DOWN hold 對稱） |
 
 ## Blocking findings
 
@@ -60,4 +62,4 @@
 
 ## Next
 
-本機 Commit → Owner 授權 Push／PR → CI → Independent CR → 固定行情 UAT → Merge。不開始 T06+。
+Push／PR／CI → Owner 授權 Independent CR＋固定行情 UAT → Merge。不開始 T06+。
