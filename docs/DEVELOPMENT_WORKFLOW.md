@@ -63,6 +63,7 @@ PRD / SPEC
 - Agent 僅在明確授權時 Commit；不得自行 Push／PR／Merge。
 - **禁止 Force Push（無例外）**。
 - 不得擅自使用個人 Token 或擴大寫入權限。
+- 於授權之 Commit／Push／PR／Merge 階段，同步更新任務文件、`TDD_STATUS`／CR／Pending 等**現況摘要**，使其與實際 Git／測試狀態一致（見 §2.11）。
 
 ### 2.6 GitHub Actions CI
 
@@ -114,6 +115,22 @@ UAT 路徑細節見 §2.8 與 [`test/templates/UAT_TEMPLATE.md`](test/templates/
 - **禁止**未授權讀寫正式／敏感生產資料庫或正式資料路徑；**禁止**未授權對正式 DB 執行 Migration。
 - 驗收前檢查：外部路徑、環境變數、私人測資位置、獨立 venv、DB／產出路徑是否指向隔離位置。
 - 缺環境或權限時，相關驗收項標 **`PENDING`**，登記於 [`VERIFICATION_PENDING.md`](VERIFICATION_PENDING.md)；不停止其他已具備條件的工作。
+
+### 2.11 任務現況摘要、版本識別與文件同步
+
+跨任務共通規則（由 OR-T04-N4 暴露之落差補齊；不寫入任務特有業務內容）：
+
+1. **現況摘要一致性**：任務／TDD／CR 現況摘要須反映**最新已驗證**之工程狀態（含通過數、覆蓋率、任務狀態、是否已 Commit／Push／PR）。過時摘要不得假裝為當前狀態。
+2. **歷史證據保留**：RED／FAIL／CR／UAT／修復紀錄採**追加**；不得以最新 PASS 覆寫或刪除歷史 FAIL／證據列。
+3. **階段同步**：授權完成 Commit、Push、PR、Merge 時，應同步相關任務與驗收文件；缺同步則文件層標不一致並於報告中明示。
+4. **版本識別（用語）**｜適用時點：
+   - **Implementation SHA**：實作（含必要修復）已落地之 Commit。
+   - **Reviewed SHA**：Independent CR／Owner 明確指定之受審 Commit。
+   - **Candidate HEAD**：準備送審／開 PR／正式驗收之分支 tip（可含後續文件 Closeout）。
+   - **CI Head SHA**：遠端 CI 實際建置之 `headSha`（須與 Candidate／PR Head 核對）。
+   - **Merge SHA**：合併進預設分支後之 Merge Commit。
+5. **正式驗收追溯**：Independent CR／UAT／產品驗收證據須能指向實際受驗版本（通常為 Candidate／Reviewed／CI Head）；本機通過或 Development CR **≠** 上述正式驗收完成。
+6. **避免自指循環**：文件**不得**要求在「即將建立的同一 Commit」內容中預填該 Commit 自身 SHA。可先記錄既有 Implementation／Reviewed SHA，Candidate／Closeout SHA 於 Commit 完成後以 PR、後續附記或報告登錄（同類原則見 T01 對 content-hash 循環之處理）。
 
 ---
 

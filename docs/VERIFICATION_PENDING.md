@@ -8,7 +8,7 @@
 | VP-001b | 遠端 GitHub Actions | 候選 SHA 必要 jobs（ruff／mypy／pytest）SUCCESS | **PASS** | Push `7653bb1…` 觸發 Python CI；Run `46246159328` conclusion=success；jobs ruff／mypy／pytest 皆 success | `https://github.com/poyu88/stock_analysis/actions/runs/46246159328`；私人 `EV-REMOTE-CI-RUN-JSON.txt` | 後續 Commit 須各自查對應 SHA 的 CI；本項僅證明 Initial Commit |
 | VP-002 | 業務依賴與本機工具 | locked sync、各必要工具各有 exit code 及證據 | PASS（工程工具）／PENDING（業務依賴） | 工程工具鏈已 PASS；pandas／yfinance／plotly／dash **尚未**授權安裝 | `EV-T01-UV-SYNC.txt` 等 | 後續任務授權後再 lock／重驗 |
 | VP-003 | 行情真實資料 UAT V01/V02 | 來源快照及逐列一致 | PENDING（V01 局部） | T03 已完成 12／12 analysis-ready 日期／OHLC 對帳；Volume 仍 PENDING（VP-027）；完整 V01／V02 不得標 PASS | `20261129_t03_d08_rereview_uat` | Volume 單位對帳後再補 V01；V02 待圖表任務 |
-| VP-004 | 極值與 ZigZag V03/V04 | D02 確認且獨立預期測試通過 | PENDING | 邊界/平台/同日規則待核准；未實作 | SPEC §5 | 核准 D02，執行 T04/T05 |
+| VP-004 | 極值與 ZigZag V03/V04 | D02 確認且獨立預期測試通過 | PENDING（V03 本機單元） | D02-T04（局部極值）已核准並完成本機 Golden Case／pytest；**真實固定行情 UAT**、V03 正式產品驗收、Final Independent CR／CI 未做；D02-ZigZag／V04 仍未核准 | SPEC §5.1；`tests/test_local_extrema.py`；T04 任務 | Owner Review → 授權 Commit／UAT／CR；T05 另裁 D02-ZigZag |
 | VP-005 | 編輯/Undo/CSV V05–V07 | D03 核准，圖表/匯出同 revision | PENDING | 未實作／未核准 D03 | SPEC §6/8 | 核准 D03，T06–T09 |
 | VP-006 | 交易與損益 V08–V10 | 成本口徑及可信真實交易對帳逐日一致 | PENDING | D01/D04 未決，缺交易及期初 | 原型範例非真實證據 | 取得核准成本法、資料與獨立對帳 |
 | VP-007 | UI 與部署 V14（UI 子項） | 真實瀏覽器操作與效能及隔離符合 | PENDING | 未啟動、D05 未決；T01 僅完成初始化子項 | T01 報告 K 節 | T13、核准部署/效能條件 |

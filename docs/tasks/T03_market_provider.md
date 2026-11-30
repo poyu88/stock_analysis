@@ -1,11 +1,14 @@
 # T03｜行情下載及標準化
 
-- 狀態：READY_FOR_MERGE（Owner 2026-11-30 接受 Re-Review／UAT／F1 Resolution；**尚未 MERGED**；本檔不提前寫入 Merge SHA）
+- 狀態：**CLOSED**（PR #2 MERGED；master CI SUCCESS）
 - 對應需求：FR-01
 - 前置依賴：T02
 - 驗收矩陣：V01（局部：日期／OHLC／session；Volume／完整 V01 仍 PENDING）
 - Reviewed／UAT Head：`c6b7c93073d9c6f85d3cc1ec5c45bfaca19eba76`
 - 原 Independent CR Head：`8ec1a6607b1d6b25e7fc8bd8230d4c8ce93d1d8f`
+- Merge SHA：`971d6593983d7d262585265a17fe97b61e4b6ebb`
+- master CI：Run `46284097177` SUCCESS
+- PR：https://github.com/poyu88/stock_analysis/pull/2
 
 ## 輸入格式
 MarketQuery、provider 回應。欄位定義以 `../spec/SPEC.md` 為準，缺欄或未核准的政策不得自行補造。
@@ -76,6 +79,16 @@ MarketSnapshot 或 typed error；成功與錯誤採明確契約，保留可追�
 - 非阻擋 PENDING：VP-027 Volume、VP-028 長期日曆、VP-018 真實 NO_DATA、VP-015 D01／D04、VP-011 完整產品 UAT。
 - 完整 V01：**不得**標 PASS（Volume 等子項未完）。
 - PR #2：授權 Merge Commit（前置條件齊備後）；本輪不改業務程式、不開始 T04。
+
+## Closeout（2026-11-30；追加，不覆寫上列合併前敘述）
+
+- PR #2 **MERGED**；Merge Commit `971d6593983d7d262585265a17fe97b61e4b6ebb`。
+- master Push CI Run `46284097177` **SUCCESS**（`headSha`＝Merge SHA）。
+- 任務狀態：**CLOSED**。
+- UAT-T03-F1 Findings Resolution＝**RESOLVED**；VP-026＝**PASS**；Historical FAIL 列永久保留。
+- Remaining Pending（非阻擋）：VP-027 Volume、VP-028 長期日曆、VP-018 真實 NO_DATA、VP-015 D01／D04、VP-011 完整產品 UAT；完整 V01 PENDING。
+- CR Notes 維持 OPEN／非阻擋：CR-T03-N1～N4、CR-D08-N1～N3。
+- 不重開 T03；不另開 T03 PR；不順便修復非阻擋技術債。
 
 ## 依賴及禁止事項
 

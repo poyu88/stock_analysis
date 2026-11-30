@@ -80,6 +80,19 @@ export_pivots_csv(committed_session) -> ExportResult
 - 同 K 棒同時創新極值及觸發反轉：OHLC 無法知道先後；建議延續原型分支優先採創新極值、記錄 ambiguity flag，不宣稱日內順序；此規則需核准（D02）。確認點不回填為當時已知交易訊號。末點若無反轉確認，status=PROVISIONAL。
 - HYBRID：主幹及區間局部門檻分離；區間採含起迄、依交易日切片，維持原始 bar_idx。建議重疊區間拒絕、少於三根拒絕、不無聲刪主幹；合併後執行一致性檢核。屬 P1。
 
+### 5.1 D02-T04 Local Extrema 核准附記（2026-11-30；不改寫上列歷史草案原文）
+
+Owner 核准固定視窗局部極值（T04／FR-03／V03）行為如下；**不以**原型 `scipy.signal.argrelextrema` 為正式契約或唯一 Oracle（Preflight 對 scipy 預設 `mode='clip'` 邊界描述有誤，正式邊界以本節為準）：
+
+1. **Window（D02-T04-1）**：API 接受任意合法正整數 `window=n`；UI 預設選項 5／10／20／60。`n`＝左右各 n 根**有效 K 棒**；完整比較跨度 `2n+1`。不同 window 獨立計算，不得合併。沿用 D08 analysis-ready Snapshot。
+2. **比較與同價（D02-T04-2／3）**：HIGH 用 `Bar.high` 且 `>=`；LOW 用 `Bar.low` 且 `<=`。連續平台與非連續同價凡符合視窗條件皆保留；不強制 HIGH／LOW 交替；不套用 ZigZag 篩選。
+3. **邊界與狀態（D02-T04-4／5）**：左側不足 n → 不產候選。左側完整、右側不足 n → 若對**目前可取得**之左右鄰居皆符合比較，則 `PROVISIONAL` 且 `confirmed_at_date=null`。左右皆完整且符合 → `CONFIRMED`，`confirmed_at_date=bars[i+n].date`（有效棒日期，非執行日）。新 Snapshot 重算：可維持暫定／轉確認／消失；本階段不建跨 Snapshot 狀態機。
+4. **空／短序列（D02-T04-6）**：合法 Snapshot 若無候選 → 空 PivotSet（`tuple[Pivot, ...]`）。`len < 2n+1` 仍可能有 PROVISIONAL（左窗完整即可）。無效／未驗證 Snapshot 與非法 AnalysisConfig 依既有錯誤契約；不放寬 D08。
+5. **ID／排序／去重（D02-T04-7／8）**：同 Snapshot＋Config＋algorithm_version 重跑結果與 ID／排序必須一致。同棒可同時 HIGH＋LOW（兩筆）；同棒同型不重複；不同 window 獨立。排序鍵：`(bar_idx asc, type HIGH before LOW)`。
+6. **ID 最小設計（T04）**：`series_id = {ticker}|LOCAL_EXTREMA|w{window}|{algorithm_version}`；`pivot_id = {snapshot_id}|{series_id}|{bar_idx}|{HIGH|LOW}`；實作常數 `ALGORITHM_VERSION = local-extrema-v1`。跨 Snapshot 延續／人工編輯／Undo 識別留待後續任務。
+7. **algorithm_version 一致性（OR-T04-N3）**：`detect_local_extrema` **必須**要求 `config.algorithm_version == ALGORITHM_VERSION`；不符則 `DomainError(code=INVALID_VALUE, affected=("algorithm_version",))`，不得以錯誤版本字串標記 v1 輸出。`AnalysisConfig.algorithm_version` 仍為非空字串契約；版本語意由各演算法入口核對，不另建通用版本框架。
+8. **實作約束**：純 Python 序列比較；不新增 scipy／其他第三方依賴；公開介面 `detect_local_extrema(snapshot, config) -> PivotSet`（`PivotSet = tuple[Pivot, ...]`）。`local_extrema_pivot_id` 為模組內部／測試輔助，**不**納入 `app.analytics` 套件 `__all__`（OR-T04-N2）。
+
 ## 6. 點位編輯、衝突與復原
 
 1. UI 明確選擇序列及模式；點擊日期從該 snapshot 讀 High/Low。點擊感應 trace 只傳識別資訊，不當成價格來源。

@@ -5,7 +5,7 @@
 | ID | 擬議方案 | 影響與解除條件 |
 |---|---|---|
 | D01 | 原型移動平均成本毛額模式；不含手續費、稅及股利；未指定 FIFO | 使用者核准成本法、費稅、精度及會計口徑；正式 PnL UAT PENDING |
-| D02 | 固定窗完整視窗、平台等值候選保留；ZigZag 同 K 棒歧義採原型新極值優先並標示 | 確認平台、邊界、恰門檻、日內順序政策；核准演算法行為 |
+| D02 | **局部極值子集已核准（2026-11-30，D02-T04-1～8）**：任意正整數 window（預設選項 5/10/20/60）；左右各 n 根有效棒；High>=／Low<=；平台與非連續同價全保留；左不足不產出；右不足可 PROVISIONAL；空／短序列回空 PivotSet；確定性 ID／排序。**ZigZag 同棒歧義等 T05 規則仍未核准** | T04 依核准子集實作；ZigZag／日內順序仍待 T05 裁示 |
 | D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態 | 確認同日替換、相鄰衝突、補點策略及門檻重算政策 |
 | D04 | 交易 CSV 統一契約；完整歷史或明示期初；無正式對帳資料 | 提供真實交易/期初、同日順序、公司行動及可信對帳資料；不得自行假設零期初 |
 | D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB | 確認部署、跨工作階段保存需求、效能門檻；若整合 trading_report 須另授權 |
@@ -24,9 +24,14 @@
   - **T01／T02**：CLOSED（維持）。
   - **T03**：READY_FOR_MERGE；Reviewed／UAT Head `c6b7c93…`；原 CR Head `8ec1a66…`；F1 阻擋已解除；**尚未 MERGED／CLOSED**。
   - **T04～T17**：NOT_STARTED（本輪不開始）。
-- 產品驗收多為 PENDING；T03 局部行情 UAT 已接受；完整 V01／Volume／長期日曆仍 PENDING。
+- **任務進度追加（2026-11-30；T03 Closeout＋T04 實作）**：
+  - **T01／T02**：CLOSED（維持）。
+  - **T03**：**CLOSED**（PR #2 MERGED；Merge SHA `971d6593983d7d262585265a17fe97b61e4b6ebb`；master CI Run `46284097177` SUCCESS；F1／VP-026 RESOLVED／PASS；歷史 FAIL 保留）。
+  - **T04**：實作中於 `feature/t04-local-extrema`；D02-T04 子集已核准；**NOT_COMMITTED**（本輪未授權 Commit／Push／PR）。
+  - **T05～T17**：NOT_STARTED。
+- 產品驗收多為 PENDING；T03 局部行情 UAT 已接受；完整 V01／Volume／長期日曆仍 PENDING；T04 真實行情 UAT 待後續授權。
 - 來源檢查：2545 行、SHA-256，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
-- D07／D08 已核准並落地於 T03；D01、D02、D03、D04、D05、D06 仍未全部核准，不可假定已生效。
+- D07／D08 已核准並落地於 T03；**D02 局部極值（T04）子集已核准**；D01、D02-ZigZag、D03、D04、D05、D06 仍未全部核准。
 
 ### T04 契約交接規則（僅交接；不開始 T04）
 
@@ -34,6 +39,21 @@
 - 有效 `bar_idx` 為分析位置基礎；固定視窗 N＝N 根有效 K 棒；不以日曆日差計算。
 - 不補造週末、假日及休市日行情；空行情／資料不足須有明確語意。
 - Volume 尚未完成獨立準確性驗收（VP-027）；VP-028 長期日曆限制仍存在。
+
+### T04 實作交接（2026-11-30；追加）
+
+```text
+Task ID: T04
+Status: READY_FOR_OWNER_REVIEW (local tools PASS; Development CR PASS WITH NOTES; NOT_COMMITTED)
+Repo / branch / HEAD base: master @ 971d659… ; feature/t04-local-extrema (uncommitted)
+Governance version: 1.1.0-template @ 9bb9cb2…
+Authorized scope: T04 local extrema only; no Commit/Push/PR/Merge; no T05+; no scipy; no live download
+Modified / added: src/app/analytics/* ; tests/test_local_extrema.py ; docs (SPEC§5.1/D02/T03 closeout/T04/VP/TDD/DEV_CR)
+Commands: uv sync --locked --dev; ruff check; ruff format --check; mypy; pytest
+Results: 124 passed; branch cover 88.34%
+Acceptance: V03 synthetic local PASS; real UAT / Independent CR / CI PENDING (VP-004)
+Next: Owner Review → Commit auth → Push/PR → CI → Independent CR → authorized fixed-snapshot UAT
+```
 
 ### T01 交接（2026-11-29）— 歷史紀錄保留
 
