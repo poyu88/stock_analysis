@@ -10,7 +10,7 @@
 | VP-003 | 行情真實資料 UAT V01/V02 | 來源快照及逐列一致 | PENDING（V01 局部） | T03 已完成 12／12 analysis-ready 日期／OHLC 對帳；Volume 仍 PENDING（VP-027）；完整 V01／V02 不得標 PASS | `20261129_t03_d08_rereview_uat` | Volume 單位對帳後再補 V01；V02 待圖表任務 |
 | VP-004 | 極值與 ZigZag V03/V04（總覽） | 見 VP-004a／VP-004b | **PENDING**（總覽＝V04 未完） | V03（T04）已正式驗收 PASS；V04／ZigZag 未核准未實作；**不得**因 V03 通過將本列整列標 PASS | VP-004a／b；SPEC §5 | 完成 T05／V04 後再評總覽 |
 | VP-004a | V03 局部極值（T04／FR-03） | D02-T04 核准；合成 Golden＋固定行情 UAT；Independent CR 無阻擋 | **PASS** | Owner 2026-11-30 接受 CR PASS WITH NOTES＋UAT PASS；Reviewed `b0e6e04…`；Merge `b9ff152…` | 私人 `20261130_t04_independent_cr_uat`；`INDEPENDENT_CR.md` T04；PR #3 | Notes CR-T04-N1～N3 維持 OPEN／非阻擋 |
-| VP-004b | V04 ZigZag（T05／FR-04） | D02-ZigZag 核准且獨立預期測試通過 | PENDING | D02 ZigZag 子集未核准；T05 未開始 | SPEC §5；T05 | Owner 裁示 D02-ZigZag 後執行 T05 |
+| VP-004b | V04 ZigZag（T05／FR-04） | D02-ZigZag 核准；合成 Golden＋Independent CR＋固定行情 UAT | **PENDING** | D02-T05-1～9 已凍結（SPEC §5.2）；本機 T05 實作／單元 Golden PASS；**尚未** Independent CR／固定行情 UAT／Commit | SPEC §5.2；`feature/t05-zigzag-engine`；TDD_STATUS T05 | Owner Review → 授權 Commit／CR／UAT 後再評 |
 | VP-005 | 編輯/Undo/CSV V05–V07 | D03 核准，圖表/匯出同 revision | PENDING | 未實作／未核准 D03 | SPEC §6/8 | 核准 D03，T06–T09 |
 | VP-006 | 交易與損益 V08–V10 | 成本口徑及可信真實交易對帳逐日一致 | PENDING | D01/D04 未決，缺交易及期初 | 原型範例非真實證據 | 取得核准成本法、資料與獨立對帳 |
 | VP-007 | UI 與部署 V14（UI 子項） | 真實瀏覽器操作與效能及隔離符合 | PENDING | 未啟動、D05 未決；T01 僅完成初始化子項 | T01 報告 K 節 | T13、核准部署/效能條件 |

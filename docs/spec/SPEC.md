@@ -93,6 +93,25 @@ Owner 核准固定視窗局部極值（T04／FR-03／V03）行為如下；**不�
 7. **algorithm_version 一致性（OR-T04-N3）**：`detect_local_extrema` **必須**要求 `config.algorithm_version == ALGORITHM_VERSION`；不符則 `DomainError(code=INVALID_VALUE, affected=("algorithm_version",))`，不得以錯誤版本字串標記 v1 輸出。`AnalysisConfig.algorithm_version` 仍為非空字串契約；版本語意由各演算法入口核對，不另建通用版本框架。
 8. **實作約束**：純 Python 序列比較；不新增 scipy／其他第三方依賴；公開介面 `detect_local_extrema(snapshot, config) -> PivotSet`（`PivotSet = tuple[Pivot, ...]`）。`local_extrema_pivot_id` 為模組內部／測試輔助，**不**納入 `app.analytics` 套件 `__all__`（OR-T04-N2）。
 
+### 5.2 D02-T05 ZigZag 核准附記（2026-11-30；不改寫上列歷史草案原文）
+
+Owner 核准 ZigZag（T05／FR-04／V04）行為如下；**不以**原型 `calculate_zigzag` 為正式契約或唯一 Oracle。與 Local Extrema 為**獨立**分析序列，不得以 T04 輸出作為必要前置篩選。公開介面以本節為準：`detect_zigzag(snapshot, config) -> PivotSet`（§3 歷史示意之 `threshold` 參數形式不再生效）。
+
+1. **門檻與精度（D02-T05-1）**：沿用 `AnalysisConfig.threshold` 內部 `Decimal` 比例（0.005–0.30；0.05＝5%）。比較優先 `Decimal(str(price))` 與既有 `Decimal` threshold，並在足夠精度之 local Decimal context 下運算；**不**使用任意 epsilon；**不**修改 Bar／Pivot 的 float 儲存契約。`Bar` 既有契約已要求 OHLC 為有限**正**值，足以支援百分比門檻；零價／負價不得進入合法 Bar（不放寬）。**用語（OR-T05-N2；不改行為）**須區分：
+   - **中立態向上方向成立**：`High >= trough × (1 ＋ threshold)` → 確認先前候選 LOW，進入 `UP`。
+   - **中立態向下方向成立**：`Low <= peak × (1 − threshold)` → 確認先前候選 HIGH，進入 `DOWN`。
+   - **`UP` 之向下反轉（結束上升波段）**：`Low <= peak × (1 − threshold)` → 確認候選 HIGH，進入 `DOWN`。
+   - **`DOWN` 之向上反轉（結束下降波段）**：`High >= trough × (1 ＋ threshold)` → 確認候選 LOW，進入 `UP`。
+   - 恰好等於門檻即成立。避免「上升反轉」等易混淆用語。
+2. **狀態機與分離索引（D02-T05-2／3）**：狀態 `NEUTRAL`／`UP`／`DOWN`。第 0 根有效棒只初始化分離的 `high_idx`／`low_idx` 與候選價，不直接確認方向。價格、日期、`bar_idx` 必須來自同一根棒。中立態依上列方向成立條件建方向；未達則更新候選並保持 `NEUTRAL`。第一個 Pivot **可以**位於 bar0。單調行情若已建立方向：須同時有初始 `CONFIRMED` 與末端 `PROVISIONAL`。全程未建立方向→空 `PivotSet`。
+3. **同價（D02-T05-4）**：僅嚴格創新高（`>`）／創新低（`<`）才移動候選端點；同價保留最早位置。**不得**沿用 T04 等價平台全保留政策。
+4. **同棒歧義（D02-T05-5）**：已定方向採 **S1 極值優先**：`UP` 若創新高則只更新候選 HIGH，同棒不再判向下反轉；未創新高才查向下反轉。`DOWN` 完全對稱（創新低則不同棒判向上反轉）。每根有效棒至多一次狀態轉移。中立態歧義：（a）同棒同時符合向上／向下方向成立→暫不建方向，只更新中立候選；（b）方向成立之同棒亦創出該方向起始端新極值（例：達向上方向成立但同時創新低）→暫緩建方向；（c）其餘單一且無上述歧義之方向成立→確認先前候選為第一個 `CONFIRMED`，並以當前棒建立新方向候選。不宣稱日內 High／Low 順序；不用未來棒推定當日路徑。單一 ZigZag 序列須高低交替、`bar_idx` 嚴格遞增；同棒不得同時輸出 HIGH 與 LOW。
+5. **確認與暫定（D02-T05-6）**：`CONFIRMED.confirmed_at_date`＝方向成立或反轉條件成立之**有效棒日期**（非極值日、非執行日）。方向建立後，序列結束之當前候選端點為 `PROVISIONAL`（`confirmed_at_date=null`）。新 Snapshot **整段重算**；在原行情未修訂之前綴下，已確認點之位置／價格／類型／確認日應一致，末端暫定可更新或轉確認。本輪不建跨 Snapshot 狀態機；不要求跨 Snapshot `pivot_id` 相同。
+6. **Ambiguity（D02-T05-7）**：§5 歷史草案「記錄 ambiguity flag」為**建議性**設計用語，**不是** Pivot 必要輸出欄位契約。P0 **不**擴充 Pivot schema；歧義處理以本節演算法契約為準。不得將演算法歧義冒充行情 `quality_flags`。
+7. **API／ID／版本（D02-T05-8／OR-T05-N3）**：`detect_zigzag(snapshot, config) -> PivotSet`。ZigZag 模組常數 `ALGORITHM_VERSION = "zigzag-v1"`（套件公開別名 `ZIGZAG_ALGORITHM_VERSION`）；`config.algorithm_version` 必須相符否則 `DomainError(INVALID_VALUE)`。套件層既有 `ALGORITHM_VERSION` **維持** T04 相容語意（＝`local-extrema-v1`／`LOCAL_EXTREMA_ALGORITHM_VERSION`），**不得**解讀為通用／ZigZag 版本；各演算法自其模組或明確別名取得版本，不另建通用版本框架。`series_id = {ticker}|ZIGZAG|t{normalized_threshold}|{algorithm_version}`；數值等價 threshold（如 `Decimal("0.05")` 與 `Decimal("0.0500")`）須同一識別；相異合法 threshold 不得撞名。`pivot_id = {snapshot_id}|{series_id}|{bar_idx}|{HIGH|LOW}`。輸出依狀態機產生之 `bar_idx` 遞增順序；不得事後排序掩蓋非法波段順序。
+8. **空資料與錯誤（D02-T05-9）**：合法空 Snapshot、單棒、全程未建方向→空 `PivotSet`。非 analysis-ready、非法 method／threshold／`algorithm_version`→既有 `DomainError`＋D08 防護。不修改已結案行情清理規則。
+9. **實作約束**：純 Python O(n) 狀態機；不新增第三方依賴；不呼叫 Local Extrema 作為前置。
+
 ## 6. 點位編輯、衝突與復原
 
 1. UI 明確選擇序列及模式；點擊日期從該 snapshot 讀 High/Low。點擊感應 trace 只傳識別資訊，不當成價格來源。

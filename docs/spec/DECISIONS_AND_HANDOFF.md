@@ -5,7 +5,7 @@
 | ID | 擬議方案 | 影響與解除條件 |
 |---|---|---|
 | D01 | 原型移動平均成本毛額模式；不含手續費、稅及股利；未指定 FIFO | 使用者核准成本法、費稅、精度及會計口徑；正式 PnL UAT PENDING |
-| D02 | **局部極值子集已核准（2026-11-30，D02-T04-1～8）**：任意正整數 window（預設選項 5/10/20/60）；左右各 n 根有效棒；High>=／Low<=；平台與非連續同價全保留；左不足不產出；右不足可 PROVISIONAL；空／短序列回空 PivotSet；確定性 ID／排序。**ZigZag 同棒歧義等 T05 規則仍未核准** | T04 依核准子集實作；ZigZag／日內順序仍待 T05 裁示 |
+| D02 | **局部極值子集已核准（2026-11-30，D02-T04-1～8）**（同上）。**ZigZag 子集已核准（2026-11-30，D02-T05-1～9）**：Decimal 門檻比較；NEUTRAL／UP／DOWN；分離 high_idx／low_idx；嚴格同價不移動；已定方向 S1 極值優先；中立態雙向／起始極值歧義暫緩；CONFIRMED 確認日＝成立棒日期；末端 PROVISIONAL；P0 不擴 Pivot ambiguity 欄；`detect_zigzag(snapshot, config)`／`zigzag-v1`；空／未建方向→空 PivotSet。細節見 SPEC §5.2 | T04／T05 各依核准子集；不以原型為唯一 Oracle |
 | D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態 | 確認同日替換、相鄰衝突、補點策略及門檻重算政策 |
 | D04 | 交易 CSV 統一契約；完整歷史或明示期初；無正式對帳資料 | 提供真實交易/期初、同日順序、公司行動及可信對帳資料；不得自行假設零期初 |
 | D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB | 確認部署、跨工作階段保存需求、效能門檻；若整合 trading_report 須另授權 |
@@ -35,7 +35,28 @@
   - **T05～T17**：NOT_STARTED。
 - 產品驗收：V03 PASS；完整 V01／Volume／長期日曆／VP-011／V04 仍 PENDING。
 - 來源檢查：2545 行、SHA-256，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
-- D07／D08 已核准並落地於 T03；**D02 局部極值（T04）子集已核准**；D01、D02-ZigZag、D03、D04、D05、D06 仍未全部核准。
+- D07／D08 已核准並落地於 T03；**D02 局部極值（T04）與 ZigZag（T05，D02-T05-1～9）子集已核准**；D01、D03、D04、D05、D06 仍未全部核准。
+- **任務進度追加（2026-11-30；T05 實作中）**：
+  - **T01～T04**：CLOSED（維持）。
+  - **T05**：實作中於 `feature/t05-zigzag-engine`；D02-T05 已凍結於 SPEC §5.2；**NOT_COMMITTED**（本輪未授權 Commit／Push／PR）。
+  - **T06～T17**：NOT_STARTED。
+  - V04／VP-004b：維持 **PENDING**（待 Independent CR＋固定行情 UAT）。
+
+### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）
+
+```text
+Task ID: T05
+Status: READY_FOR_COMMIT (local tools PASS; Development CR PASS WITH NOTES; Owner Review PASS WITH NOTES)
+Repo / branch / Base: master @ 4c29fd84fdc1f70431f4c75176ce74e3e7110a3e ; feature/t05-zigzag-engine
+Authorized scope: T05 ZigZag only; local Commit authorized this round; no Push/PR/Merge; no UAT download; no T06+
+Contract: SPEC §5.2 D02-T05-1..9; OR-T05-N1..N5 remediation
+Modified / added: src/app/analytics/zigzag.py, __init__.py; tests/test_zigzag.py; docs (SPEC/D02/T05/VP/TDD/DEV_CR/VALIDATION)
+Commands: uv sync --locked --dev; ruff check; ruff format --check; mypy; pytest
+Results: see TDD_STATUS T05 REGRESSION (post-remediation)
+Acceptance: V04 synthetic local PASS; Independent CR / fixed UAT / CI PENDING (VP-004b)
+OR notes: N1 formal PENDING retained; N2 SPEC wording; N3 version aliases + Decimal localcontext; N4 handoff; N5 dead code + DOWN hold test
+Next: local Commit → Owner auth Push/PR → CI → Independent CR → fixed-snapshot UAT
+```
 
 ### T04 契約交接規則（僅交接；不開始 T04）
 
