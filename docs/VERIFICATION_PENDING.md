@@ -36,7 +36,7 @@
 | VP-026 | UAT-T03-F1 非交易日幽靈 K 棒 | 分析就緒入口強制交易日驗證；經確認非交易日不得進入有效 Bars；無 calendar 不得冒充就緒 | **PASS** | Owner 接受 F1 Resolution（10／10）；Merge 阻擋解除；**歷史 FAIL 列永久保留** | `20261129_t03_d08_rereview_uat`；`EV-F1-RESOLUTION.md` | Findings Resolution＝RESOLVED（見 Historical FAIL 註記） |
 | VP-027 | Volume 獨立對帳口徑 | Yahoo vs TWSE/TPEx exact 或具權威單位映射 | PENDING | 真實 UAT OHLC PASS；Volume exact 0／242（單位未決）；**非** T03 Merge 必要阻擋 | Stage F reconcile | 查明單位／交易範圍後重對 |
 | VP-028 | 長期交易所交易日來源 | 可追溯 TWSE/TPEx／臨時休市來源納入正式 Provider 預設路徑 | PENDING | 本輪 UAT 注入 TWSE TAIEX 市場日曆（涵蓋 2023-11-01…2026-11-29；適用 `.TW/.TWO/^TWII` 本輪驗收）；長期自動更新／預設來源／臨時休市維運未完成；超出涵蓋不得冒充已驗證；**非** T03 Merge 必要阻擋 | D08；`session.py`；`EV-E-CALENDAR-META.json` | Owner 授權長期來源／維運方案 |
-| VP-029 | Stage C 歷史 Temp 清理 | 清單授權＋§7.3 全滿足＋清理紀錄入 Backup；不得僅依 CLOSED／目錄名刪除 | PENDING | Stage B 僅核准 Policy B 治理；**≠** Stage C 清理授權；DEV-ISO-N1 阻擋相關刪除（Runner 未封存等） | `BACKUP_AND_ARTIFACT_POLICY` §7.5；`DEV_CR_isolation_lifecycle.md` | 另授權：封存 Runner→補 TMP INDEX→內部 ZIP 核對→清單授權→清理 |
+| VP-029 | Stage C 歷史 Temp 清理 | 清單授權＋§7.3 全滿足＋清理紀錄入 Backup；不得僅依 CLOSED／目錄名刪除 | **PASS** | Owner Final Review 2026-11-30 接受；清單 `CLC-20261130-STAGE-C1-v1`；C2 22／22 DELETED；CLEANUP_LOG／INDEX Retention 在私人 Backup；實際 Free ≈+253 MB；基準 `b38e721…`；DEV-ISO-N1 RESOLVED；Stage A／B／C1／C2 CLOSED | `20261130_stage_c1_evidence_preservation/CLEANUP_LOG.md`；`STAGE_C2_CLOSEOUT.md` | 維持；後續 Temp 依 §7 例行／清單規則 |
 
 ## Historical FAIL（不覆寫）
 

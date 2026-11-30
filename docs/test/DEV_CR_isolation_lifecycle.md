@@ -40,7 +40,7 @@
 
 | ID | Severity | Status | Note |
 |---|---|---|---|
-| DEV-ISO-N1 | Medium | **OPEN／阻擋相關歷史 Temp 刪除**（**不**阻擋本治理 PR） | T03／診斷 Runner 多僅存 Temp；刪前須先封存（Stage C） |
+| DEV-ISO-N1 | Medium | **RESOLVED**（Owner 2026-11-30；Stage C1 封存＋C2 清理） | 原阻擋：Runner 僅存 Temp；已 Stage C1 封存且 SHA 核對；C2 依 `CLC-20261130-STAGE-C1-v1` 刪除 22／22 |
 | DEV-ISO-N2 | Info | OPEN／非阻擋（Owner 接受方向） | 未登錄獨立 TMP ID 之 ISO／OR；清理前補 INDEX |
 | DEV-ISO-N3 | Info | OPEN／非阻擋（Owner 接受方向） | 邏輯 ≈1.50 GB ≠ 實際可釋放（hardlink） |
 | DEV-ISO-N4 | Info | OPEN／非阻擋（Owner 接受方向） | T01 Temp ZIP 外層 SHA ≠ EV ZIP；Stage C 須比對**內部**清單／內容雜湊，不得僅依外層 SHA |
@@ -64,8 +64,8 @@
 
 | 相對目標 | 阻擋項 |
 |---|---|
-| 相關歷史 Temp **刪除** | DEV-ISO-N1（及 §7.3／§7.5 未滿足時） |
-| 本治理文件 **Commit／PR／合併** | 無（Owner 明示不擋） |
+| 相關歷史 Temp **刪除** | **已解除**（C1 封存＋Owner 清單核准＋C2 完成） |
+| 本治理文件 **Commit／PR／合併** | 無（Owner 明示不擋）；Final Closeout docs 另見本輪 Commit（不預填自身 SHA） |
 
 ## 工程驗收四態
 
@@ -77,7 +77,7 @@
 | GitHub CI（master Merge） | **PASS** | Run `46357409479`；`headSha`＝Merge `d022522…`；ruff／mypy／pytest success |
 | 產品 Independent CR／UAT | **N/A** | 純治理文件；不冒充產品驗收 |
 | 治理 Independent Review | **PASS WITH NOTES** | 私人 `20261130_isolation_lifecycle_pr/CR_GOV_ISO_LIFECYCLE.md`；CR-GOV-ISO-N1／N2 非阻擋 |
-| 實際 Temp 清理 | PENDING | Stage C／VP-029 另行授權；**Merge ≠ §7.5 清理授權** |
+| 實際 Temp 清理 | **PASS**（C2） | 清單 `CLC-20261130-STAGE-C1-v1`；22／22 DELETED；CLEANUP_LOG 在私人 Stage C1 目錄；**未**動 Backup／Repo／Cache |
 
 ## Stage B Closeout（2026-11-30）
 
@@ -92,11 +92,17 @@
 **正式生效範圍**：未來 Agent 自建、符合 §7.3 之可重建 Temp → 例行清理預授權。  
 **未生效／未授權**：既有歷史 Temp 清除（仍須 §7.5 清單＋Owner）；Backup／Repo／Cache／他專案刪除。
 
-## Stage C Remaining Pending（不在本輪）
+## Stage C Closeout（2026-11-30）
 
-1. T03 D08／F1／Re-Review／Real UAT Runner 封存及完整性核對  
-2. 未登錄歷史 ISO 之 TMP INDEX 補登  
-3. T01 Temp ZIP vs EV ZIP：**內部**檔案清單與內容雜湊比對  
-4. 零散腳本／輔助產物價值判定  
-5. 逐路徑 Reparse Point、使用狀態、清理資格核對  
-6. 正式歷史 Temp 清理清單與清理紀錄（寫入 Backup）  
+| 項 | 狀態 |
+|---|---|
+| C1 證據補存／清單 | CLOSED（`CLC-20261130-STAGE-C1-v1`） |
+| C2 清理 | **CLOSED**（22／22 DELETED；實際 Free ≈+253 MB） |
+| DEV-ISO-N1 | **RESOLVED**（Owner 接受） |
+| VP-029 | **PASS**（Owner Final Review 接受） |
+| 方案 B | **EFFECTIVE** |
+| `ENG-GOV-ISO-LIFECYCLE` | **PROPOSED**（維持） |
+| 私人證據 | `…\_private_backups\stock_analysis\20261130_stage_c1_evidence_preservation\`（含 CLEANUP_LOG） |
+| Isolation Lifecycle 專項 | **CLOSED**（A／B／C1／C2） |
+
+歷史 C1 pending 清單項目已於 C1／C2 完成；**不**覆寫上方歷史 Findings 原文以外之 RESOLVED 標記。OR-ISO-N2 歷史「DEV-ISO-N1 維持 OPEN」為 Stage B 當下敘述，現況以 Findings 表 RESOLVED 為準。
