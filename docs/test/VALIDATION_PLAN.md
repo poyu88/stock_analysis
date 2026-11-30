@@ -15,7 +15,7 @@
 |---|---|---|
 | V01 | FR-01 | 指定有效股票與區間；實際行情日期/欄位/值對來源快照；錯誤股票與斷網時不改 committed snapshot |
 | V02 | FR-02 | K 線 OHLC 與快照同值、日期順序、週末無假 K 棒、縮放正常 |
-| V03 | FR-03 | 公式推導的短序列驗證左右 n 根、等高、尾端、同日雙點；未滿完整窗不確認 |
+| V03 | FR-03 | 公式推導的短序列驗證左右 n 根、等高、尾端、同日雙點；未滿完整窗不確認；右不足可 PROVISIONAL（D02-T04） |
 | V04 | FR-04 | 已知人工轉折序列、恰好門檻、初始化索引、空集合、同日歧義與暫定末點 |
 | V05 | FR-05 | HIGH/LOW 取真實 High/Low；刪除後不復活；兩個同型手動點與無中間 K 棒時提示衝突 |
 | V06 | FR-06 | 增刪/門檻/補點後 undo 一步，參數與點位同步；空 history、非法點擊、過期 revision 不提交 |
@@ -85,6 +85,14 @@
 - OHLC vs 官方：PASS；Volume：**PENDING**（VP-027；非 Merge 阻擋）。
 - F1 Findings Resolution：**RESOLVED**；Historical FAIL 永久保留；VP-026＝PASS。
 - 完整 V01：**PENDING**（局部子項 PASS≠完整 V01 PASS）。
+
+### T04 本輪執行紀錄（2026-11-30）
+
+- 範圍：V03 合成 Golden Case（LE-01～LE-18）；D02-T04 已核准。
+- 本機單元：左右 n 根、平台全保留、非連續同價、左邊界略過、右邊界 PROVISIONAL、短序列、同棒雙型、週末日曆間隙、未驗證拒絕、ID／排序／冪等、PROVISIONAL 重算。
+- 真實固定行情 UAT：**PENDING**（待授權；規劃用 T03 私人 evidence）。
+- V03 正式產品驗收／Independent CR／CI：**PENDING**。
+- 不以原型 scipy 輸出為 Oracle。
 
 ## 3. 毛額公式單元檢查（明確標示人工推導，不是實際交易）
 

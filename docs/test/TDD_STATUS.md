@@ -4,6 +4,72 @@
 
 ---
 
+## T04 現況摘要（2026-11-30）
+
+| 項目 | 值 |
+|---|---|
+| Branch | `feature/t04-local-extrema`（基準 master `971d6593983d7d262585265a17fe97b61e4b6ebb`） |
+| Commit | **`NOT_COMMITTED`**（本輪未授權 Commit／Push／PR） |
+| D02 | D02-T04-1～8 **已核准**；ZigZag 子集仍未核准 |
+| 新增模組 | `src/app/analytics/{__init__.py,extrema.py}` |
+| 主要測試 | `tests/test_local_extrema.py`（合成 OHLC；非真實 UAT） |
+| 第三方依賴 | **無新增**（不引入 scipy） |
+| 本機全庫 pytest | **124 passed**；branch coverage **88.34%** |
+| 真實行情 UAT | **未執行**（本輪禁止下載；待後續授權） |
+
+### T04 TDD 紀錄（真實）
+
+| 步驟 | 說明 | Evidence | 狀態 |
+|---|---|---|---|
+| RED | stub `detect_local_extrema` 回 `NOT_IMPLEMENTED`；`tests/test_local_extrema.py` **24 failed**（業務行為未滿足） | 本輪 pytest 首次 RED 輸出 | FAIL（預期） |
+| GREEN | 純 Python 左右窗比較；PROVISIONAL／CONFIRMED；確定性 ID／排序；D08 防護 | 程式 diff | PASS |
+| REFACTOR | import 排序、format；移除不可達 window-None DomainError 改 assert | 程式 diff | PASS |
+| REGRESSION | `uv sync --locked --dev`；ruff check；ruff format --check；mypy；pytest 皆 exit 0 | 本輪最終品質鏈 | PASS |
+
+### T04 REGRESSION 命令結果（2026-11-30）
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv sync --locked --dev` | 0 | Resolved／Checked OK | PASS |
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | 78 files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 18 source files | PASS |
+| `uv run --locked pytest -q` | 0 | 124 passed；branch cover 88.34% | PASS |
+
+### T04 Owner Review Remediation（OR-T04-N3，2026-11-30）
+
+| 步驟 | 說明 | 狀態 |
+|---|---|---|
+| 核對 | 確認可傳入異版 `algorithm_version` 仍執行 v1 並寫入 ID（OR-T04-N3） | 問題成立 |
+| RED | `test_or_t04_n3_mismatched_algorithm_version_rejected` 修復前未 raise | FAIL（預期） |
+| GREEN | `detect_local_extrema` 強制 `config.algorithm_version == ALGORITHM_VERSION` | PASS |
+| OR-T04-N2 | `local_extrema_pivot_id` 不納入套件 `__all__` | RESOLVED（不擴公開介面） |
+| REGRESSION | 見下方最終品質鏈（含新增 3 測試） | PASS |
+
+### T04 OR Remediation 最終 REGRESSION（2026-11-30）
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv sync --locked --dev` | 0 | Resolved／Checked OK | PASS |
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | 79 files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 18 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **127 passed**；branch cover **88.37%** | PASS |
+
+---
+
+## T03 Closeout 附記（2026-11-30；追加）
+
+| 項目 | 值 |
+|---|---|
+| PR | #2 MERGED |
+| Merge SHA | `971d6593983d7d262585265a17fe97b61e4b6ebb` |
+| master CI | Run `46284097177` SUCCESS |
+| 任務狀態 | **CLOSED** |
+| F1／VP-026 | RESOLVED／PASS；Historical FAIL 保留 |
+
+---
+
 ## T03 現況摘要（2026-11-29）
 
 | 項目 | 值 |
