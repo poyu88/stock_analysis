@@ -48,7 +48,7 @@
 
 | ID | Severity | Status | Note |
 |---|---|---|---|
-| OR-T05-N1 | Info | **ACK／維持 PENDING** | 本機≠V04／VP-004b／Independent CR／CI／UAT |
+| OR-T05-N1 | Info | **RESOLVED** | Owner 接受 Final Independent CR＋固定行情 UAT；V04／VP-004b／VP-004 PASS；Reviewed `c767b4a…`；Merge `6ef5c64…` |
 | OR-T05-N2 | Info | **RESOLVED** | SPEC §5.2 區分中立方向成立 vs UP／DOWN 反轉用語；行為不變 |
 | OR-T05-N3 | Medium | **RESOLVED** | 公開版本別名；Closeout 再修：精確係數 token＋運算元足夠精度（避免固定 prec=28 使不相等合法 threshold 撞名／誤判） |
 | OR-T05-N4 | Info | **RESOLVED** | DECISIONS 追加 T05 結構化實作交接；任務／TDD_STATUS 同步 |
@@ -60,6 +60,13 @@
 
 無。
 
+## Final Closeout（2026-11-30）
+
+- Final Independent CR：**PASS WITH NOTES**（Owner 接受）；Notes CR-T05-N1～N4 OPEN／非阻擋。
+- 固定行情 UAT／Prefix／Decimal：**PASS**；V04／VP-004b／VP-004：**PASS**。
+- T05：**CLOSED** @ Merge `6ef5c64…`；master CI `46369854854` SUCCESS。
+- 開發環境 160 passed；Clean Clone 159 passed＋1 skipped（私有原型 SHA；skip≠完整性 PASS）。
+
 ## Next
 
-Push／PR／CI → Owner 授權 Independent CR＋固定行情 UAT → Merge。不開始 T06+。
+T06 待 Owner 授權 Preflight；不重開 T01～T04。

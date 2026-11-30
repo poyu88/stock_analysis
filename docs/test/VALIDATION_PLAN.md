@@ -106,9 +106,18 @@
 
 - 範圍：V04 合成 Golden Case（ZZ-01～15 及對稱／邊界）；D02-T05-1～9 已核准並凍結於 SPEC §5.2。
 - 本機單元：Decimal 門檻、NEUTRAL／UP／DOWN、分離索引、同價最早端點、S1 同棒極值優先、中立雙向／起始極值歧義、單調行情 CONFIRMED＋PROVISIONAL、確認點前綴穩定、ID／版本／D08 錯誤契約；關鍵案例 exact-set。
-- 真實固定行情 UAT：**PENDING**（待授權；規劃重用 T03／T04 私人 analysis-ready，不重抓）。
-- V04 正式產品驗收／Independent CR／CI：**PENDING**。
+- 真實固定行情 UAT：**PENDING**（歷史；見下方 Final Acceptance）。
+- V04 正式產品驗收／Independent CR／CI：**PENDING**（歷史）。
 - 不以原型 `calculate_zigzag` 為唯一 Oracle。
+
+### T05 Final Acceptance（2026-11-30；追加，不覆寫上列歷史 PENDING 敘述）
+
+- Reviewed／Candidate／CI Head：`c767b4a…`；Implementation：`928633d…`；Merge：`6ef5c64…`。
+- Independent CR：**PASS WITH NOTES**；固定行情 UAT／Prefix／Decimal：**PASS**（2330.TW 1y；2%／5%／10% Oracle≡SUT）。
+- V04／VP-004b／VP-004：**PASS**（Owner）；其他 ticker／period 未覆蓋≠完整產品 UAT。
+- 開發環境：160 passed；Clean Clone：159 passed＋1 skipped（私有原型 SHA；skip≠完整性 PASS）；cover 88.97%。
+- 私人證據：`20261130_t05_independent_cr_uat`；Manifest 37／37；runners 已封存。
+- Source SHA-256 與 T03／T04 固定檔一致：`0E1288E2…E84CC`。
 
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 

@@ -245,6 +245,42 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 |---|---|
 | Independent CR Verdict | **PASS WITH NOTES** @ `b0e6e04…` |
 | V03／VP-004a（工程四態） | **PASS** |
-| VP-004／VP-004b | **PENDING**（ZigZag／V04） |
+| VP-004／VP-004b | 見 T05 結案後狀態（歷史本節曾 PENDING） |
 | OR-T04-N1 | **RESOLVED** |
+| Fixed UAT | **PASS**（≠ 完整產品 UAT／VP-011） |
+
+---
+
+## T05 Final Independent CR（PR #5｜2026-11-30）
+
+| 欄位 | 內容 |
+|---|---|
+| 範圍 | Base `4c29fd8…` → Candidate `c767b4a…`（含 Implementation `928633d…`） |
+| Reviewed／Candidate／CI Head | `c767b4a402a9ba7edc687f00dd4642bc2f618ac4` |
+| Reviewed CI | [46367696997](https://github.com/poyu88/stock_analysis/actions/runs/46367696997) success |
+| Clean Clone | **159 passed＋1 skipped**；branch cover **88.97%**；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Owner Acceptance | **2026-11-30 正式接受** |
+| Formal UAT | 固定行情 **PASS**（2330.TW 1y；2%／5%／10% 全集合＋Prefix＋Decimal） |
+| Merge | PR #5 MERGED；Merge SHA `6ef5c64e0d6afbeed1ab03c9ab11aa84053fee4c`；master CI [46369854854](https://github.com/poyu88/stock_analysis/actions/runs/46369854854) success |
+| Evidence | 私人 `20261130_t05_independent_cr_uat/`（`CR_REPORT_T05.md`／`UAT_REPORT_T05.md`；Manifest 37；runners 封存） |
+
+### Findings（T05）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| CR-T05-N1 | Info | **OPEN／非阻擋** | `zigzag_pivot_id` 不納入公開 API（Owner 接受） |
+| CR-T05-N2 | Info | **OPEN／非阻擋** | 固定真實樣本中立同棒歧義 N/A；合成 ZZ-13／13b 仍必要 |
+| CR-T05-N3 | Info | **OPEN／非阻擋** | stage_e 缺 currency；UAT 以 TWD 重建並追溯（同 T04） |
+| CR-T05-N4 | Info | **OPEN／非阻擋** | 開發環境 160 passed vs Clean Clone 159 passed＋1 skipped（私有原型 SHA；skip≠PASS） |
+
+**阻擋性 Finding：無。** 不得虛構 Notes 已修復。
+
+### 工程驗收 vs CR 三態（T05）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `c767b4a…` |
+| V04／VP-004b／VP-004（工程四態） | **PASS** |
+| OR-T05-N1 | **RESOLVED** |
 | Fixed UAT | **PASS**（≠ 完整產品 UAT／VP-011） |

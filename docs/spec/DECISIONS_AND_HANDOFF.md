@@ -43,9 +43,14 @@
   - V04／VP-004b：維持 **PENDING**（待 Independent CR＋固定行情 UAT）。
 - **任務進度追加（2026-11-30；T05 Commit／Push／PR 準備）**：
   - **T01～T04**：CLOSED（維持）。
-  - **T05**：Implementation `928633d…` 已本機 Commit；Closeout／OR-T05-N6～N8 進行中；授權 Push／PR／CI；**未** Merge／Independent CR／UAT。
+  - **T05**：Implementation `928633d…` 已本機 Commit；Closeout／OR-T05-N6～N8 進行中；授權 Push／PR／CI；**未** Merge／Independent CR／UAT（歷史）。
   - **T06～T17**：NOT_STARTED。
-  - V04／VP-004b：維持 **PENDING**。
+  - V04／VP-004b：維持 **PENDING**（歷史）。
+- **任務進度追加（2026-11-30；T05 Final Closeout）**：
+  - **T01～T04**：CLOSED（維持）。
+  - **T05**：**CLOSED**（PR #5 MERGED；Reviewed `c767b4a…`；Merge `6ef5c64…`；master CI `46369854854` SUCCESS；V04／VP-004b／VP-004 PASS；Independent CR PASS WITH NOTES；固定行情 UAT PASS）。
+  - **T06～T17**：NOT_STARTED。
+  - 產品驗收：V03／V04 PASS；完整 V01／Volume／長期日曆／VP-011 仍 PENDING。
 
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）
 
@@ -75,6 +80,22 @@ OR-T05-N6/N8: docs synced to committed state; root cause = execution lag vs §2.
 OR-T05-N7: UP hold exact-set added (symmetric to DOWN hold)
 Decimal: exact coefficient token + operand-adequate prec (unequal legal thresholds must not collide)
 Next: Push → PR → CI Head == Candidate → Owner auth Independent CR + fixed UAT
+```
+
+### T05 Final Closeout 交接（2026-11-30；追加）
+
+```text
+Task ID: T05
+Status: CLOSED
+Reviewed / Candidate / CI Head: c767b4a402a9ba7edc687f00dd4642bc2f618ac4
+Merge SHA: 6ef5c64e0d6afbeed1ab03c9ab11aa84053fee4c @ 2026-11-30T06:55:32Z
+master CI: Run 46369854854 SUCCESS (headSha=Merge SHA)
+Independent CR: PASS WITH NOTES (Owner accepted); Notes CR-T05-N1..N4 OPEN/non-blocking
+Fixed UAT: PASS (2330.TW 1y; 2%/5%/10% exact-set + Prefix + Decimal)
+V04 / VP-004b / VP-004: PASS; OR-T05-N1 RESOLVED
+Evidence: private 20261130_t05_independent_cr_uat Manifest 37/37; runners archived
+Dev pytest: 160 passed; Clean Clone: 159 passed + 1 skipped (private prototype SHA; skip ≠ integrity PASS)
+Next: Owner-authorized T06 Preflight; Temp cleanup per Backup Policy §7.3
 ```
 
 ### T04 契約交接規則（僅交接；不開始 T04）

@@ -4,20 +4,24 @@
 
 ---
 
-## T05 現況摘要（2026-11-30；Closeout／Push 準備）
+## T05 現況摘要（2026-11-30；Final Closeout）
 
 | 項目 | 值 |
 |---|---|
-| Branch／Base | `feature/t05-zigzag-engine`／master `4c29fd84fdc1f70431f4c75176ce74e3e7110a3e` |
+| 任務狀態 | **CLOSED** |
 | Implementation SHA | `928633d5da698388c99dd11046d87d0472ea6288` |
-| Candidate HEAD | Closeout Commit tip（Push／PR 後登錄；不預填自身 SHA，§2.11） |
-| 任務狀態 | PUSH_PR_READY；Owner Review **PASS WITH NOTES**；本輪授權 Push／PR／CI |
-| D02 | D02-T05-1～9 **已核准**；OR-T05-N1～N8 已處置 |
-| 最新本機 pytest | 見下方「Closeout REGRESSION」 |
-| Development CR | **PASS WITH NOTES**（`DEV_CR_T05.md`）；非 Independent CR |
-| V04／VP-004b | **PENDING**（OR-T05-N1） |
-| 禁止事項遵守 | 未 Merge／Independent CR／UAT；未下載行情；未新增依賴；未開始 T06+ |
-| §2.11 根因 | 規範已涵蓋（含防自指）；本次為執行未即時同步文件（同 OR-T04-N4 類） |
+| Reviewed／Candidate／CI Head | `c767b4a402a9ba7edc687f00dd4642bc2f618ac4` |
+| Merge SHA | `6ef5c64e0d6afbeed1ab03c9ab11aa84053fee4c` |
+| PR | #5 MERGED @ 2026-11-30T06:55:32Z |
+| Reviewed CI | Run `46367696997` SUCCESS |
+| master CI（Merge） | Run `46369854854` SUCCESS（`headSha`＝Merge SHA） |
+| 開發環境 pytest | **160 passed** |
+| Clean Clone pytest | **159 passed＋1 skipped**（私有原型 SHA；skip≠完整性 PASS）；cover **88.97%** |
+| Independent CR | **PASS WITH NOTES**（Owner 接受） |
+| 固定行情 UAT／Prefix／Decimal | **PASS** |
+| V04／VP-004b／VP-004 | **PASS** |
+| OR-T05-N1 | **RESOLVED**；N2～N8 **RESOLVED** |
+| CR-T05-N1～N4 | OPEN／非阻擋（Owner 接受） |
 
 ### T05 TDD 紀錄（真實）
 
@@ -59,6 +63,17 @@
 | `uv run --locked ruff format --check .` | 0 | 83 files already formatted | PASS |
 | `uv run --locked mypy` | 0 | Success: 19 source files | PASS |
 | `uv run --locked pytest -q` | 0 | **160 passed**；branch cover **88.97%** | PASS |
+
+### T05 Final Closeout（2026-11-30；追加）
+
+| 項目 | 值 |
+|---|---|
+| Independent CR | PASS WITH NOTES @ `c767b4a…`；Owner 接受 |
+| Fixed UAT | PASS；私人 `20261130_t05_independent_cr_uat`；Source SHA 與 T03／T04 一致 |
+| V04／VP-004b／VP-004 | PASS |
+| Merge／master CI | `6ef5c64…`／Run `46369854854` SUCCESS |
+| 任務 | **CLOSED** |
+| skip 說明 | Clean Clone 1 skipped＝私有原型 SHA 檢查；**≠** 完整性 PASS |
 
 ---
 
