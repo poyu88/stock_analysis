@@ -70,10 +70,10 @@
 |---|---|---|
 | 文件一致性（Dev CR） | PASS WITH NOTES | Owner 維持 |
 | 本機成熟工具 | **PASS**（各 exit 0） | 127 passed；cover 88.37% |
-| GitHub CI | PENDING→見 PR 報告 | Push／PR 後更新 |
+| GitHub CI | **PASS** | PR #4；Run `46356701665` SUCCESS；`headSha`＝`228a6d2…`；jobs ruff／mypy／pytest success |
 | 產品 Independent CR／UAT | **N/A** | 純治理文件；不冒充產品驗收 |
-| 治理 Independent Review | 見 PR 附帶審查紀錄 | 文件一致性／授權邊界／防誤刪 |
-| 實際 Temp 清理 | PENDING | Stage C 另行授權 |
+| 治理 Independent Review | **PASS WITH NOTES** | 私人 `20261130_isolation_lifecycle_pr/CR_GOV_ISO_LIFECYCLE.md`；Candidate＝CI Head；無阻擋 Finding |
+| 實際 Temp 清理 | PENDING | Stage C／VP-029 另行授權 |
 
 ## Stage C Remaining Pending（不在本輪）
 
