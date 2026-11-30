@@ -31,3 +31,4 @@
 | Standards Version | `1.1.0-template`（固定；不自動升級） |
 | Project Verification Pending | 本檔上表歷史 CI／CR 屬**母版**；本案待驗證見本案 [`docs/VERIFICATION_PENDING.md`](docs/VERIFICATION_PENDING.md) |
 | Diff／inheritance record | [`docs/audit/TEMPLATE_ADOPTION.md`](docs/audit/TEMPLATE_ADOPTION.md) |
+| Project governance amendment（2026-11-30） | **Isolation Lifecycle Policy B**：可重建 Temp 例行清理預授權＋風險導向隔離矩陣（見 `BACKUP_AND_ARTIFACT_POLICY` §7、`DEVELOPMENT_WORKFLOW` §2.10）。**不**修改上表母版 Version 字串；屬 consumering 專案在已採用 1.1.0-template 風險導向隔離框架內之**相容增補**。若 Owner 要求獨立專案規範版號／Tag，另裁示；上游 Template 移植列 Backlog，本輪不改 Template。 |
