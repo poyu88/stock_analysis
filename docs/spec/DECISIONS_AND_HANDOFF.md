@@ -29,7 +29,11 @@
   - **T03**：**CLOSED**（PR #2 MERGED；Merge SHA `971d6593983d7d262585265a17fe97b61e4b6ebb`；master CI Run `46284097177` SUCCESS；F1／VP-026 RESOLVED／PASS；歷史 FAIL 保留）。
   - **T04**：實作中於 `feature/t04-local-extrema`；D02-T04 子集已核准；**NOT_COMMITTED**（本輪未授權 Commit／Push／PR）。
   - **T05～T17**：NOT_STARTED。
-- 產品驗收多為 PENDING；T03 局部行情 UAT 已接受；完整 V01／Volume／長期日曆仍 PENDING；T04 真實行情 UAT 待後續授權。
+- **任務進度追加（2026-11-30；T04 Closeout）**：
+  - **T01～T03**：CLOSED（維持）。
+  - **T04**：**CLOSED**（PR #3 MERGED；Reviewed `b0e6e04…`；Merge `b9ff152…`；master CI `46341750088` SUCCESS；V03／VP-004a PASS；Independent CR PASS WITH NOTES；固定行情 UAT PASS）。
+  - **T05～T17**：NOT_STARTED。
+- 產品驗收：V03 PASS；完整 V01／Volume／長期日曆／VP-011／V04 仍 PENDING。
 - 來源檢查：2545 行、SHA-256，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
 - D07／D08 已核准並落地於 T03；**D02 局部極值（T04）子集已核准**；D01、D02-ZigZag、D03、D04、D05、D06 仍未全部核准。
 
@@ -53,6 +57,21 @@ Commands: uv sync --locked --dev; ruff check; ruff format --check; mypy; pytest
 Results: 124 passed; branch cover 88.34%
 Acceptance: V03 synthetic local PASS; real UAT / Independent CR / CI PENDING (VP-004)
 Next: Owner Review → Commit auth → Push/PR → CI → Independent CR → authorized fixed-snapshot UAT
+```
+
+### T04 Closeout 交接（2026-11-30；追加）
+
+```text
+Task ID: T04
+Status: CLOSED
+Reviewed / Candidate / CI Head: b0e6e04e6b21c1096712e732bcabcad3629e9b6d
+Merge SHA: b9ff152b51e341b4d65dbdac66d33c770daf97d7 @ 2026-11-30T02:34:48Z
+master CI: Run 46341750088 SUCCESS
+Independent CR: PASS WITH NOTES (Owner accepted); Notes CR-T04-N1..N3 OPEN/non-blocking
+Fixed UAT: PASS (2330.TW 1y; four windows exact-set)
+V03 / VP-004a: PASS; VP-004 / VP-004b: PENDING (ZigZag)
+OR-T04-N1: RESOLVED; private evidence 20261130_t04_independent_cr_uat Manifest 32/32
+Next: Owner-authorized isolation lifecycle / storage optimization; T05 not started
 ```
 
 ### T01 交接（2026-11-29）— 歷史紀錄保留

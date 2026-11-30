@@ -94,6 +94,19 @@
 - V03 正式產品驗收／Independent CR／CI：**PENDING**。
 - 不以原型 scipy 輸出為 Oracle。
 
+### T04 Final Acceptance（2026-11-30；追加，不覆寫上列歷史 PENDING 敘述）
+
+- Reviewed／Candidate／CI Head：`b0e6e04…`；Implementation：`de6da4e…`；Merge：`b9ff152…`。
+- Independent CR：**PASS WITH NOTES**；固定行情 UAT：**PASS**（2330.TW 1y；四 window 全集合 Oracle≡SUT）。
+- V03（T04 範圍）：**PASS**（Owner）；VP-004 總覽仍 PENDING（見 VP-004a／b）。
+- Clean Clone：126 passed＋1 skipped（私有原型 skip≠完整性 PASS）；cover 88.37%。
+- 私人證據：`20261130_t04_independent_cr_uat`；Manifest 32／32 核對通過。
+
+### 測試與固定行情產物品質指引（跨任務；非新門檻）
+
+1. **關鍵演算法 Golden Case**：優先對完整輸出集合做 exact-set 斷言（同時捕捉誤判、漏判、重複與非預期多餘輸出）；子集斷言可作輔助，但不宜作為唯一集合完整性證明。既有已正式受驗測試不因本指引自動重寫。
+2. **固定行情驗收產物**：應含完整 `MarketSnapshot` 契約欄位，或保存可信、完整、可重現之重建資訊（來源 Snapshot ID／路徑／SHA、缺欄、重建值與規範依據）。禁止未記錄地假設契約欄位；禁止修改原始私人來源證據。
+
 ## 3. 毛額公式單元檢查（明確標示人工推導，不是實際交易）
 
 以下僅說明已在原型存在的移動平均成本公式；D01 尚未核准，不得據此宣稱正式財務對帳完成。假設零期初且不含費稅：

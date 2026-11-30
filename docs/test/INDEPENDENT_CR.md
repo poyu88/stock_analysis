@@ -198,3 +198,39 @@
 | Independent Re-Review Verdict | **PASS WITH NOTES** @ `c6b7c93…` |
 | VP-024／VP-025／VP-026（工程四態） | **PASS** |
 | UAT-T03-F1 Findings Resolution | **RESOLVED**（Historical FAIL 列保留） |
+
+---
+
+## T04 Final Independent CR（PR #3｜2026-11-30）
+
+| 欄位 | 內容 |
+|---|---|
+| 範圍 | Base `971d659…` → Candidate `b0e6e04…`（含 Implementation `de6da4e…`） |
+| Reviewed／Candidate／CI Head | `b0e6e04e6b21c1096712e732bcabcad3629e9b6d` |
+| Reviewed CI | [46336045559](https://github.com/poyu88/stock_analysis/actions/runs/46336045559) success |
+| Clean Clone | 126 passed、1 skipped；branch cover **88.37%**；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Owner Acceptance | **2026-11-30 正式接受** |
+| Formal UAT | 固定行情 **PASS**（2330.TW 1y；四 window 全集合） |
+| Merge | PR #3 MERGED；Merge SHA `b9ff152b51e341b4d65dbdac66d33c770daf97d7`；master CI [46341750088](https://github.com/poyu88/stock_analysis/actions/runs/46341750088) success |
+| Evidence | 私人 `20261130_t04_independent_cr_uat/`（`CR_REPORT_T04.md`／`UAT_REPORT_T04.md`） |
+
+### Findings（T04）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| CR-T04-N1 | Info | **OPEN／非阻擋** | 單元 Golden 多為子集斷言；UAT 全集合已補；後續關鍵案例優先 exact-set |
+| CR-T04-N2 | Info | **OPEN／非阻擋** | 本固定檔無同棒雙型（N/A）；合成 LE-15 仍必要 |
+| CR-T04-N3 | Info | **OPEN／非阻擋** | stage_e 缺 currency；UAT 以 TWD（D07／Provider 預設）重建並追溯 |
+
+**阻擋性 Finding：無。** 不得虛構 Notes 已修復。
+
+### 工程驗收 vs CR 三態（T04）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `b0e6e04…` |
+| V03／VP-004a（工程四態） | **PASS** |
+| VP-004／VP-004b | **PENDING**（ZigZag／V04） |
+| OR-T04-N1 | **RESOLVED** |
+| Fixed UAT | **PASS**（≠ 完整產品 UAT／VP-011） |

@@ -4,23 +4,24 @@
 
 ---
 
-## T04 現況摘要（2026-11-30；OR-T04-N4 同步）
+## T04 現況摘要（2026-11-30；Closeout 同步）
 
 | 項目 | 值 |
 |---|---|
-| Branch | `feature/t04-local-extrema`（基準 master `971d6593983d7d262585265a17fe97b61e4b6ebb`） |
-| 任務狀態 | READY_FOR_PR（本機實作＋OR Remediation＋文件 Closeout；**未** CLOSED） |
-| Implementation SHA | `de6da4e921f45ef8702d01eabb578761e2df3515`（含 OR-T04-N3 修復之實作 Commit） |
-| Candidate HEAD | 文件 Closeout Commit 完成後之分支 HEAD（於 Push／PR／後續附記登錄；**不**在本 Commit 內容預填自身 SHA） |
+| Branch／Base | `feature/t04-local-extrema`／master `971d659…` |
+| 任務狀態 | **CLOSED** |
+| Implementation SHA | `de6da4e921f45ef8702d01eabb578761e2df3515` |
+| Reviewed／Candidate／CI Head | `b0e6e04e6b21c1096712e732bcabcad3629e9b6d` |
+| Merge SHA | `b9ff152b51e341b4d65dbdac66d33c770daf97d7`（2026-11-30T02:34:48Z） |
+| PR | #3 MERGED |
+| master CI | Run `46341750088` SUCCESS（`headSha`＝Merge SHA） |
 | D02 | D02-T04-1～8 **已核准**；ZigZag 子集仍未核准 |
-| 新增模組 | `src/app/analytics/{__init__.py,extrema.py}` |
-| 主要測試 | `tests/test_local_extrema.py`（合成 OHLC；非真實 UAT） |
-| 第三方依賴 | **無新增**（不引入 scipy） |
-| 最新本機全庫 pytest | **127 passed**；branch coverage **88.37%**（見下方「OR Remediation 最終 REGRESSION」；歷史 124／88.34% 表保留） |
-| Development CR | PASS WITH NOTES（`DEV_CR_T04.md`）；≠ Independent CR |
-| 真實行情 UAT | **PENDING**（OR-T04-N1；未授權） |
-| V03／VP-004 | **PENDING**（本機單元≠正式產品驗收） |
-| 遠端 CI／Independent CR／Merge | **PENDING** |
+| 最新本機／Clean Clone pytest | 127 passed（開發）；Clean Clone **126 passed＋1 skipped**；cover **88.37%** |
+| Independent CR | **PASS WITH NOTES**（Owner 接受） |
+| 固定行情 UAT | **PASS**（2330.TW 1y） |
+| V03／VP-004a | **PASS** |
+| VP-004／VP-004b | **PENDING**（ZigZag／V04） |
+| OR-T04-N1 | **RESOLVED**；N2～N4 **RESOLVED** |
 
 ### T04 TDD 紀錄（真實）
 
@@ -69,6 +70,17 @@
 | 處置 | 僅更新上方「現況摘要」；下方歷史 RED／GREEN／REGRESSION 表**保留不覆寫** |
 | Implementation SHA | `de6da4e921f45ef8702d01eabb578761e2df3515` |
 | Candidate HEAD | 於文件 Closeout Commit／Push／PR 後登錄（避免自指循環） |
+
+### T04 Final Closeout（2026-11-30；追加）
+
+| 項目 | 值 |
+|---|---|
+| Independent CR | PASS WITH NOTES @ `b0e6e04…`；Owner 接受 |
+| Fixed UAT | PASS；私人 `20261130_t04_independent_cr_uat` |
+| V03／VP-004a | PASS |
+| Merge／master CI | `b9ff152…`／Run `46341750088` SUCCESS |
+| 任務 | **CLOSED** |
+| skip 說明 | Clean Clone 1 skipped＝私有原型 SHA 檢查；**≠** 完整性 PASS（既有規範） |
 
 ---
 

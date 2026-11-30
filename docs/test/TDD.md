@@ -66,6 +66,8 @@ uv run --locked pytest -q
 
 本機 REGRESSION 或 Development CR 通過 **≠** Independent CR／UAT／產品驗收完成。
 
+關鍵演算法案例宜優先採用完整輸出集合（exact-set）斷言；細節見 [`VALIDATION_PLAN.md`](VALIDATION_PLAN.md)「測試與固定行情產物品質指引」。私有／缺檔 fixture 之 `pytest.skip` **≠** 完整性 PASS。
+
 ---
 
 ## 7. 與流程
