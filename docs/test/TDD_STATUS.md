@@ -4,22 +4,30 @@
 
 ---
 
-## T06-A 現況摘要（2026-12-01；Final Notes Remediation／Candidate Freeze）
+## T06-A 現況摘要（2026-12-01；Final Closeout）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **CANDIDATE_FROZEN**（Final Notes 修復完成；不標 CLOSED／READY_FOR_MERGE／正式 V05a PASS） |
-| Base master | `b283566300f3ddb3811f715331dc7351cf08fc0f` |
-| Branch | `feature/t06a-core-editing` |
+| 任務狀態 | **CLOSED** |
+| Base master（合併前） | `b283566300f3ddb3811f715331dc7351cf08fc0f` |
+| Branch | `feature/t06a-core-editing`（保留；已 MERGED） |
 | Implementation SHA | `24a6b6f5b1687d0e8482101ffa023fad50d460d3` |
-| Prior tip（PR #6） | `2f37e31da0196b855415b6ae8d4af62bfd2aba37`；CI `46548246623` SUCCESS |
-| 新 Candidate HEAD | 本輪 Commit 後 tip／PR #6 最新 `headSha`（報告登錄；本摘要不自填） |
-| 契約 | SPEC §6.1（R1-B／R5-A／R6） |
-| Owner Review | **PASS WITH NOTES** |
-| Remediation pytest（歷史） | **192 passed**；cover **88.57%** |
-| 本機合成／工具 | ≠ 正式 V05a／VP-005a PASS |
-| V05a／VP-005a | **PENDING** |
+| Reviewed／Candidate／CI Head | `d9c5cba45584b12694b0ab38079da49307411dcb` |
+| Prior tip（歷史） | `2f37e31da0196b855415b6ae8d4af62bfd2aba37`；CI `46548246623` SUCCESS |
+| Merge SHA | `7ebb60631066edcca73a37c859ffc1d7bd4a0dd2` @ 2026-12-01T01:41:16Z |
+| PR | #6 MERGED |
+| Reviewed CI（Feature） | Run `46549917328` SUCCESS（`headSha`＝Candidate） |
+| master CI（Merge） | Run `46555319538` SUCCESS（`headSha`＝Merge SHA） |
+| 契約 | SPEC §6.1（R1-B／R5-A／R6）；D03-T06-A 已落地 |
+| Development CR | **PASS WITH NOTES**（Owner 接受） |
+| Independent CR | **PASS WITH NOTES**（Owner 接受） |
+| 固定行情 UAT | **PASS**（2330.TW 1y；13／13）＋SYN-01～03 **PASS** |
+| 開發環境 pytest | **194 passed**；cover **88.78%** |
+| Clean Clone pytest | **193 passed＋1 skipped**（私有原型 SHA；skip≠完整性 PASS）；cover **88.78%** |
+| V05a／VP-005a | **PASS** |
 | 母 V05／VP-005 | **PENDING** |
+| CR-T06A-N1～N4 | OPEN／非阻擋（Owner 接受） |
+| OR-N4 | Accepted Non-blocking（維持） |
 
 ### OR-N1～N5 狀態語意（明確區分）
 

@@ -284,3 +284,40 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | V04／VP-004b／VP-004（工程四態） | **PASS** |
 | OR-T05-N1 | **RESOLVED** |
 | Fixed UAT | **PASS**（≠ 完整產品 UAT／VP-011） |
+
+---
+
+## T06-A Final Independent CR（PR #6｜2026-12-01）
+
+| 欄位 | 內容 |
+|---|---|
+| 範圍 | Base `b283566…` → Candidate `d9c5cba…`（含 Implementation `24a6b6f…`） |
+| Reviewed／Candidate／CI Head | `d9c5cba45584b12694b0ab38079da49307411dcb` |
+| Reviewed CI | [46549917328](https://github.com/poyu88/stock_analysis/actions/runs/46549917328) success |
+| Clean Clone | **193 passed＋1 skipped**；branch cover **88.78%**；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Owner Acceptance | **2026-12-01 正式接受** |
+| Formal UAT | 固定行情 **PASS**（2330.TW 1y；13／13）＋SYN-01～03 **PASS**（合成補足；≠實盤） |
+| Merge | PR #6 MERGED；Merge SHA `7ebb60631066edcca73a37c859ffc1d7bd4a0dd2`；master CI [46555319538](https://github.com/poyu88/stock_analysis/actions/runs/46555319538) success |
+| Evidence | 私人 `20261201_t06a_independent_cr_uat/`（`CR_REPORT_T06A.md`／`UAT_REPORT_T06A.md`；Manifest 28；runners 封存） |
+
+### Findings（T06-A）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| CR-T06A-N1 | Info | **OPEN／非阻擋** | 開發機 194 passed vs Clean Clone 193 passed＋1 skipped（私有原型 SHA；skip≠PASS）；不將私有原型發布至 PUBLIC |
+| CR-T06A-N2 | Info | **OPEN／非阻擋** | LE 拒編以 `"LOCAL_EXTREMA" in series_id` 子字串判定；正式 ID 契約下風險低；不因 T06-B 自動修復 |
+| CR-T06A-N3 | Info | **OPEN／非阻擋** | 固定真實樣本未自然出現 PRICE_DIRECTION／ZERO_AMPLITUDE；已以 SYN-01～03 標註合成補足 |
+| CR-T06A-N4 | Info | **OPEN／非阻擋** | stage_e 缺 currency；UAT 以 TWD 重建並追溯（同 T04／T05） |
+
+**阻擋性 Finding：無。** 不得虛構 Notes 已修復。Owner 接受非阻擋性 Notes ≠ 全部 RESOLVED。
+
+### 工程驗收 vs CR 三態（T06-A）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `d9c5cba…` |
+| V05a／VP-005a（工程四態） | **PASS** |
+| 母 V05／VP-005 | **PENDING** |
+| OR-N4 | **Accepted Non-blocking** |
+| Fixed UAT | **PASS**（≠ 完整產品 UAT／VP-011；≠ 母 V05） |

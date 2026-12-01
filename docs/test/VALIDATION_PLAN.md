@@ -122,15 +122,17 @@
 - 私人證據：`20261130_t05_independent_cr_uat`；Manifest 37／37；runners 已封存。
 - Source SHA-256 與 T03／T04 固定檔一致：`0E1288E2…E84CC`。
 
-### T06-A 本輪執行紀錄（2026-12-01）
+### T06-A 本輪執行紀錄（2026-12-01；Final Closeout）
 
-- 範圍：V05a 合成 Golden（PE-01～PE-18＋後續 pe19～24／pe11c–d）；D03-T06-A 已凍結於 SPEC §6.1。
+- 範圍：V05a 合成 Golden（PE-01～PE-18＋pe19～24／pe11c–d）；D03-T06-A 已凍結於 SPEC §6.1。
 - 本機單元：真實 H/L、空集首 ADD、AUTO→MANUAL、MANUAL NO_OP、需補點 CONFLICT、同棒異型 CONFLICT、無效日／非 ready、合法／非法 REMOVE、tombstone 禁復活與重 ADD、價向／零振幅、LE 唯讀、snapshot／series／revision／command_id／不支援 op、原子性；T04／T05 全量回歸。
-- **本機合成 Golden／pytest／Dev CR／CI ≠ 正式 V05a／VP-005a PASS。**
-- 真實固定行情 UAT／Independent CR：**PENDING**（未授權）。
-- V05a 正式產品驗收：**PENDING**；母 V05／VP-005：**PENDING**。
-- 不以原型 Dash 點擊／補點為 Oracle。
-- PR #6 歷史 tip `2f37e31…` CI `46548246623` SUCCESS（歷史）；Final Freeze 新 tip 須另核對最新 CI。
+- Independent CR：**PASS WITH NOTES** @ Candidate `d9c5cba…`（Owner 2026-12-01 接受）。
+- 固定行情 UAT：**PASS**（2330.TW 1y；13／13）；SYN-01～03：**PASS**（合成補足；≠實盤）。
+- V05a／VP-005a：**PASS**；母 V05／VP-005：**PENDING**（待 T06-B／C）。
+- Reviewed CI：`46549917328` SUCCESS；Merge：`7ebb606…`；master CI：`46555319538` SUCCESS。
+- 開發環境：194 passed；Clean Clone：193 passed＋1 skipped（私有原型 SHA；skip≠完整性 PASS）；cover 88.78%。
+- 私人證據：`20261201_t06a_independent_cr_uat`；Manifest 28／28 MATCH；source SHA `0E1288E2…E84CC`。
+- 不以原型 Dash 點擊／補點為 Oracle；合成≠真實市場行情。
 
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 

@@ -1,17 +1,21 @@
 # T06-A｜Core Pivot Editing
 
-- 狀態：**CANDIDATE_FROZEN**（Final Notes 修復已 Commit／待更新 PR #6 CI；Owner Review PASS WITH NOTES；**不標** CLOSED／READY_FOR_MERGE／正式 V05a PASS）
+- 狀態：**CLOSED**
 - 對應需求：FR-05 子集
 - 前置依賴：T04、T05（均 CLOSED）
-- 母任務：T06｜手動增刪及智慧補點
-- 驗收矩陣：V05a（子項；**≠** V05／VP-005 整項 PASS）
+- 母任務：T06｜手動增刪及智慧補點（仍 IN_PROGRESS）
+- 驗收矩陣：V05a／VP-005a **PASS**（≠ 母 V05／VP-005）
 - 契約：SPEC §6.1（D03-T06-A）；決策分項 D03-T06-A（R1 方案 B／R5-A／R6）
-- Base master：`b283566300f3ddb3811f715331dc7351cf08fc0f`
-- Branch：`feature/t06a-core-editing`
+- Base master（合併前）：`b283566300f3ddb3811f715331dc7351cf08fc0f`
 - Implementation SHA：`24a6b6f5b1687d0e8482101ffa023fad50d460d3`
-- Prior Candidate（PR #6 歷史 tip）：`2f37e31da0196b855415b6ae8d4af62bfd2aba37`（CI Run `46548246623` SUCCESS）
-- 新 Candidate HEAD：本輪修復 Commit 後之分支 tip／PR #6 `headSha`（勿在本 Commit 自填）
-- Owner Review：PASS WITH NOTES（2026-12-01）；Notes 見 `../test/DEV_CR_T06A.md`
+- Reviewed／Candidate／CI Head：`d9c5cba45584b12694b0ab38079da49307411dcb`
+- PR：[#6](https://github.com/poyu88/stock_analysis/pull/6) MERGED
+- Merge SHA：`7ebb60631066edcca73a37c859ffc1d7bd4a0dd2` @ 2026-12-01T01:41:16Z
+- master CI（Merge）：[46555319538](https://github.com/poyu88/stock_analysis/actions/runs/46555319538) SUCCESS（`headSha`＝Merge SHA）
+- Reviewed CI（Feature）：[46549917328](https://github.com/poyu88/stock_analysis/actions/runs/46549917328) SUCCESS（`headSha`＝Candidate）
+- Independent CR：PASS WITH NOTES；固定行情 UAT：PASS；合成補足 SYN-01～03：PASS
+- 私人證據：`20261201_t06a_independent_cr_uat`（BK-20261201-T06A-CR-UAT；Manifest 28／28 MATCH）
+- 開發環境 pytest：194 passed；Clean Clone：193 passed＋1 skipped（私有原型 SHA；skip≠完整性 PASS）；cover **88.78%**
 
 ## 輸入格式
 analysis-ready `MarketSnapshot`、編輯用 `Session`（含 immutable `auto_pivots`）、`EditCommand`（僅 ADD／REMOVE）。欄位以 `../spec/SPEC.md` 為準。
@@ -27,18 +31,15 @@ analysis-ready `MarketSnapshot`、編輯用 `Session`（含 immutable `auto_pivo
 - ZigZag 主序列可編；Local Extrema series → ERROR
 - 獨立合成 Golden exact-sequence
 
-## 非範圍（本輪禁止）
-智慧補點／AUTO_FILL、巨幅震盪／同棒雙型實作、UNDO／RESET／RECONFIGURE、UI、T06-B／C、T07+、改 T04／T05、新依賴、Commit／Push／PR／Merge、Independent CR、固定行情 UAT、宣告 V05a／V05 PASS、Closeout。
+## 驗收條件
+合成 Golden、Independent CR、固定行情 UAT（2330.TW 1y；13／13）與 SYN-01～03 已完成。其他 ticker／period 未覆蓋≠完整產品 UAT（VP-011）。母 V05 待 T06-B／C。
 
-## 驗收條件（本機）
-合成 Golden：真實價、空集、首尾、無效日、非 ready、AUTO→MANUAL、no-op、合法／非法 REMOVE、tombstone、重 ADD、需補點拒絕、同日異型拒絕、價向／零振幅、LE 唯讀、跨股／快照／序列、revision、command_id、不支援 op、AUTO 欄位保留、狀態原子性；T04／T05 回歸不變。V05a 正式產品驗收＝Independent CR＋固定行情 UAT（另授）後才可宣稱。
+## 依賴及禁止事項
+結案後不重開 T01～T05；不提前實作 T06-B／C／D 或 T07+。不改 T04／T05 演算法。
 
 ## 品質及交接
-- 開工：讀 AGENTS.md、PRD、SPEC、Workflow、Coding Standards、TDD、Integrity、Pending 及相關任務；核對 repo、branch、HEAD、工作樹及 Owner 授權。
-- TDD：RED → GREEN → REFACTOR → REGRESSION；預期獨立於 SUT。
-- 正式工具：locked Ruff／format／mypy／pytest＋80% branch coverage；記錄於 TDD_STATUS。
-- 本機合成 Golden／pytest／Dev CR／既有 CI ≠ 正式 V05a／VP-005a PASS；正式驗收維持 **PENDING**。
-- 母 VP-005／V05 維持 PENDING。
-- PR #6 已建立；本輪更新既有 PR；**未**授權 Merge／Independent CR／固定行情 UAT／宣告 V05a PASS。
-- 禁止 Force Push、降低門檻、讀寫正式資料。
-- SUCCESS＝候選 Session（`apply_edit`）；正式提交／history／undo＝T07（SPEC §6.1 第 2 點；OR-N5）。
+- Independent CR／UAT 證據見私人 Backup；公開 repo 不含真實行情。
+- CR-T06A-N1～N4：OPEN／非阻擋（Owner 接受）；OR-N4 Accepted Non-blocking。
+- SUCCESS＝候選 Session；正式提交／history／undo＝T07（SPEC §6.1 第 2 點）。
+- Temp Clean Clone 依 Backup Policy §7.3 於 CLOSED 後例行清理（方案 B）。
+- 下一任務：T06-B Smart Pivot Reconciliation（另授 Preflight；本輪不啟動）。

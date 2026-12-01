@@ -1,6 +1,6 @@
 # TASK_PLAN｜任務拆解與執行順序
 
-任務狀態為滾動更新：T01–T05 **CLOSED**；T06 母項進行中（拆分 T06-A／B／C）；T07～T17 維持 NOT_STARTED（另授）。T01–T13 為核心交付所需工作；T14–T16 為原型功能延續。T17 為整合與驗收。每項任務只修改其授權範圍，前置任務未滿足則先報告，不自行擴張。
+任務狀態為滾動更新：T01–T05 **CLOSED**；**T06-A CLOSED**（V05a／VP-005a PASS）；T06 母項仍 IN_PROGRESS（待 B／C）；T06-B／C／T07～T17 維持 NOT_STARTED（另授）。T01–T13 為核心交付所需工作；T14–T16 為原型功能延續。T17 為整合與驗收。每項任務只修改其授權範圍，前置任務未滿足則先報告，不自行擴張。
 
 | ID | 工作 | 直接依賴 | 需求 | 優先 |
 |---|---|---|---|---|
@@ -9,8 +9,8 @@
 | T03 | 股價 provider 與驗證（PR #2 MERGED；T03 CLOSED） | T02 | FR-01 | P0 |
 | T04 | 固定窗高低點（PR #3 MERGED；T04 CLOSED） | T02 | FR-03 | P0 |
 | T05 | ZigZag 引擎（PR #5 MERGED；T05 CLOSED） | T02 | FR-04 | P0 |
-| T06 | 點位新增、刪除與補點（母項；完整 V05 待 A+B+C 整合） | T04,T05 | FR-05 | P0 |
-| T06-A | Core Pivot Editing（ADD／REMOVE／tombstone／revision；無補點） | T04,T05 | FR-05 子集 | P0 |
+| T06 | 點位新增、刪除與補點（母項 IN_PROGRESS；完整 V05 待 B＋C） | T04,T05 | FR-05 | P0 |
+| T06-A | Core Pivot Editing（PR #6 MERGED；T06-A CLOSED；V05a PASS） | T04,T05 | FR-05 子集 | P0 |
 | T06-B | Smart Pivot Reconciliation（智慧補點／AUTO_FILL；另授） | T06-A | FR-05 子集 | P0 |
 | T06-C | Exceptional Volatility & Same-Bar（另授） | T06-B | FR-05 子集 | P0 |
 | T07 | Session 與 undo | T03,T06 | FR-06 | P0 |

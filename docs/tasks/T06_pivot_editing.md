@@ -1,18 +1,18 @@
 # T06｜手動增刪及智慧補點
 
-- 狀態：**IN_PROGRESS**（增量拆分；母項完整 V05 待 T06-A＋B＋C 整合後另授結案）
+- 狀態：**IN_PROGRESS**（增量拆分；T06-A **CLOSED**；完整 V05 待 T06-B＋C 整合後另授結案）
 - 對應需求：FR-05
 - 前置依賴：T04,T05（CLOSED）
-- 驗收矩陣：V05（母項）；子項 V05a／V05b／V05c
-- 決策：D03 分項凍結——`D03-T06-A`（本輪）；`D03-T06-B`／`C`（另授）。**D03 整體 ≠ 完成**。
+- 驗收矩陣：V05（母項 **PENDING**）；子項 V05a **PASS**；V05b／V05c PENDING
+- 決策：D03 分項——`D03-T06-A` 已核准並落地；`D03-T06-B`／`C` 未核准。**D03 整體 ≠ 完成**。
 - **不立 T06-D**（不預建 MOVE／REPLACE schema）。
 
 ## 子任務
 
 | ID | 名稱 | 範圍 | 驗收 | 狀態 |
 |---|---|---|---|---|
-| T06-A | Core Pivot Editing | ADD／REMOVE／tombstone／revision；無補點；ZZ 主編／LE 唯讀 | V05a | CANDIDATE_FROZEN（Implementation `24a6b6f…`；見 `T06A_core_editing.md`） |
-| T06-B | Smart Pivot Reconciliation | 智慧補點、AUTO_FILL 重派 | V05b | NOT_STARTED（另授） |
+| T06-A | Core Pivot Editing | ADD／REMOVE／tombstone／revision；無補點；ZZ 主編／LE 唯讀 | V05a **PASS** | **CLOSED**（PR #6；見 `T06A_core_editing.md`） |
+| T06-B | Smart Pivot Reconciliation | 智慧補點、AUTO_FILL 重派 | V05b | NOT_STARTED（另授 Preflight） |
 | T06-C | Exceptional Volatility & Same-Bar | 震盪例外、同棒雙型結構序 | V05c | NOT_STARTED（另授） |
 
 ## 輸入格式
@@ -28,11 +28,11 @@ EditResult、有效點位或 conflict；成功與錯誤採明確契約，保留�
 新增/刪除/重複操作/無效日期/同日替換/無合法補點均有明確結果；失敗不改原狀；刪點不復活。子項 PASS ≠ 母 V05 PASS。
 
 ## 依賴及禁止事項
-先核對前置任務實際證據與授權；不修改 OHLC、交易資料；不改 T04／T05 演算法；不提前 T07–T17。
+先核對前置任務實際證據與授權；不修改 OHLC、交易資料；不改 T04／T05 演算法；不提前 T07–T17。T06-A 結案後下一輪為 Owner 授權之 T06-B Preflight。
 
 ## 品質及交接
 - 開工：讀 AGENTS.md、PRD、SPEC、Workflow、Coding Standards、TDD、Integrity、Pending 及相關任務；核對 repo、branch、HEAD、工作樹及 Owner 授權，不擴大範圍。
 - TDD：依核准契約記錄 RED → GREEN → REFACTOR → REGRESSION；既有原型特徵化不是當次 RED。測試預期獨立於 SUT；合成資料清楚標記、不得冒充真實 UAT。
 - 正式工具：依 [VALIDATION_PLAN](../test/VALIDATION_PLAN.md) 逐項執行 locked Ruff lint、format check、strict Mypy、pytest＋80% app branch coverage；記錄實際命令、exit code、摘要、證據與工程四態。
-- 初始驗收：PENDING。缺條件登記 [VERIFICATION_PENDING](../VERIFICATION_PENDING.md)，寫明 Reason、Evidence、Next Action；已證實 FAIL 保留。更新 TDD_STATUS 及交接；自檢非 Independent CR。
+- 母項驗收：PENDING（待 B／C）。缺條件登記 [VERIFICATION_PENDING](../VERIFICATION_PENDING.md)。
 - Commit／Push／PR／Merge／Tag 各自授權；禁止 Force Push、擅自啟動 DEFERRED、降低品質門檻、讀寫正式資料或建 Overall 聚合器。

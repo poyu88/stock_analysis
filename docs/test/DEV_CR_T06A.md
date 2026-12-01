@@ -62,3 +62,9 @@
 - 未實作 T06-B／C／D；未宣告 V05a／V05 PASS；未 Merge。
 - 自檢 ≠ Independent CR。
 - 新增 pe19～pe24 為本輪即通過之 Characterization／負向契約測，**未虛構 RED**。
+
+## Owner Final Acceptance（2026-12-01；追加；不覆寫上列歷史）
+
+- Owner 接受 Development CR **PASS WITH NOTES**。
+- Independent CR／固定行情 UAT／Merge／Closeout 完成後：V05a／VP-005a **PASS**；T06-A **CLOSED**。
+- Candidate `d9c5cba…`；Merge `7ebb606…`；詳見 `INDEPENDENT_CR.md` T06-A 與 `T06A_core_editing.md`。

@@ -64,6 +64,15 @@
 - **任務進度追加（2026-12-01；T06-A Candidate Commit）**：
   - **T06-A**：**CANDIDATE_PUBLISHED**；Implementation `24a6b6f5b1687d0e8482101ffa023fad50d460d3`；Candidate＝分支 tip（含文件同步）；待 Push／PR／CI。
   - V05a／VP-005a／母 V05／VP-005：維持 **PENDING**。
+- **任務進度追加（2026-12-01；T06-A Final Closeout）**：
+  - **T01～T05**：CLOSED（維持；不重開）。
+  - **T06-A**：**CLOSED**（PR #6 MERGED；Reviewed／Candidate `d9c5cba…`；Merge `7ebb606…`；Reviewed CI `46549917328`；master CI `46555319538` SUCCESS）。
+  - **T06**：母項仍 **IN_PROGRESS**；T06-B／C **NOT_STARTED**；不立 T06-D。
+  - **T07～T17**：NOT_STARTED。
+  - V05a／VP-005a：**PASS**；母 V05／VP-005：**PENDING**。
+  - D03-T06-A：已核准並落地；D03 整體 ≠ 完成。
+  - Independent CR：PASS WITH NOTES；固定行情 UAT：PASS；CR-T06A-N1～N4 OPEN／非阻擋。
+  - 產品驗收：V03／V04／V05a PASS；完整 V01／Volume／長期日曆／母 V05／VP-011 仍 PENDING。
 
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）
 
@@ -164,6 +173,26 @@ Fixes: SPEC §6.1 item-2 citation; OR status semantics; pe11 rename; pe11c/d PRI
 Local tools: 194 passed; cover 88.78%; see TDD_STATUS Final Freeze REGRESSION
 New Candidate HEAD: branch tip after this freeze Commit (PR/CI headSha; do not self-fill)
 Next: Push → PR #6 updated → CI Head == tip → Owner-auth Independent CR + fixed UAT
+```
+
+### T06-A Final Acceptance／Merge／Closeout 交接（2026-12-01；追加）
+
+```text
+Task ID: T06-A
+Status: CLOSED
+Accepted Candidate: d9c5cba45584b12694b0ab38079da49307411dcb
+Merge SHA: 7ebb60631066edcca73a37c859ffc1d7bd4a0dd2 @ 2026-12-01T01:41:16Z
+PR: #6 MERGED (gh pr merge --merge; no amend/rebase/force-push)
+Reviewed CI: 46549917328 SUCCESS (headSha=Candidate)
+master CI: 46555319538 SUCCESS (headSha=Merge SHA)
+Independent CR: PASS WITH NOTES (Owner accepted 2026-12-01)
+Fixed UAT: PASS (2330.TW 1y; 13/13) + SYN-01..03 PASS (synthetic; not real market)
+V05a / VP-005a: PASS; mother V05 / VP-005: PENDING
+D03-T06-A: approved and landed; D03 overall incomplete
+CR-T06A-N1..N4: OPEN/non-blocking (Owner accepted); OR-N4 Accepted Non-blocking
+Evidence: private 20261201_t06a_independent_cr_uat; BK-20261201-T06A-CR-UAT; Manifest 28/28 MATCH
+Dev pytest: 194 passed; Clean Clone: 193 passed + 1 skipped (private prototype SHA; skip ≠ integrity PASS)
+Next: Owner-authorized T06-B Preflight only; Temp cleanup TMP-20261201-T06A-CR-UAT per Backup Policy §7.3
 ```
 
 ### T04 契約交接規則（僅交接；不開始 T04）
