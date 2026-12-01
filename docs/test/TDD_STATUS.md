@@ -4,6 +4,53 @@
 
 ---
 
+## T06-A 現況摘要（2026-12-01；Owner Review Remediation／READY_FOR_COMMIT）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **READY_FOR_COMMIT**（Owner Review PASS WITH NOTES；OR-N1～N5 已處理；不標 CLOSED／READY_FOR_MERGE） |
+| Base master | `b283566300f3ddb3811f715331dc7351cf08fc0f` |
+| Branch | `feature/t06a-core-editing` |
+| Commit | **NOT_COMMITTED**（本輪即將／已授權 Candidate Commit；摘要於 Commit 後再同步 SHA） |
+| 契約 | SPEC §6.1（R1-B／R5-A／R6） |
+| Owner Review | **PASS WITH NOTES** |
+| 本機 pytest（初版 REGRESSION） | **186 passed**；cover **88.27%**（保留） |
+| V05a／VP-005a | **PENDING** |
+| 母 V05／VP-005 | **PENDING** |
+
+### T06-A TDD 紀錄（真實；追加）
+
+| 步驟 | 說明 | Evidence | 狀態 |
+|---|---|---|---|
+| FREEZE | D03-T06-A 文件凍結；任務拆分落地 | PRD／SPEC§6.1／TASK／VP／VALIDATION | DONE |
+| RED | stub `apply_edit`／`derive` 回 `NotImplementedError`；`tests/test_pivot_editing.py` **26 failed**（行為未滿足；coverage gate 亦 FAIL） | 本輪首次 pytest RED（**僅摘要**；Original 終端完整輸出不可取得——OR-N4 Accepted Non-blocking；不補造、不改時間戳） | FAIL（預期） |
+| GREEN | `editing/commands.py`＋`reconcile.py`；`EditResult`；ADD／REMOVE／tombstone／revision | 程式 diff | PASS |
+| REFACTOR | 抽出 `_replay`；`DomainError` 對齊；測試 ruff 清理；`EditResult` 置於 `Session` 之後 | 程式 diff | PASS |
+| REGRESSION | 初版成熟工具鏈；186 passed；cover 88.27% | 下方初版表（保留） | PASS |
+| OR Remediation | N2 負向測 pe19–24（本輪即通過＝Characterization，**無虛構 RED**）；N3 單一 code；N5 docstring；N1 文件同步 | 下方 Remediation 表 | PASS |
+
+### T06-A REGRESSION 命令結果（2026-12-01；初版，保留）
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv sync --locked --dev` | 0 | Resolved／Checked OK | PASS |
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | 88 files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **186 passed**；branch cover **88.27%** | PASS |
+
+### T06-A Owner Review Remediation REGRESSION（2026-12-01；追加）
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv sync --locked --dev` | 0 | Resolved／Checked OK | PASS |
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | 89 files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **192 passed**；branch cover **88.57%** | PASS |
+
+---
+
 ## T05 現況摘要（2026-11-30；Final Closeout）
 
 | 項目 | 值 |

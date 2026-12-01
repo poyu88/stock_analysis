@@ -6,7 +6,7 @@
 |---|---|---|
 | D01 | 原型移動平均成本毛額模式；不含手續費、稅及股利；未指定 FIFO | 使用者核准成本法、費稅、精度及會計口徑；正式 PnL UAT PENDING |
 | D02 | **局部極值子集已核准（2026-11-30，D02-T04-1～8）**（同上）。**ZigZag 子集已核准（2026-11-30，D02-T05-1～9）**：Decimal 門檻比較；NEUTRAL／UP／DOWN；分離 high_idx／low_idx；嚴格同價不移動；已定方向 S1 極值優先；中立態雙向／起始極值歧義暫緩；CONFIRMED 確認日＝成立棒日期；末端 PROVISIONAL；P0 不擴 Pivot ambiguity 欄；`detect_zigzag(snapshot, config)`／`zigzag-v1`；空／未建方向→空 PivotSet。細節見 SPEC §5.2 | T04／T05 各依核准子集；不以原型為唯一 Oracle |
-| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態 | 確認同日替換、相鄰衝突、補點策略及門檻重算政策 |
+| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准（2026-12-01）**：R1 方案 B（ZZ 主／LE 輔）、R5-A REMOVE、R6 Tombstone（Events 主事實）；見 SPEC §6.1。**D03-T06-B／C 未核准**；D03 整體 ≠ 完成 | B／C：補點、AUTO_FILL、震盪例外、同棒雙型；undo／RECONFIGURE＝T07；完整 V05 待母整合 |
 | D04 | 交易 CSV 統一契約；完整歷史或明示期初；無正式對帳資料 | 提供真實交易/期初、同日順序、公司行動及可信對帳資料；不得自行假設零期初 |
 | D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB | 確認部署、跨工作階段保存需求、效能門檻；若整合 trading_report 須另授權 |
 | D06 | P1 原型功能保留追蹤，可在核心驗收後逐步交付 | 確認 P1 是否為首版發布必要項；不得以 P0 PASS 代替 P1 驗收 |
@@ -51,6 +51,16 @@
   - **T05**：**CLOSED**（PR #5 MERGED；Reviewed `c767b4a…`；Merge `6ef5c64…`；master CI `46369854854` SUCCESS；V04／VP-004b／VP-004 PASS；Independent CR PASS WITH NOTES；固定行情 UAT PASS）。
   - **T06～T17**：NOT_STARTED。
   - 產品驗收：V03／V04 PASS；完整 V01／Volume／長期日曆／VP-011 仍 PENDING。
+- **任務進度追加（2026-12-01；T06-A 開工／D03-T06-A 凍結）**：
+  - **T01～T05**：CLOSED（維持；不重開）。
+  - **T06**：母項 IN_PROGRESS；拆分 T06-A／B／C；不立 T06-D。
+  - **T06-A**：IN_PROGRESS @ `feature/t06a-core-editing`；Base `b283566…`；D03-T06-A 已凍結；**NOT_COMMITTED**（歷史）。
+  - **T06-B／C／T07～T17**：NOT_STARTED（另授）。
+  - V05a／VP-005a：PENDING；母 V05／VP-005：PENDING。
+- **任務進度追加（2026-12-01；T06-A Owner Review＋Remediation）**：
+  - **T06-A**：**READY_FOR_COMMIT**（Owner Review PASS WITH NOTES；OR-N1～N5 處理中／後；不標 CLOSED／READY_FOR_MERGE）。
+  - V05a／VP-005a／母 V05／VP-005：維持 **PENDING**。
+  - Independent CR／固定行情 UAT：未授權。
 
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）
 
@@ -96,6 +106,36 @@ V04 / VP-004b / VP-004: PASS; OR-T05-N1 RESOLVED
 Evidence: private 20261130_t05_independent_cr_uat Manifest 37/37; runners archived
 Dev pytest: 160 passed; Clean Clone: 159 passed + 1 skipped (private prototype SHA; skip ≠ integrity PASS)
 Next: Owner-authorized T06 Preflight; Temp cleanup per Backup Policy §7.3
+```
+
+### T06-A 實作交接（2026-12-01；追加；不覆寫上列歷史）
+
+```text
+Task ID: T06-A
+Status: READY_FOR_OWNER_REVIEW (local tools PASS; Development CR PASS WITH NOTES; NOT_COMMITTED)
+Repo / branch / Base: master @ b283566300f3ddb3811f715331dc7351cf08fc0f ; feature/t06a-core-editing
+Authorized scope: T06-A core editing only; no Commit/Push/PR/Merge; no Ind.CR/UAT; no T06-B/C; no T07+
+Contract: SPEC §6.1 D03-T06-A (R1-B, R5-A, R6); EditResult; apply_edit
+Commands: uv sync --locked --dev; ruff check; ruff format --check; mypy; pytest
+Results: 186 passed; branch cover 88.27%; see TDD_STATUS T06-A REGRESSION
+Acceptance: V05a synthetic local PASS; Independent CR / fixed UAT / CI PENDING (VP-005a)
+Dev CR: PASS WITH NOTES (DEV-T06A-N1..N4 OPEN/non-blocking)
+Next: Owner Review → Commit auth → Push/PR → CI → Independent CR → authorized fixed-snapshot UAT
+```
+
+### T06-A Owner Review Remediation 交接（2026-12-01；追加）
+
+```text
+Task ID: T06-A
+Status: READY_FOR_COMMIT (Owner Review PASS WITH NOTES; OR-N1..N5 addressed; Candidate Commit/Push/PR authorized; no Merge/Ind.CR/UAT)
+Repo / branch / Base: master @ b283566… ; feature/t06a-core-editing
+OR-N1: docs status sync (no CLOSED / READY_FOR_MERGE / V05a PASS)
+OR-N2: pe19-pe24 defensive tests; unreachable branches documented
+OR-N3: pe05/pe08/pe11/pe13b single-code asserts
+OR-N4: original RED terminal log unavailable; TDD_STATUS summary retained; no fabricated RED
+OR-N5: SPEC §6.1.2 + apply_edit/EditResult docstring (candidate ≠ T07 commit)
+Dev CR N1/N2: Accepted Non-blocking; N3/N4: RESOLVED (with unreachable notes)
+Next: Candidate Commit → Push → PR → CI; then Owner-auth Independent CR + fixed UAT
 ```
 
 ### T04 契約交接規則（僅交接；不開始 T04）

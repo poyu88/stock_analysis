@@ -1,9 +1,19 @@
 # T06｜手動增刪及智慧補點
 
-- 狀態：NOT_STARTED
+- 狀態：**IN_PROGRESS**（增量拆分；母項完整 V05 待 T06-A＋B＋C 整合後另授結案）
 - 對應需求：FR-05
-- 前置依賴：T04,T05
-- 驗收矩陣：V05
+- 前置依賴：T04,T05（CLOSED）
+- 驗收矩陣：V05（母項）；子項 V05a／V05b／V05c
+- 決策：D03 分項凍結——`D03-T06-A`（本輪）；`D03-T06-B`／`C`（另授）。**D03 整體 ≠ 完成**。
+- **不立 T06-D**（不預建 MOVE／REPLACE schema）。
+
+## 子任務
+
+| ID | 名稱 | 範圍 | 驗收 | 狀態 |
+|---|---|---|---|---|
+| T06-A | Core Pivot Editing | ADD／REMOVE／tombstone／revision；無補點；ZZ 主編／LE 唯讀 | V05a | READY_FOR_COMMIT（Owner Review PASS WITH NOTES；見 `T06A_core_editing.md`） |
+| T06-B | Smart Pivot Reconciliation | 智慧補點、AUTO_FILL 重派 | V05b | NOT_STARTED（另授） |
+| T06-C | Exceptional Volatility & Same-Bar | 震盪例外、同棒雙型結構序 | V05c | NOT_STARTED（另授） |
 
 ## 輸入格式
 snapshot、有效點位、EditCommand/tombstone。欄位定義以 `../spec/SPEC.md` 為準，缺欄或未核准的政策不得自行補造。
@@ -11,14 +21,14 @@ snapshot、有效點位、EditCommand/tombstone。欄位定義以 `../spec/SPEC.
 ## 輸出格式
 EditResult、有效點位或 conflict；成功與錯誤採明確契約，保留可追溯版本及必要欄位。
 
-## 實作範圍
-新增取當日 High/Low；刪除指定鍵；同型相鄰可找合法中間極值；禁止復活、保留人工點；區分兩種分析序列。
+## 實作範圍（母項總覽）
+主輔架構下對 ZigZag 主序列新增取當日 High/Low；刪除指定鍵；同型相鄰可找合法中間極值（B）；禁止復活、保留人工點；LE 僅參考。
 
 ## 驗收條件
-新增/刪除/重複操作/無效日期/同日替換/無合法補點均有明確結果；失敗不改原狀；刪點不復活。
+新增/刪除/重複操作/無效日期/同日替換/無合法補點均有明確結果；失敗不改原狀；刪點不復活。子項 PASS ≠ 母 V05 PASS。
 
 ## 依賴及禁止事項
-先核對前置任務實際證據與授權；D03 待核准；不修改 OHLC、交易資料。
+先核對前置任務實際證據與授權；不修改 OHLC、交易資料；不改 T04／T05 演算法；不提前 T07–T17。
 
 ## 品質及交接
 - 開工：讀 AGENTS.md、PRD、SPEC、Workflow、Coding Standards、TDD、Integrity、Pending 及相關任務；核對 repo、branch、HEAD、工作樹及 Owner 授權，不擴大範圍。
