@@ -120,6 +120,21 @@ Owner 核准 ZigZag（T05／FR-04／V04）行為如下；**不以**原型 `calcu
 4. 調整門檻時重新生成 auto set；對既有手動事件提供保留／重設選擇（建議保留並檢核；無法匹配列衝突）；不可靜默清空。更換股票／區間先提示未匯出變更。undo 恢復整個 revision（含 config、事件與補點），不只 pivot list。
 5. 使用 expected_revision 防止過期 click 重覆套用；變更成功後 graph/table/export 一律使用新 revision；無效操作不推入歷史。P0 使用本機單頁 session；重新整理可能丟失，須提示並提供匯出；長期保存列 P2。
 
+### 6.1 D03-T06-A Core Pivot Editing 核准附記（2026-12-01；不改寫上列歷史草案原文）
+
+Owner 核准 T06-A（FR-05 子集／V05a）如下；**D03 整體尚未完成**（B／C 子集另授）。不以原型 Dash 點擊／補點為唯一 Oracle。公開介面：`apply_edit(session, command, snapshot) -> EditResult`。
+
+1. **主輔（R1 方案 B）**：ZigZag＝主波段分析＋人工編輯序列；Local Extrema＝唯讀輔助參考。對 LE `series_id` 的編輯命令 → 明確 `ERROR`／不可改狀態。採納 LE 候選＝對 ZigZag 主序列的 ADD（價取真實 H/L）；不改 LE 原始 AUTO 集合。不合併兩套 AUTO；不建兩套編輯引擎。T06-A **不做** UI／點擊／一鍵採用。
+2. **EditResult（最小）**：`status ∈ {SUCCESS, NO_OP, CONFLICT, ERROR}`；欄位對齊 `DomainError`（`code`／`message`／`affected`）；`SUCCESS` 回傳不可變候選 `Session`（`revision+1`）；失敗／NO_OP 不回傳可提交候選、不推進 revision。正式 history 提交屬 T07。
+3. **支援 operation**：僅 `ADD`／`REMOVE`。`UNDO`／`RESET`／`RECONFIGURE` → `ERROR`（交 T07）。驗證 `expected_revision`；重複成功之 `command_id` → `NO_OP`。
+4. **ADD**：價＝該日真實 High／Low；新建點 `source=MANUAL`、`status=MANUAL`、`confirmed_at_date=None`；同日同型既有 `AUTO` → 升級為 MANUAL（其餘 AUTO 欄位語意改寫為上列 MANUAL 規則）；同日同型已是 MANUAL → `NO_OP`。需智慧補點才能維持交替 → `CONFLICT`（`NEEDS_SMART_FILL`；實作屬 T06-B）。同棒已有異型 → `CONFLICT`（實作屬 T06-C）。價向非法或零振幅 → `CONFLICT`。無部分成功。
+5. **REMOVE（R5-A；不可整包延後到 B）**：（1）必指定有效 `pivot_id`；（2）刪首／末端且剩餘仍合法 → 允許；（3）刪後同型相鄰／價向非法 → 整次 `CONFLICT`；（4）不靜默淘汰其他點、不找次極值；（5）無目標／錯序列／過期 → 明確結果、不改狀態；（6）合法刪保留事件＋抑制；失敗無成功事件／無 revision／無 tombstone；（7）原始 `auto_pivots` 不變；（8）`AUTO_FILL` 重派／校正／衍生刪 → T06-B。
+6. **Tombstone（R6）**：Session-Scoped Deletion Suppression（非永久黑名單）。鍵：`series_id|YYYY-MM-DD|HIGH|LOW`。REMOVE 必帶有效 `pivot_id` 再解析；禁止只刪日期整日。**Edit Events＝主事實**；Tombstones＝由合法 REMOVE 派生之抑制集；Effective＝AUTO＋事件＋抑制派生（T06-A **無**補點）。成功 REMOVE 才寫 tombstone；非法不改；重 ADD 整次成功才解抑制；同輪不得無聲復活。新一輪分析不繼承 MANUAL／FILL／tombstone（T07）。
+7. **Effective 順序**：分析有序 `tuple[Pivot, …]`；沿用既有 `pivot_id` 模式。**禁止**以 T04 `(bar_idx, HIGH before LOW)` 重排 effective（同棒雙型結構序預留 T06-C）。
+8. **Source／Status**：未編輯 AUTO 保留原 `CONFIRMED`／`PROVISIONAL` 與 `confirmed_at_date`。MANUAL 如上。`AUTO_FILL`（T06-B）：`source=AUTO_FILL`、`status=MANUAL`、`confirmed_at_date=None`。
+9. **隔離／不變性**：series／ticker／snapshot／date；stale revision／不支援 op → 明確結果。不修改 `auto_pivots`、OHLC、`MarketSnapshot`。失敗前後 events／tombstones／revision／effective 一致。
+10. **實作約束**：`src/app/editing/`（`commands.py`／`reconcile.py`）；不新增第三方依賴；不修改 T04／T05 演算法。
+
 ## 7. 未實現損益引擎
 
 資料來自交易紀錄與期初持倉，不得從 ZigZag、MA 交叉或範例交易推導。暫定原型的移動加權平均（毛額、不含費稅，待 D01 核准）；若需 FIFO，另設 CostPolicy 實作，不暗中替換。

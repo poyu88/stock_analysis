@@ -65,6 +65,15 @@ class EditOperation(StrEnum):
     RECONFIGURE = "RECONFIGURE"
 
 
+class EditResultStatus(StrEnum):
+    """Outcome of ``apply_edit`` (T06-A / D03-T06-A)."""
+
+    SUCCESS = "SUCCESS"
+    NO_OP = "NO_OP"
+    CONFLICT = "CONFLICT"
+    ERROR = "ERROR"
+
+
 class TradeSide(StrEnum):
     """Trade direction."""
 
@@ -703,6 +712,55 @@ class Session:
                 self,
                 "trade_batch_id",
                 _require_non_empty_str(self.trade_batch_id, "trade_batch_id"),
+            )
+
+
+@dataclass(frozen=True)
+class EditResult:
+    """Immutable outcome of a single ``apply_edit`` attempt (T06-A).
+
+    Fields ``code`` / ``message`` / ``affected`` align with ``DomainError``
+    so callers do not need a parallel error taxonomy. ``session`` is a
+    candidate snapshot only when ``status`` is ``SUCCESS``; history commit
+    remains T07.
+    """
+
+    status: EditResultStatus
+    code: str
+    message: str
+    affected: tuple[str, ...] = ()
+    session: Session | None = None
+
+    def __post_init__(self) -> None:
+        """Validate status enum and non-empty identity fields."""
+        object.__setattr__(
+            self,
+            "status",
+            _coerce_enum(EditResultStatus, self.status, "status"),
+        )
+        object.__setattr__(self, "code", _require_non_empty_str(self.code, "code"))
+        object.__setattr__(self, "message", _require_non_empty_str(self.message, "message"))
+        if not isinstance(self.affected, tuple):
+            raise DomainError(
+                code="INVALID_STRUCTURE",
+                message="affected must be a tuple",
+                affected=("affected",),
+                retryable=False,
+            )
+        if self.status is EditResultStatus.SUCCESS:
+            if self.session is None:
+                raise DomainError(
+                    code="INVALID_STRUCTURE",
+                    message="SUCCESS EditResult requires session candidate",
+                    affected=("session",),
+                    retryable=False,
+                )
+        elif self.session is not None:
+            raise DomainError(
+                code="INVALID_STRUCTURE",
+                message="non-SUCCESS EditResult must not carry session candidate",
+                affected=("session",),
+                retryable=False,
             )
 
 
