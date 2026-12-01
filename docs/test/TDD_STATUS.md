@@ -4,6 +4,68 @@
 
 ---
 
+## T06-B 現況摘要（2026-12-01；Candidate Freeze／PR／CI）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IN_PROGRESS**／**CANDIDATE_PUBLISHED**（≠ CLOSED；≠ Merge） |
+| Base master | `c0b7c997c3c626a1af04b920d79f64672ed5bfaf` |
+| Branch | `feature/t06b-smart-reconciliation` |
+| Commit | **本 Candidate Commit**（SHA 見 PR／Freeze 報告；≠ master） |
+| 契約 | SPEC §6.2（D03-T06-B；B01–B07；N1–N5；Operation Feedback） |
+| Development CR | `DEV_CR_T06B.md`：**PASS WITH NOTES**（OR-N1～N3／DEV-N2 RESOLVED；N1／N3／RED OPEN 非阻擋） |
+| Independent CR／UAT | **未授權** → V05b／VP-005b **PENDING** |
+| 母 V05／VP-005 | **PENDING** |
+| Merge | **NOT_AUTHORIZED** |
+
+### T06-B TDD 紀錄（真實；追加）
+
+| 步驟 | 說明 | Evidence | 狀態 |
+|---|---|---|---|
+| FREEZE | D03-T06-B／SPEC §6.2 及任務／VP 最小更新（Feature Branch） | docs diff | DONE |
+| RED | master `editing` 對 pe04／pe08 新斷言：**2 failed**（pe04=`NEEDS_SMART_FILL`≠SUCCESS；pe08=`NEEDS_SMART_FILL`≠`TOMBSTONE_BLOCKS_FILL`） | 本輪還原 master 檔後 pytest `--no-cov` | FAIL（預期） |
+| GREEN | `reconcile` smart fill＋`commands` 統一重派／B01／N3／Feedback | 程式 diff | PASS |
+| REFACTOR | format／訊息字串整理；`reconcile_effective_pivots` 薄層 | 程式 diff | PASS |
+| REGRESSION | 下方工具表 | 本機 | PASS（本機≠正式 V05b） |
+
+### T06-B REGRESSION（2026-12-01；Development 初版；歷史保留）
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | **90** files already formatted（初版時間點；後文 Remediaton 表為 **91**） | PASS |
+| `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **205 passed**；branch cover **88.26%** | PASS |
+
+### T06-B CR Remediation REGRESSION（2026-12-01；追加；歷史）
+
+| 步驟 | 說明 | Evidence | 狀態 |
+|---|---|---|---|
+| OR-N1 | `derive_effective_pivots` 改回 Base-only；完整重派＋conflict 僅 `reconcile_effective_pivots` | `reconcile.py`；`test_or_n1_*` | DONE |
+| OR-N2 | 初版 format=90 vs 報告 91：保留上表歷史；本輪重跑記實際檔數 | 本表 | DONE |
+| OR-N3 | `total_auto_fill_count` 語意澄清（絕對總數≠本次新增） | `commands.py`；feedback／pe04 | DONE |
+| pe10 | 失敗保 tombstone＋pe10b 成功 LOW@5 補點；pe09 同鍵解除 | pe10／pe10b／pe09 | DONE |
+| N2 Path B | 自初始 Session 重播事件前綴 | `test_n2_event_replay_prefixes` | DONE |
+| RED 原始終端 | **未封存檔案**；僅 TDD_STATUS 摘要；不補造 | 缺口記錄 | OPEN／Accepted |
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | **91** files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **209 passed**；branch cover **88.35%** | PASS |
+
+### T06-B Candidate Freeze REGRESSION（2026-12-01；追加；本機≠CI／≠V05b）
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | **91** files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **209 passed**；branch cover **88.35%** | PASS |
+
+---
+
 ## T06-A 現況摘要（2026-12-01；Final Closeout）
 
 | 項目 | 值 |

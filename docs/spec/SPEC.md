@@ -135,6 +135,24 @@ Owner 核准 T06-A（FR-05 子集／V05a）如下；**D03 整體尚未完成**�
 9. **隔離／不變性**：series／ticker／snapshot／date；stale revision／不支援 op → 明確結果。不修改 `auto_pivots`、OHLC、`MarketSnapshot`。失敗前後 events／tombstones／revision／effective 一致。
 10. **實作約束**：`src/app/editing/`（`commands.py`／`reconcile.py`）；不新增第三方依賴；不修改 T04／T05 演算法。
 
+### 6.2 D03-T06-B Smart Pivot Reconciliation 核准附記（2026-12-01；Feature Branch 凍結；≠ 已合併 master 規格發布）
+
+Owner 核准 T06-B（FR-05 子集／V05b）。延續 §6.1 公開介面 `apply_edit`；**不以**原型 Dash 補點為唯一 Oracle。**D03 整體仍未完成**（T06-C 另授）。下列為對 §6.1 **Authorized Contract Evolution**（非靜默放寬）：合法需補點之 ADD／統一 REMOVE 重派可由 CONFLICT 演進為 SUCCESS＋`AUTO_FILL`；直接 REMOVE `AUTO_FILL`、canonical 遭 tombstone、同棒異型等仍 CONFLICT。
+
+1. **Unified Reconciliation**：`Immutable Auto + Candidate Edit Events + Active Tombstones → Base（僅 AUTO／直接 MANUAL；不繼承歷史 AUTO_FILL）→ Smart Fill → 完整序列驗證 → Effective`。ADD／REMOVE 共用同一引擎。
+2. **Smart Fill（D03-B02／B06）**：同型相鄰且有嚴格中間棒時，HIGH／HIGH 取真正最低 Low、LOW／LOW 取真正最高 High；同價取最早棒。**先**定 canonical extremum，**再**查有效 Tombstone；遭抑制 → `CONFLICT`／`TOMBSTONE_BLOCKS_FILL`（不改次極值／次同價棒）。不強制原 ZZ threshold。每缺口恰補一點；棒序確定性；一次 derive 全重建；任一缺口失敗 → 整次拒絕（無部分成功）。
+3. **AUTO_FILL 欄位**：`source=AUTO_FILL`、`status=MANUAL`、`confirmed_at_date=None`；`pivot_id`＝既有 `{snapshot}|{series}|{bar_idx}|{TYPE}`。每次重派；不進下一次 Base；不自產事件。
+4. **REMOVE AUTO_FILL（D03-B01）**：`CONFLICT`／`DERIVED_PIVOT_NOT_REMOVABLE`；無事件／tombstone／revision 變更。
+5. **Unified REMOVE（D03-B03）**：對有效 AUTO／MANUAL：候選 REMOVE Event＋Tombstone → 重建 Base → 重派 FILL → 全合法才 SUCCESS。真正極值即被刪點 → CONFLICT。其他位置為 canonical 且無 tombstone 衝突 → 可 SUCCESS。首尾合法 REMOVE 維持。不修補異型價向。不因 source 分兩套補點政策。
+6. **REMOVE vs Undo（D03-B04）**：成功 REMOVE 留 Tombstone；失敗不提交。不新增 UNDO／DEMOTE 等；正式提交／History／Undo＝T07。
+7. **Promotion（D03-B05）**：對有效 AUTO_FILL 同鍵 ADD → SUCCESS、`source=MANUAL`、ID／價／日／型不變、記 ADD Event。已直接 MANUAL → `NO_OP`。升級後不得被重派靜默淘汰。
+8. **同棒異型前置（OR-N3）**：在候選事件／解 tombstone／重派**前**，若當前 Effective（含 AUTO_FILL）同日已有相反型別 → `CONFLICT`／`SAME_BAR_OPPOSITE_TYPE`。不實作 T06-C。
+9. **局部子波段／校正（N4）**：保留錨點之 HL／LH 內 ADD＋Fill 可增子波段（四對稱）。端點為 FILL 時可重派為子波段或人工校正（舊 FILL 消失）。不定義「區間內 ADD 必增兩點」；無獨立 Sub-swing Engine。
+10. **歷史意圖（非永久）**：Historical Edit Events ≠ Active Tombstones。僅有效 Tombstone 約束本 Session；成功重 ADD 同鍵解除；失敗 ADD 不解除。新 Session 不默認繼承（T07）。不提前實作 History UI／RECONFIGURE。
+11. **Operation Feedback**：`EditResult` 須含穩定 `status`／`code`／人類可讀 `message`（失敗須明示未生效、原狀不變；成功可含新增／移除／補點數量摘要且依實際前後計算）。GUI 呈現屬後續；本輪不耦合 Toast／i18n。建議碼：`DERIVED_PIVOT_NOT_REMOVABLE`、`TOMBSTONE_BLOCKS_FILL`；其餘既有碼保留。
+12. **範圍（D03-B07）**：不新增 MOVE／REPLACE／批量 API；不立 T06-D；雙直接 MANUAL 極值原子替換限制僅文件化。不改 T04／T05；不提前 T06-C／T07／T16。
+13. **§6.1 追溯**：T06-A 階段性 `NEEDS_SMART_FILL` 拒補點 → B 於合法時 SUCCESS＋FILL；pe08 類「刪除即擋 canonical」仍 CONFLICT（碼演進為 `TOMBSTONE_BLOCKS_FILL`），**不得**改 SUCCESS。
+
 ## 7. 未實現損益引擎
 
 資料來自交易紀錄與期初持倉，不得從 ZigZag、MA 交叉或範例交易推導。暫定原型的移動加權平均（毛額、不含費稅，待 D01 核准）；若需 FIFO，另設 CostPolicy 實作，不暗中替換。

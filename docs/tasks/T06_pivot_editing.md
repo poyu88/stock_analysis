@@ -12,7 +12,7 @@
 | ID | 名稱 | 範圍 | 驗收 | 狀態 |
 |---|---|---|---|---|
 | T06-A | Core Pivot Editing | ADD／REMOVE／tombstone／revision；無補點；ZZ 主編／LE 唯讀 | V05a **PASS** | **CLOSED**（PR #6；見 `T06A_core_editing.md`） |
-| T06-B | Smart Pivot Reconciliation | 智慧補點、AUTO_FILL 重派 | V05b | NOT_STARTED（另授 Preflight） |
+| T06-B | Smart Pivot Reconciliation | 智慧補點、AUTO_FILL 重派；D03-T06-B／SPEC §6.2 | V05b PENDING | **IN_PROGRESS**／**CANDIDATE_PUBLISHED**（`feature/t06b-smart-reconciliation`；PR／CI；≠ Merge／CLOSED） |
 | T06-C | Exceptional Volatility & Same-Bar | 震盪例外、同棒雙型結構序 | V05c | NOT_STARTED（另授） |
 
 ## 輸入格式

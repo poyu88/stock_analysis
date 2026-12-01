@@ -393,11 +393,11 @@ def test_pe03b_manual_same_type_is_no_op() -> None:
 
 
 # ---------------------------------------------------------------------------
-# PE-04: needs smart fill → CONFLICT
+# PE-04: needs smart fill → SUCCESS + AUTO_FILL (T06-B Authorized Evolution)
 # ---------------------------------------------------------------------------
-def test_pe04_add_same_type_with_middle_bars_conflicts() -> None:
+def test_pe04_add_same_type_with_middle_bars_smart_fills() -> None:
     snap, series, _session0, h1, _l3, _h5 = _base_fixture()
-    # start H@1 only, ADD H@5 → same type with middle → NEEDS_SMART_FILL
+    # start H@1 only, ADD H@5 → fill L@3(90)
     session = _session(snap, (h1,), effective=(h1,))
     result = apply_edit(
         session,
@@ -411,12 +411,18 @@ def test_pe04_add_same_type_with_middle_bars_conflicts() -> None:
         ),
         snap,
     )
-    assert result.status is EditResultStatus.CONFLICT
-    assert result.code == "NEEDS_SMART_FILL"
-    assert result.session is None
-    assert session.revision == 1
-    assert session.edit_events == ()
-    assert session.tombstones == ()
+    assert result.status is EditResultStatus.SUCCESS
+    assert result.code == "OK"
+    assert result.session is not None
+    assert _seq(result.session.effective_pivots) == [
+        (1, PivotType.HIGH, 120.0, PivotSource.AUTO, PivotStatus.CONFIRMED),
+        (3, PivotType.LOW, 90.0, PivotSource.AUTO_FILL, PivotStatus.MANUAL),
+        (5, PivotType.HIGH, 130.0, PivotSource.MANUAL, PivotStatus.MANUAL),
+    ]
+    assert result.session.revision == 2
+    assert len(result.session.edit_events) == 1
+    assert "total_auto_fill_count=1" in result.message
+    assert "added=" in result.message
 
 
 # ---------------------------------------------------------------------------
@@ -541,9 +547,9 @@ def test_pe07b_remove_last_when_remainder_legal() -> None:
 
 
 # ---------------------------------------------------------------------------
-# PE-08: illegal REMOVE middle → CONFLICT, no tombstone
+# PE-08: REMOVE middle canonical → CONFLICT (tombstone blocks fill); no commit
 # ---------------------------------------------------------------------------
-def test_pe08_remove_middle_causing_same_type_conflicts() -> None:
+def test_pe08_remove_middle_canonical_tombstone_blocks_fill() -> None:
     snap, series, session, _h1, l3, _h5 = _base_fixture()
     before = (session.revision, session.edit_events, session.tombstones, session.effective_pivots)
     result = apply_edit(
@@ -558,8 +564,8 @@ def test_pe08_remove_middle_causing_same_type_conflicts() -> None:
         snap,
     )
     assert result.status is EditResultStatus.CONFLICT
-    # H@1 + H@5 remain with middle bars → NEEDS_SMART_FILL (SPEC §6.1 階段性合法性)
-    assert result.code == "NEEDS_SMART_FILL"
+    # T06-B: L3 is canonical min between H1-H5; tombstone blocks fill
+    assert result.code == "TOMBSTONE_BLOCKS_FILL"
     assert result.session is None
     assert (
         session.revision,
@@ -568,6 +574,7 @@ def test_pe08_remove_middle_causing_same_type_conflicts() -> None:
         session.effective_pivots,
     ) == before
     assert session.tombstones == ()
+    assert "not applied" in result.message.lower() or "unchanged" in result.message.lower()
 
 
 # ---------------------------------------------------------------------------
@@ -619,8 +626,9 @@ def test_pe09_tombstone_suppresses_auto_and_readd_clears() -> None:
 # PE-10: failed re-ADD keeps tombstone
 # ---------------------------------------------------------------------------
 def test_pe10_failed_readd_keeps_tombstone() -> None:
-    snap, series, session, _h1, _l3, h5 = _base_fixture()
-    # remove h5, then try re-ADD as LOW@5 after L@3 → same type CONFLICT; HIGH tombstone remains
+    snap, series, session, _h1, l3, h5 = _base_fixture()
+    # remove h5, then ADD opposite type on L3's bar → SAME_BAR; HIGH tombstone remains
+    # (T06-B: ADD LOW@5 after L3 would smart-fill successfully — covered by pe10b)
     rm = apply_edit(
         session,
         _cmd(
@@ -635,10 +643,62 @@ def test_pe10_failed_readd_keeps_tombstone() -> None:
     assert rm.status is EditResultStatus.SUCCESS
     assert rm.session is not None
     key = make_tombstone_key(series, h5.date, PivotType.HIGH)
+    before = (
+        rm.session.revision,
+        rm.session.edit_events,
+        rm.session.tombstones,
+        rm.session.effective_pivots,
+    )
     bad = apply_edit(
         rm.session,
         _cmd(
-            command_id="bad-readd-low",
+            command_id="bad-readd-opposite-on-l3",
+            revision=2,
+            series_id=series,
+            operation=EditOperation.ADD,
+            day=l3.date,
+            pivot_type=PivotType.HIGH,
+        ),
+        snap,
+    )
+    assert bad.status is EditResultStatus.CONFLICT
+    assert bad.code == "SAME_BAR_OPPOSITE_TYPE"
+    assert bad.session is None
+    assert key in rm.session.tombstones
+    assert (
+        rm.session.revision,
+        rm.session.edit_events,
+        rm.session.tombstones,
+        rm.session.effective_pivots,
+    ) == before
+    assert "not applied" in bad.message.lower() or "unchanged" in bad.message.lower()
+
+
+def test_pe10b_add_low_after_remove_high_smart_fills_and_keeps_high_tombstone() -> None:
+    """T06-B evolution of the former pe10 LOW@5 path: SUCCESS with fill.
+
+    HIGH@5 tombstone remains (ADD is LOW, different semantic key). pe09 covers
+    successful same-key re-ADD that clears the HIGH tombstone.
+    """
+    snap, series, session, h1, l3, h5 = _base_fixture()
+    rm = apply_edit(
+        session,
+        _cmd(
+            command_id="rm-h5-pe10b",
+            revision=1,
+            series_id=series,
+            operation=EditOperation.REMOVE,
+            pivot_id=h5.pivot_id,
+        ),
+        snap,
+    )
+    assert rm.status is EditResultStatus.SUCCESS
+    assert rm.session is not None
+    high_key = make_tombstone_key(series, h5.date, PivotType.HIGH)
+    result = apply_edit(
+        rm.session,
+        _cmd(
+            command_id="add-low-5-fill",
             revision=2,
             series_id=series,
             operation=EditOperation.ADD,
@@ -647,10 +707,16 @@ def test_pe10_failed_readd_keeps_tombstone() -> None:
         ),
         snap,
     )
-    assert bad.status is EditResultStatus.CONFLICT
-    assert bad.session is None
-    assert key in rm.session.tombstones
-    assert rm.session.revision == 2
+    assert result.status is EditResultStatus.SUCCESS
+    assert result.session is not None
+    assert high_key in result.session.tombstones
+    assert _seq(result.session.effective_pivots) == [
+        (1, PivotType.HIGH, 120.0, PivotSource.AUTO, PivotStatus.CONFIRMED),
+        (3, PivotType.LOW, 90.0, PivotSource.AUTO, PivotStatus.CONFIRMED),
+        (4, PivotType.HIGH, 125.0, PivotSource.AUTO_FILL, PivotStatus.MANUAL),
+        (5, PivotType.LOW, 122.0, PivotSource.MANUAL, PivotStatus.MANUAL),
+    ]
+    assert result.session.auto_pivots == (h1, l3, h5)
 
 
 # ---------------------------------------------------------------------------

@@ -1,4 +1,4 @@
-"""Effective pivot derivation and validation for T06-A (no smart fill)."""
+"""Effective pivot derivation and smart fill (T06-B / D03-T06-B)."""
 
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ def build_manual_pivot(
         pivot_type: HIGH or LOW.
         threshold: Series threshold metadata.
         algorithm_version: Series algorithm version metadata.
-        existing: Prior pivot at the same key (AUTO upgrade keeps pivot_id).
+        existing: Prior pivot at the same key (AUTO/FILL upgrade keeps pivot_id).
 
     Returns:
         MANUAL pivot, or None when ``day`` is absent from the snapshot.
@@ -105,7 +105,37 @@ def build_manual_pivot(
     )
 
 
-def derive_effective_pivots(
+def build_auto_fill_pivot(
+    *,
+    snapshot: MarketSnapshot,
+    series_id: str,
+    bar: Bar,
+    pivot_type: PivotType,
+    threshold: Decimal | None,
+    algorithm_version: str,
+) -> Pivot:
+    """Build a derived AUTO_FILL pivot with deterministic pivot_id."""
+    price = bar.high if pivot_type is PivotType.HIGH else bar.low
+    pivot_id = f"{snapshot.snapshot_id}|{series_id}|{bar.bar_idx}|{pivot_type.value}"
+    return Pivot(
+        pivot_id=pivot_id,
+        ticker=snapshot.ticker,
+        snapshot_id=snapshot.snapshot_id,
+        series_id=series_id,
+        date=bar.date,
+        bar_idx=bar.bar_idx,
+        type=pivot_type,
+        price=float(price),
+        source=PivotSource.AUTO_FILL,
+        status=PivotStatus.MANUAL,
+        confirmed_at_date=None,
+        window=None,
+        threshold=threshold,
+        algorithm_version=algorithm_version,
+    )
+
+
+def derive_base_pivots(
     auto_pivots: PivotSet,
     edit_events: tuple[EditCommand, ...],
     tombstones: tuple[str, ...],
@@ -115,20 +145,7 @@ def derive_effective_pivots(
     threshold: Decimal | None,
     algorithm_version: str,
 ) -> PivotSet:
-    """Derive analysis-ordered effective pivots without smart fill.
-
-    Args:
-        auto_pivots: Immutable auto set for the editable series.
-        edit_events: Successful edit intents (primary fact log).
-        tombstones: Suppression keys derived from successful REMOVE.
-        snapshot: Market snapshot providing real High/Low prices.
-        series_id: Primary editable series id.
-        threshold: Threshold stamped on brand-new MANUAL pivots.
-        algorithm_version: Algorithm version for brand-new MANUAL pivots.
-
-    Returns:
-        Ordered effective pivot tuple.
-    """
+    """Derive analysis-ordered base pivots (AUTO + direct MANUAL only)."""
     suppressed = set(tombstones)
     by_key: dict[tuple[Date, PivotType], Pivot] = {}
 
@@ -170,14 +187,157 @@ def derive_effective_pivots(
     return tuple(effective)
 
 
-def validate_swing_sequence(pivots: PivotSet) -> str | None:
-    """Return a conflict code if the sequence is illegal for T06-A, else None.
+def _canonical_extremum_bar(
+    bars: tuple[Bar, ...],
+    *,
+    left_idx: int,
+    right_idx: int,
+    fill_type: PivotType,
+) -> Bar | None:
+    """Return the earliest canonical extremum bar in the open interval."""
+    if middle_bar_count(left_idx, right_idx) <= 0:
+        return None
+    best: Bar | None = None
+    for bar in bars:
+        if bar.bar_idx <= left_idx or bar.bar_idx >= right_idx:
+            continue
+        if best is None:
+            best = bar
+            continue
+        if fill_type is PivotType.LOW:
+            if bar.low < best.low or (bar.low == best.low and bar.bar_idx < best.bar_idx):
+                best = bar
+        elif bar.high > best.high or (bar.high == best.high and bar.bar_idx < best.bar_idx):
+            best = bar
+    return best
 
-    Args:
-        pivots: Candidate effective sequence in analysis order.
+
+def smart_fill_gaps(
+    base: PivotSet,
+    snapshot: MarketSnapshot,
+    *,
+    series_id: str,
+    tombstones: tuple[str, ...],
+    threshold: Decimal | None,
+    algorithm_version: str,
+) -> tuple[PivotSet, str | None]:
+    """Insert one AUTO_FILL per same-type adjacent gap.
 
     Returns:
-        Conflict code string, or None when valid.
+        Filled pivot tuple, or ``((), conflict_code)`` when fill cannot complete.
+    """
+    if len(base) < 2:
+        return base, None
+
+    suppressed = set(tombstones)
+    result: list[Pivot] = [base[0]]
+    for index in range(len(base) - 1):
+        left = base[index]
+        right = base[index + 1]
+        if left.type is not right.type:
+            result.append(right)
+            continue
+        if middle_bar_count(left.bar_idx, right.bar_idx) <= 0:
+            return (), "ALTERNATION_CONFLICT"
+        fill_type = PivotType.LOW if left.type is PivotType.HIGH else PivotType.HIGH
+        extremum = _canonical_extremum_bar(
+            snapshot.bars,
+            left_idx=left.bar_idx,
+            right_idx=right.bar_idx,
+            fill_type=fill_type,
+        )
+        if extremum is None:
+            return (), "ALTERNATION_CONFLICT"
+        key = make_tombstone_key(series_id, extremum.date, fill_type)
+        if key in suppressed:
+            return (), "TOMBSTONE_BLOCKS_FILL"
+        result.append(
+            build_auto_fill_pivot(
+                snapshot=snapshot,
+                series_id=series_id,
+                bar=extremum,
+                pivot_type=fill_type,
+                threshold=threshold,
+                algorithm_version=algorithm_version,
+            )
+        )
+        result.append(right)
+    return tuple(result), None
+
+
+def derive_effective_pivots(
+    auto_pivots: PivotSet,
+    edit_events: tuple[EditCommand, ...],
+    tombstones: tuple[str, ...],
+    snapshot: MarketSnapshot,
+    *,
+    series_id: str,
+    threshold: Decimal | None,
+    algorithm_version: str,
+) -> PivotSet:
+    """Derive **base** pivots only (AUTO + direct MANUAL; no smart fill).
+
+    This preserves the T06-A-shaped helper responsibility: events and
+    tombstones are applied, but ``AUTO_FILL`` is never inserted here.
+    Callers that need full smart reconciliation **with** conflict codes must
+    use :func:`reconcile_effective_pivots` (as ``apply_edit`` does).
+
+    A legal empty base (no auto pivots and no surviving ADD events) returns
+    ``()``. That empty result must not be confused with a smart-fill
+    ``CONFLICT``, which is only reported by :func:`reconcile_effective_pivots`.
+    """
+    return derive_base_pivots(
+        auto_pivots,
+        edit_events,
+        tombstones,
+        snapshot,
+        series_id=series_id,
+        threshold=threshold,
+        algorithm_version=algorithm_version,
+    )
+
+
+def reconcile_effective_pivots(
+    auto_pivots: PivotSet,
+    edit_events: tuple[EditCommand, ...],
+    tombstones: tuple[str, ...],
+    snapshot: MarketSnapshot,
+    *,
+    series_id: str,
+    threshold: Decimal | None,
+    algorithm_version: str,
+) -> tuple[PivotSet, str | None]:
+    """Build Effective pivots and return ``(pivots, conflict_code_or_None)``."""
+    base = derive_base_pivots(
+        auto_pivots,
+        edit_events,
+        tombstones,
+        snapshot,
+        series_id=series_id,
+        threshold=threshold,
+        algorithm_version=algorithm_version,
+    )
+    filled, fill_conflict = smart_fill_gaps(
+        base,
+        snapshot,
+        series_id=series_id,
+        tombstones=tombstones,
+        threshold=threshold,
+        algorithm_version=algorithm_version,
+    )
+    if fill_conflict is not None:
+        return (), fill_conflict
+    conflict = validate_swing_sequence(filled)
+    if conflict is not None:
+        return (), conflict
+    return filled, None
+
+
+def validate_swing_sequence(pivots: PivotSet) -> str | None:
+    """Return a conflict code if the sequence is illegal, else None.
+
+    After successful smart fill, same-type gaps with middle bars must not remain;
+    residual same-type adjacency is ``ALTERNATION_CONFLICT``.
     """
     for index in range(len(pivots) - 1):
         left = pivots[index]
@@ -189,8 +349,6 @@ def validate_swing_sequence(pivots: PivotSet) -> str | None:
         if left.bar_idx > right.bar_idx:
             return "ORDER_CONFLICT"
         if left.type is right.type:
-            if middle_bar_count(left.bar_idx, right.bar_idx) > 0:
-                return "NEEDS_SMART_FILL"
             return "ALTERNATION_CONFLICT"
         if left.type is PivotType.HIGH and right.type is PivotType.LOW:
             if left.price == right.price:
