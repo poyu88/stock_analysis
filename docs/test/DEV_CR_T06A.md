@@ -7,7 +7,8 @@
 | Date | 2026-12-01 |
 | Branch | `feature/t06a-core-editing` |
 | Base master | `b283566300f3ddb3811f715331dc7351cf08fc0f` |
-| Implementation SHA | （Commit 後登錄；本檔 Commit 前不預填自身 SHA） |
+| Implementation SHA | `24a6b6f5b1687d0e8482101ffa023fad50d460d3` |
+| Candidate HEAD | 分支 tip（文件同步後；對齊 PR／CI Head） |
 | Owner Review | **PASS WITH NOTES**（接受；OR-N1～N5 本輪處理） |
 | Verdict（Remediation 後） | **PASS WITH NOTES**（CR 三態；≠ Independent CR） |
 

@@ -58,9 +58,12 @@
   - **T06-B／C／T07～T17**：NOT_STARTED（另授）。
   - V05a／VP-005a：PENDING；母 V05／VP-005：PENDING。
 - **任務進度追加（2026-12-01；T06-A Owner Review＋Remediation）**：
-  - **T06-A**：**READY_FOR_COMMIT**（Owner Review PASS WITH NOTES；OR-N1～N5 處理中／後；不標 CLOSED／READY_FOR_MERGE）。
+  - **T06-A**：**READY_FOR_COMMIT**（Owner Review PASS WITH NOTES；OR-N1～N5 處理中／後；不標 CLOSED／READY_FOR_MERGE）（歷史）。
   - V05a／VP-005a／母 V05／VP-005：維持 **PENDING**。
   - Independent CR／固定行情 UAT：未授權。
+- **任務進度追加（2026-12-01；T06-A Candidate Commit）**：
+  - **T06-A**：**CANDIDATE_PUBLISHED**；Implementation `24a6b6f5b1687d0e8482101ffa023fad50d460d3`；Candidate＝分支 tip（含文件同步）；待 Push／PR／CI。
+  - V05a／VP-005a／母 V05／VP-005：維持 **PENDING**。
 
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）
 
@@ -136,6 +139,18 @@ OR-N4: original RED terminal log unavailable; TDD_STATUS summary retained; no fa
 OR-N5: SPEC §6.1.2 + apply_edit/EditResult docstring (candidate ≠ T07 commit)
 Dev CR N1/N2: Accepted Non-blocking; N3/N4: RESOLVED (with unreachable notes)
 Next: Candidate Commit → Push → PR → CI; then Owner-auth Independent CR + fixed UAT
+```
+
+### T06-A Candidate Commit 交接（2026-12-01；追加）
+
+```text
+Task ID: T06-A
+Status: CANDIDATE_PUBLISHED (Implementation committed; Push/PR/CI authorized; no Merge/Ind.CR/UAT)
+Repo / branch / Base: master @ b283566300f3ddb3811f715331dc7351cf08fc0f ; feature/t06a-core-editing
+Implementation SHA: 24a6b6f5b1687d0e8482101ffa023fad50d460d3
+Candidate HEAD: branch tip after doc sync (record in PR/CI; do not self-fill here)
+Local tools: 192 passed; cover 88.57%; see TDD_STATUS Remediation REGRESSION
+Next: Push → PR → CI Head == Candidate → Owner-auth Independent CR + fixed UAT
 ```
 
 ### T04 契約交接規則（僅交接；不開始 T04）

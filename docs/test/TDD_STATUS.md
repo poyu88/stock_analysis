@@ -8,13 +8,14 @@
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **READY_FOR_COMMIT**（Owner Review PASS WITH NOTES；OR-N1～N5 已處理；不標 CLOSED／READY_FOR_MERGE） |
+| 任務狀態 | **CANDIDATE_PUBLISHED**（Owner Review PASS WITH NOTES；OR-N1～N5 已處理；不標 CLOSED／READY_FOR_MERGE／V05a PASS） |
 | Base master | `b283566300f3ddb3811f715331dc7351cf08fc0f` |
 | Branch | `feature/t06a-core-editing` |
-| Commit | **NOT_COMMITTED**（本輪即將／已授權 Candidate Commit；摘要於 Commit 後再同步 SHA） |
+| Implementation SHA | `24a6b6f5b1687d0e8482101ffa023fad50d460d3` |
+| Candidate HEAD | 分支 tip（文件同步後；對齊 PR／CI Head） |
 | 契約 | SPEC §6.1（R1-B／R5-A／R6） |
 | Owner Review | **PASS WITH NOTES** |
-| 本機 pytest（初版 REGRESSION） | **186 passed**；cover **88.27%**（保留） |
+| Remediation pytest | **192 passed**；cover **88.57%** |
 | V05a／VP-005a | **PENDING** |
 | 母 V05／VP-005 | **PENDING** |
 
