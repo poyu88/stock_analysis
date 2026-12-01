@@ -4,31 +4,54 @@
 
 ---
 
-## T06-A 現況摘要（2026-12-01；Owner Review Remediation／READY_FOR_COMMIT）
+## T06-A 現況摘要（2026-12-01；Final Notes Remediation／Candidate Freeze）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **CANDIDATE_PUBLISHED**（Owner Review PASS WITH NOTES；OR-N1～N5 已處理；不標 CLOSED／READY_FOR_MERGE／V05a PASS） |
+| 任務狀態 | **CANDIDATE_FROZEN**（Final Notes 修復完成；不標 CLOSED／READY_FOR_MERGE／正式 V05a PASS） |
 | Base master | `b283566300f3ddb3811f715331dc7351cf08fc0f` |
 | Branch | `feature/t06a-core-editing` |
 | Implementation SHA | `24a6b6f5b1687d0e8482101ffa023fad50d460d3` |
-| Candidate HEAD | 分支 tip（文件同步後；對齊 PR／CI Head） |
+| Prior tip（PR #6） | `2f37e31da0196b855415b6ae8d4af62bfd2aba37`；CI `46548246623` SUCCESS |
+| 新 Candidate HEAD | 本輪 Commit 後 tip／PR #6 最新 `headSha`（報告登錄；本摘要不自填） |
 | 契約 | SPEC §6.1（R1-B／R5-A／R6） |
 | Owner Review | **PASS WITH NOTES** |
-| Remediation pytest | **192 passed**；cover **88.57%** |
+| Remediation pytest（歷史） | **192 passed**；cover **88.57%** |
+| 本機合成／工具 | ≠ 正式 V05a／VP-005a PASS |
 | V05a／VP-005a | **PENDING** |
 | 母 V05／VP-005 | **PENDING** |
+
+### OR-N1～N5 狀態語意（明確區分）
+
+| ID | Status | 說明 |
+|---|---|---|
+| OR-N1 | **RESOLVED** | 文件現況同步；已驗證不標 CLOSED／READY_FOR_MERGE／正式 V05a PASS |
+| OR-N2 | **RESOLVED**（可達） | pe19–24；不可達分支已記錄（非 Coverage 強造） |
+| OR-N3 | **RESOLVED** | 單一錯誤碼；本輪修正 pe11 命名並補 PRICE_DIRECTION Golden |
+| OR-N4 | **Accepted Non-blocking** | Original RED 終端輸出不可取得；摘要保留；不補造、不改時間戳 |
+| OR-N5 | **RESOLVED** | SPEC §6.1 第 2 點＋docstring；候選 ≠ T07 正式提交 |
 
 ### T06-A TDD 紀錄（真實；追加）
 
 | 步驟 | 說明 | Evidence | 狀態 |
 |---|---|---|---|
 | FREEZE | D03-T06-A 文件凍結；任務拆分落地 | PRD／SPEC§6.1／TASK／VP／VALIDATION | DONE |
-| RED | stub `apply_edit`／`derive` 回 `NotImplementedError`；`tests/test_pivot_editing.py` **26 failed**（行為未滿足；coverage gate 亦 FAIL） | 本輪首次 pytest RED（**僅摘要**；Original 終端完整輸出不可取得——OR-N4 Accepted Non-blocking；不補造、不改時間戳） | FAIL（預期） |
+| RED | stub `apply_edit`／`derive` 回 `NotImplementedError`；`tests/test_pivot_editing.py` **26 failed**（行為未滿足；coverage gate 亦 FAIL） | 本輪首次 pytest RED（**僅摘要**；OR-N4 Accepted Non-blocking） | FAIL（預期） |
 | GREEN | `editing/commands.py`＋`reconcile.py`；`EditResult`；ADD／REMOVE／tombstone／revision | 程式 diff | PASS |
 | REFACTOR | 抽出 `_replay`；`DomainError` 對齊；測試 ruff 清理；`EditResult` 置於 `Session` 之後 | 程式 diff | PASS |
 | REGRESSION | 初版成熟工具鏈；186 passed；cover 88.27% | 下方初版表（保留） | PASS |
-| OR Remediation | N2 負向測 pe19–24（本輪即通過＝Characterization，**無虛構 RED**）；N3 單一 code；N5 docstring；N1 文件同步 | 下方 Remediation 表 | PASS |
+| OR Remediation | pe19–24 Characterization（無虛構 RED）；單一 code；docstring；文件同步 | 下方 Remediation 表 | PASS |
+| Final Freeze | §6.1 引用修正；pe11 更名；PRICE_DIRECTION Golden（Characterization，無虛構 RED）；狀態語意澄清 | 下方 Final 表 | PASS |
+
+### T06-A Final Notes Remediation REGRESSION（2026-12-01；追加）
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv sync --locked --dev` | 0 | Resolved／Checked OK | PASS |
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | 89 files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **194 passed**；branch cover **88.78%** | PASS |
 
 ### T06-A REGRESSION 命令結果（2026-12-01；初版，保留）
 

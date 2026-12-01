@@ -11,7 +11,7 @@
 
 | ID | 名稱 | 範圍 | 驗收 | 狀態 |
 |---|---|---|---|---|
-| T06-A | Core Pivot Editing | ADD／REMOVE／tombstone／revision；無補點；ZZ 主編／LE 唯讀 | V05a | CANDIDATE_PUBLISHED（Implementation `24a6b6f…`；見 `T06A_core_editing.md`） |
+| T06-A | Core Pivot Editing | ADD／REMOVE／tombstone／revision；無補點；ZZ 主編／LE 唯讀 | V05a | CANDIDATE_FROZEN（Implementation `24a6b6f…`；見 `T06A_core_editing.md`） |
 | T06-B | Smart Pivot Reconciliation | 智慧補點、AUTO_FILL 重派 | V05b | NOT_STARTED（另授） |
 | T06-C | Exceptional Volatility & Same-Bar | 震盪例外、同棒雙型結構序 | V05c | NOT_STARTED（另授） |
 

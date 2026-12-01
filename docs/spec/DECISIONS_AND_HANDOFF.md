@@ -121,7 +121,7 @@ Authorized scope: T06-A core editing only; no Commit/Push/PR/Merge; no Ind.CR/UA
 Contract: SPEC §6.1 D03-T06-A (R1-B, R5-A, R6); EditResult; apply_edit
 Commands: uv sync --locked --dev; ruff check; ruff format --check; mypy; pytest
 Results: 186 passed; branch cover 88.27%; see TDD_STATUS T06-A REGRESSION
-Acceptance: V05a synthetic local PASS; Independent CR / fixed UAT / CI PENDING (VP-005a)
+Acceptance: local synthetic Golden/tools PASS only; formal V05a/VP-005a PENDING (Ind.CR + fixed UAT)
 Dev CR: PASS WITH NOTES (DEV-T06A-N1..N4 OPEN/non-blocking)
 Next: Owner Review → Commit auth → Push/PR → CI → Independent CR → authorized fixed-snapshot UAT
 ```
@@ -130,13 +130,13 @@ Next: Owner Review → Commit auth → Push/PR → CI → Independent CR → aut
 
 ```text
 Task ID: T06-A
-Status: READY_FOR_COMMIT (Owner Review PASS WITH NOTES; OR-N1..N5 addressed; Candidate Commit/Push/PR authorized; no Merge/Ind.CR/UAT)
+Status: READY_FOR_COMMIT (Owner Review PASS WITH NOTES; OR notes disposition recorded; Candidate Commit/Push/PR authorized; no Merge/Ind.CR/UAT)
 Repo / branch / Base: master @ b283566… ; feature/t06a-core-editing
-OR-N1: docs status sync (no CLOSED / READY_FOR_MERGE / V05a PASS)
-OR-N2: pe19-pe24 defensive tests; unreachable branches documented
-OR-N3: pe05/pe08/pe11/pe13b single-code asserts
-OR-N4: original RED terminal log unavailable; TDD_STATUS summary retained; no fabricated RED
-OR-N5: SPEC §6.1.2 + apply_edit/EditResult docstring (candidate ≠ T07 commit)
+OR-N1: RESOLVED — docs status sync (no CLOSED / READY_FOR_MERGE / formal V05a PASS)
+OR-N2: RESOLVED (reachable) — pe19-pe24; unreachable branches documented
+OR-N3: RESOLVED — single-code asserts (pe11 naming deferred to Final Freeze)
+OR-N4: Accepted Non-blocking — original RED terminal log unavailable; summary retained; no fabricated RED
+OR-N5: RESOLVED — SPEC §6.1 item 2 + apply_edit/EditResult docstring (candidate ≠ T07 commit)
 Dev CR N1/N2: Accepted Non-blocking; N3/N4: RESOLVED (with unreachable notes)
 Next: Candidate Commit → Push → PR → CI; then Owner-auth Independent CR + fixed UAT
 ```
@@ -145,12 +145,25 @@ Next: Candidate Commit → Push → PR → CI; then Owner-auth Independent CR + 
 
 ```text
 Task ID: T06-A
-Status: CANDIDATE_PUBLISHED (Implementation committed; Push/PR/CI authorized; no Merge/Ind.CR/UAT)
+Status: CANDIDATE_PUBLISHED (Implementation committed; PR #6; historical tip 2f37e31… CI 46548246623 SUCCESS; no Merge/Ind.CR/UAT)
 Repo / branch / Base: master @ b283566300f3ddb3811f715331dc7351cf08fc0f ; feature/t06a-core-editing
 Implementation SHA: 24a6b6f5b1687d0e8482101ffa023fad50d460d3
-Candidate HEAD: branch tip after doc sync (record in PR/CI; do not self-fill here)
+Historical Candidate tip: 2f37e31da0196b855415b6ae8d4af62bfd2aba37
 Local tools: 192 passed; cover 88.57%; see TDD_STATUS Remediation REGRESSION
-Next: Push → PR → CI Head == Candidate → Owner-auth Independent CR + fixed UAT
+Formal V05a/VP-005a: PENDING (local/CI ≠ product acceptance)
+Next: Final Notes Freeze Commit → update PR #6 → new CI Head == new tip
+```
+
+### T06-A Final Candidate Freeze 交接（2026-12-01；追加）
+
+```text
+Task ID: T06-A
+Status: CANDIDATE_FROZEN (Final Notes remediation; update PR #6; no Merge/Ind.CR/UAT; formal V05a PENDING)
+Repo / branch / Base: master @ b283566… ; feature/t06a-core-editing ; PR #6
+Fixes: SPEC §6.1 item-2 citation; OR status semantics; pe11 rename; pe11c/d PRICE_DIRECTION Golden; local≠formal V05a wording
+Local tools: 194 passed; cover 88.78%; see TDD_STATUS Final Freeze REGRESSION
+New Candidate HEAD: branch tip after this freeze Commit (PR/CI headSha; do not self-fill)
+Next: Push → PR #6 updated → CI Head == tip → Owner-auth Independent CR + fixed UAT
 ```
 
 ### T04 契約交接規則（僅交接；不開始 T04）

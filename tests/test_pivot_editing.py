@@ -654,18 +654,26 @@ def test_pe10_failed_readd_keeps_tombstone() -> None:
 
 
 # ---------------------------------------------------------------------------
-# PE-11: price direction / zero amplitude
+# PE-11: zero amplitude / price direction
 # ---------------------------------------------------------------------------
-def test_pe11_add_illegal_price_direction_conflicts() -> None:
-    # LOW price equals/above prior HIGH → direction or zero-amplitude conflict
+def test_pe11_add_zero_amplitude_high_then_low_conflicts() -> None:
+    """HIGH@100 then ADD LOW priced 100 → ZERO_AMPLITUDE (not PRICE_DIRECTION)."""
     snap2 = _snapshot_from_hl(highs=[100.0, 105.0], lows=[90.0, 100.0])
     series = _series()
     h0b = _pivot(snap2, series, 0, PivotType.HIGH, 100.0)
     session2 = _session(snap2, (h0b,))
+    before = (
+        session2.revision,
+        session2.edit_events,
+        session2.tombstones,
+        session2.effective_pivots,
+        session2.auto_pivots,
+    )
+    bars_before = tuple((b.date, b.open, b.high, b.low, b.close) for b in snap2.bars)
     result = apply_edit(
         session2,
         _cmd(
-            command_id="bad-dir",
+            command_id="zero-amp-hl",
             revision=1,
             series_id=series,
             operation=EditOperation.ADD,
@@ -675,8 +683,16 @@ def test_pe11_add_illegal_price_direction_conflicts() -> None:
         snap2,
     )
     assert result.status is EditResultStatus.CONFLICT
-    # prior HIGH price 100, ADD LOW price 100 → ZERO_AMPLITUDE
     assert result.code == "ZERO_AMPLITUDE"
+    assert result.session is None
+    assert (
+        session2.revision,
+        session2.edit_events,
+        session2.tombstones,
+        session2.effective_pivots,
+        session2.auto_pivots,
+    ) == before
+    assert tuple((b.date, b.open, b.high, b.low, b.close) for b in snap2.bars) == bars_before
 
 
 def test_pe11b_zero_amplitude_conflicts() -> None:
@@ -698,6 +714,87 @@ def test_pe11b_zero_amplitude_conflicts() -> None:
     )
     assert result.status is EditResultStatus.CONFLICT
     assert result.code == "ZERO_AMPLITUDE"
+
+
+def test_pe11c_price_direction_low_then_lower_high_conflicts() -> None:
+    """Independent Golden: prior LOW=100, ADD HIGH with High=90 → PRICE_DIRECTION_CONFLICT.
+
+    Alternation is satisfied (LOW→HIGH) but price direction is illegal.
+    Characterization if already green under SPEC §6.1 — no fabricated RED.
+    """
+    snap = _snapshot_from_hl(highs=[110.0, 90.0], lows=[100.0, 80.0])
+    series = _series()
+    l0 = _pivot(snap, series, 0, PivotType.LOW, 100.0)
+    session = _session(snap, (l0,))
+    before = (
+        session.revision,
+        session.edit_events,
+        session.tombstones,
+        session.effective_pivots,
+        session.auto_pivots,
+    )
+    bars_before = tuple((b.date, b.open, b.high, b.low, b.close) for b in snap.bars)
+    result = apply_edit(
+        session,
+        _cmd(
+            command_id="bad-dir-lh",
+            revision=1,
+            series_id=series,
+            operation=EditOperation.ADD,
+            day=snap.bars[1].date,
+            pivot_type=PivotType.HIGH,
+        ),
+        snap,
+    )
+    assert result.status is EditResultStatus.CONFLICT
+    assert result.code == "PRICE_DIRECTION_CONFLICT"
+    assert result.session is None
+    assert (
+        session.revision,
+        session.edit_events,
+        session.tombstones,
+        session.effective_pivots,
+        session.auto_pivots,
+    ) == before
+    assert session.effective_pivots == (l0,)
+    assert tuple((b.date, b.open, b.high, b.low, b.close) for b in snap.bars) == bars_before
+
+
+def test_pe11d_price_direction_high_then_higher_low_conflicts() -> None:
+    """Symmetric Golden: prior HIGH=100, ADD LOW with Low=110 → PRICE_DIRECTION_CONFLICT."""
+    snap = _snapshot_from_hl(highs=[100.0, 120.0], lows=[90.0, 110.0])
+    series = _series()
+    h0 = _pivot(snap, series, 0, PivotType.HIGH, 100.0)
+    session = _session(snap, (h0,))
+    before = (
+        session.revision,
+        session.edit_events,
+        session.tombstones,
+        session.effective_pivots,
+        session.auto_pivots,
+    )
+    result = apply_edit(
+        session,
+        _cmd(
+            command_id="bad-dir-hl",
+            revision=1,
+            series_id=series,
+            operation=EditOperation.ADD,
+            day=snap.bars[1].date,
+            pivot_type=PivotType.LOW,
+        ),
+        snap,
+    )
+    assert result.status is EditResultStatus.CONFLICT
+    assert result.code == "PRICE_DIRECTION_CONFLICT"
+    assert result.session is None
+    assert (
+        session.revision,
+        session.edit_events,
+        session.tombstones,
+        session.effective_pivots,
+        session.auto_pivots,
+    ) == before
 
 
 # ---------------------------------------------------------------------------

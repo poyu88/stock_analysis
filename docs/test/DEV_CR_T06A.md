@@ -10,7 +10,7 @@
 | Implementation SHA | `24a6b6f5b1687d0e8482101ffa023fad50d460d3` |
 | Candidate HEAD | 分支 tip（文件同步後；對齊 PR／CI Head） |
 | Owner Review | **PASS WITH NOTES**（接受；OR-N1～N5 本輪處理） |
-| Verdict（Remediation 後） | **PASS WITH NOTES**（CR 三態；≠ Independent CR） |
+| Verdict（Final Freeze） | **PASS WITH NOTES**（CR 三態；≠ Independent CR；≠ 正式 V05a） |
 
 ## Scope reviewed
 
@@ -34,18 +34,19 @@
 | 獨立 Golden exact-sequence | PASS |
 | Ruff／format／mypy／pytest≥80% | PASS（見 TDD_STATUS Remediation REGRESSION） |
 | 真實行情 UAT | PENDING（未授權） |
-| Independent CR／CI | N/A／PENDING（CI 於 Push／PR 後另記） |
+| Independent CR | N/A／**PENDING**（未授權） |
+| 既有 PR #6 CI（`2f37e31…`） | Run `46548246623` SUCCESS（歷史；≠ 本輪新 tip 自動 PASS） |
 
 ## Findings 對照（Dev CR ↔ Owner Review）
 
 | Dev | Owner | 處理 | Status |
 |---|---|---|---|
 | N1 | （驗收 PENDING） | 維持；Ind.CR／UAT 未授權 | **Accepted Non-blocking Note** |
-| N2 | （VP PENDING） | 維持；VP-005a／V05 不宣告 PASS | **Accepted Non-blocking Note** |
-| N3 | **OR-N2** | 補 pe19～pe24；不可達分支如實記錄 | **RESOLVED**（可達分支）；不可達見下 |
-| N4 | **OR-N5** | 確認 SPEC §6.1.2＋`apply_edit`／`EditResult` docstring；最小強化 docstring | **RESOLVED** |
+| N2 | （VP PENDING） | 維持；正式 V05a／VP-005a／母 V05 不宣告 PASS | **Accepted Non-blocking Note** |
+| N3 | **OR-N2** | 補 pe19～pe24；不可達分支如實記錄 | **RESOLVED**（可達）；不可達見下 |
+| N4 | **OR-N5** | 確認 SPEC §6.1 **第 2 點**＋`apply_edit`／`EditResult` docstring | **RESOLVED** |
 | — | **OR-N1** | 任務／TDD／DECISIONS 現況同步（不標 CLOSED／READY_FOR_MERGE） | **RESOLVED** |
-| — | **OR-N3** | pe05／pe08／pe11／pe13b 收斂單一 code | **RESOLVED** |
+| — | **OR-N3** | pe05／pe08／pe13b 單一 code；pe11 改名對齊零振幅；另補 PRICE_DIRECTION | **RESOLVED**（本輪最終修復驗證） |
 | — | **OR-N4** | Original RED 終端輸出不可取得；保留 TDD_STATUS 摘要；不補造 | **Accepted Non-blocking Note** |
 
 ## Unreachable defensive branches（OR-N2；不強造 Coverage）

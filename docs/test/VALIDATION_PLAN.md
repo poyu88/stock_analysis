@@ -124,11 +124,13 @@
 
 ### T06-A 本輪執行紀錄（2026-12-01）
 
-- 範圍：V05a 合成 Golden（PE-01～PE-18）；D03-T06-A 已凍結於 SPEC §6.1。
+- 範圍：V05a 合成 Golden（PE-01～PE-18＋後續 pe19～24／pe11c–d）；D03-T06-A 已凍結於 SPEC §6.1。
 - 本機單元：真實 H/L、空集首 ADD、AUTO→MANUAL、MANUAL NO_OP、需補點 CONFLICT、同棒異型 CONFLICT、無效日／非 ready、合法／非法 REMOVE、tombstone 禁復活與重 ADD、價向／零振幅、LE 唯讀、snapshot／series／revision／command_id／不支援 op、原子性；T04／T05 全量回歸。
-- 真實固定行情 UAT／Independent CR／CI：**PENDING**（未授權）。
+- **本機合成 Golden／pytest／Dev CR／CI ≠ 正式 V05a／VP-005a PASS。**
+- 真實固定行情 UAT／Independent CR：**PENDING**（未授權）。
 - V05a 正式產品驗收：**PENDING**；母 V05／VP-005：**PENDING**。
 - 不以原型 Dash 點擊／補點為 Oracle。
+- PR #6 歷史 tip `2f37e31…` CI `46548246623` SUCCESS（歷史）；Final Freeze 新 tip 須另核對最新 CI。
 
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 
