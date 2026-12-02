@@ -78,6 +78,11 @@
   - Development CR：**PASS WITH NOTES**；OR-T06B-N1～N3／DEV-T06B-N2 **RESOLVED**；DEV-T06B-N1／N3／RED Evidence OPEN／非阻擋。
   - V05b／VP-005b／母 V05／VP-005：維持 **PENDING**。
   - Disposable GUI MVP：僅 `_temp`；不入 Candidate／PR。
+- **任務進度追加（2026-12-02；T06-B Owner Final Acceptance）**：
+  - **T06-B**：**FINAL_ACCEPTED**（Accepted Product Candidate `11831aa…`；V05b／VP-005b **PASS**；待 Merge／master CI／Closeout 後標 CLOSED）。
+  - Independent CR：**PASS WITH NOTES**（ICR-T06B-N1～N5 OPEN／非阻擋；Owner 接受）。
+  - Formal UAT：**PASS** 13／13；Feature CI `46815603226` SUCCESS。
+  - 母 V05／VP-005：維持 **PENDING**；T06-C／T07+ 不啟動；ENG-GOV 另授。
 
 ### T06-B 實作交接（2026-12-01；追加；不覆寫上列歷史）
 
@@ -141,6 +146,20 @@ Owner Acceptance: R5 Readiness READY; R5-04/R5-09 Engine evidence accepted; R5-0
 Contract: SPEC §6.2 Authorized Evolution (Lock/Fill/Demote/Pair) + R5 §14
 Local tools: see TDD_STATUS Candidate Freeze #2 REGRESSION
 Next: Push → CI Head == new Candidate → Owner-auth Ind.CR + fixed UAT → Merge only after Final Acceptance
+```
+
+### T06-B Owner Final Acceptance 交接（2026-12-02；追加；Merge 前）
+
+```text
+Task ID: T06-B
+Status: FINAL_ACCEPTED (V05b/VP-005b PASS; awaiting Merge/master CI/Closeout; NOT CLOSED yet)
+Accepted Product Candidate: 11831aa338e22b42393f8666c19fbd1d1aa77cf2
+PR: #7 OPEN; Candidate CI 46815603226 SUCCESS
+Independent CR: PASS WITH NOTES (ICR-T06B-N1..N5 OPEN/non-blocking; Owner accepted)
+Formal UAT: PASS 13/13
+Owner GUI R5: 8/0/2 retained; R5-04/09 Engine accepted; R5-05 Attestation kept
+Mother V05/VP-005: PENDING
+Next: Docs tip CI → Merge PR #7 → master CI → Closeout → Temp §7 cleanup
 ```
 
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）

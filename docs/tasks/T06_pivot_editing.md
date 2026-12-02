@@ -1,10 +1,10 @@
 # T06｜手動增刪及智慧補點
 
-- 狀態：**IN_PROGRESS**（增量拆分；T06-A **CLOSED**；完整 V05 待 T06-B＋C 整合後另授結案）
+- 狀態：**IN_PROGRESS**（增量拆分；T06-A **CLOSED**；T06-B **FINAL_ACCEPTED**／V05b PASS；完整母 V05 待 T06-C）
 - 對應需求：FR-05
 - 前置依賴：T04,T05（CLOSED）
-- 驗收矩陣：V05（母項 **PENDING**）；子項 V05a **PASS**；V05b／V05c PENDING
-- 決策：D03 分項——`D03-T06-A` 已核准並落地；`D03-T06-B`／`C` 未核准。**D03 整體 ≠ 完成**。
+- 驗收矩陣：V05（母項 **PENDING**）；子項 V05a **PASS**；V05b **PASS**；V05c PENDING
+- 決策：D03 分項——`D03-T06-A`／`D03-T06-B` 已核准並落地；`D03-T06-C` 未核准。**D03 整體 ≠ 完成**。
 - **不立 T06-D**（不預建 MOVE／REPLACE schema）。
 
 ## 子任務
@@ -12,7 +12,7 @@
 | ID | 名稱 | 範圍 | 驗收 | 狀態 |
 |---|---|---|---|---|
 | T06-A | Core Pivot Editing | ADD／REMOVE／tombstone／revision；無補點；ZZ 主編／LE 唯讀 | V05a **PASS** | **CLOSED**（PR #6；見 `T06A_core_editing.md`） |
-| T06-B | Smart Pivot Reconciliation | 智慧補點、AUTO_FILL 重派；D03-T06-B／SPEC §6.2 | V05b PENDING | **IN_PROGRESS**／**CANDIDATE_PUBLISHED**（`feature/t06b-smart-reconciliation`；PR／CI；≠ Merge／CLOSED） |
+| T06-B | Smart Pivot Reconciliation | 智慧補點、AUTO_FILL 重派；D03-T06-B／SPEC §6.2 | V05b **PASS** | **FINAL_ACCEPTED**（Candidate `11831aa…`；PR #7；待 Merge／Closeout；見 `T06B_smart_reconciliation.md`） |
 | T06-C | Exceptional Volatility & Same-Bar | 震盪例外、同棒雙型結構序 | V05c | NOT_STARTED（另授） |
 
 ## 輸入格式

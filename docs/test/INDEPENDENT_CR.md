@@ -321,3 +321,41 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | 母 V05／VP-005 | **PENDING** |
 | OR-N4 | **Accepted Non-blocking** |
 | Fixed UAT | **PASS**（≠ 完整產品 UAT／VP-011；≠ 母 V05） |
+
+---
+
+## T06-B Final Independent CR（PR #7｜2026-12-02）
+
+| 欄位 | 內容 |
+|---|---|
+| 範圍 | Base `c0b7c99…` → Accepted Product Candidate `11831aa338e22b42393f8666c19fbd1d1aa77cf2` |
+| Prior Candidate | `07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5` |
+| Reviewed／Candidate／CI Head | `11831aa338e22b42393f8666c19fbd1d1aa77cf2` |
+| Reviewed CI | [46815603226](https://github.com/poyu88/stock_analysis/actions/runs/46815603226) success |
+| Clean Clone | **235 passed＋1 skipped**；branch cover **86.52%**；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Owner Acceptance | **2026-12-02 正式接受** |
+| Formal UAT | 固定行情 **PASS**（2330.TW 1y；13／13） |
+| Evidence | 私人 `20261202_t06b_independent_cr_uat/`（`CR_REPORT_T06B.md`／`UAT_REPORT_T06B.md`） |
+| Merge／Closeout | 本輪授權；SHA 於完成後追加（不得預填） |
+
+### Findings（T06-B）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| ICR-T06B-N1 | Info | **OPEN／非阻擋** | Freeze 236 passed vs Clean Clone 235＋1 skipped（私有原型 SHA；skip≠PASS）；不將私有原型發布至 PUBLIC |
+| ICR-T06B-N2 | Info | **OPEN／非阻擋** | Format 93／94 files 時點差異 |
+| ICR-T06B-N3 | Info | **OPEN／非阻擋** | VP／TDD 語境已於 Final Acceptance 文件同步；Owner GUI 原始 8／0／2 不得改寫 10／10 |
+| ICR-T06B-N4 | Info | **OPEN／非阻擋** | `commands.py` 部分 Pair／Demote 失敗支路 BrPart／Miss；行為已由 Golden＋UAT 覆蓋 |
+| ICR-T06B-N5 | Info | **OPEN／非阻擋** | 08-19／08-13 未做 sealed GUI 全 session 重播；R5-05 無 DEMOTE GUI log — Attestation 保留 |
+
+**阻擋性 Finding：無。** Owner 接受非阻擋 Notes ≠ RESOLVED。
+
+### 工程驗收 vs CR 三態（T06-B）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `11831aa…` |
+| V05b／VP-005b（工程四態） | **PASS** |
+| 母 V05／VP-005 | **PENDING** |
+| Fixed UAT | **PASS**（≠ 完整產品 UAT／VP-011；≠ 母 V05） |

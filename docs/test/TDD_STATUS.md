@@ -4,19 +4,24 @@
 
 ---
 
-## T06-B 現況摘要（2026-12-01；Candidate Freeze／PR／CI）
+## T06-B 現況摘要（2026-12-02；Owner Final Acceptance；Merge 前）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **IN_PROGRESS**／**CANDIDATE_PUBLISHED**（≠ CLOSED；≠ Merge） |
+| 任務狀態 | **FINAL_ACCEPTED**（≠ CLOSED；待 Merge／master CI／Closeout） |
 | Base master | `c0b7c997c3c626a1af04b920d79f64672ed5bfaf` |
 | Branch | `feature/t06b-smart-reconciliation` |
-| Commit | **本 Candidate Commit**（SHA 見 PR／Freeze 報告；≠ master） |
-| 契約 | SPEC §6.2（D03-T06-B；B01–B07；N1–N5；Operation Feedback） |
-| Development CR | `DEV_CR_T06B.md`：**PASS WITH NOTES**（OR-N1～N3／DEV-N2 RESOLVED；N1／N3／RED OPEN 非阻擋） |
-| Independent CR／UAT | **未授權** → V05b／VP-005b **PENDING** |
+| Accepted Product Candidate | `11831aa338e22b42393f8666c19fbd1d1aa77cf2` |
+| Prior Candidate | `07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5` |
+| 契約 | SPEC §6.2（D03-T06-B；含 Lock／Historical Intent／Demote／Pair） |
+| Development CR | `DEV_CR_T06B.md`：**PASS WITH NOTES** |
+| Independent CR | **PASS WITH NOTES**（Owner 接受；ICR-T06B-N1～N5 OPEN／非阻擋） |
+| Formal UAT | **PASS**（13／13） |
+| Feature CI（Candidate） | Run `46815603226` SUCCESS |
+| V05b／VP-005b | **PASS** |
 | 母 V05／VP-005 | **PENDING** |
-| Merge | **NOT_AUTHORIZED** |
+| Owner GUI R5 | 原始 **8／0／2** 保留（不得改寫 10／10） |
+| Merge／Closeout | 本輪授權；執行後追加紀錄（不得預填 Merge SHA） |
 
 ### T06-B TDD 紀錄（真實；追加）
 
@@ -134,9 +139,10 @@ Coverage 自 R4 87.66%→86.02%：主因 `commands.py` 新增 Demote／Pair／pr
 |---|---|
 | 任務狀態 | **CANDIDATE_FREEZE #2**（≠ Merge／Closeout；≠ Ind.CR／正式 UAT） |
 | Prior Candidate | `07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5` |
-| New Candidate | 見 Freeze／Commit 報告完整 SHA（Commit 後回填） |
+| New Candidate | `11831aa338e22b42393f8666c19fbd1d1aa77cf2` |
 | Owner Acceptance | R5 Readiness 接受；R5-04／R5-09 Engine 證據關閉；原始 8／10 人工紀錄保留 |
 | CR Note | `test_r5_09_left_right_candidates_no_triple` 已改硬斷言（無 soft fallback） |
+| Freeze vs ICR pytest | Freeze **236 passed**；ICR Clean Clone **235＋1 skipped**（私有原型；ICR-T06B-N1） |
 
 | Command | Exit Code | Summary | Status |
 |---|---:|---|---|
