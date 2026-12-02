@@ -172,6 +172,14 @@
 - Owner GUI 原始 R5：**8／0／2** 保留；不得改寫 10／10。
 - Skip 分層：Clean Clone `test_prototype_reference_sha256_when_private_copy_present`＝預期 skip；≠ V05b 阻擋。
 
+### T06-B Merge／Closeout 紀錄（2026-12-02；追加）
+
+- 狀態：**CLOSED**。
+- Merge SHA：`4cfe7af68b8671036371e31c7896da7356f1cac6`；PR #7 MERGED。
+- master CI：Run `46818941305` SUCCESS（`headSha`＝Merge SHA）。
+- Feature tip（Final Acceptance docs）：`6f55b3826c32c75b7cdadf4ced4ce87ac7682f63`；CI `46818809692` SUCCESS。
+- V05b／VP-005b：**PASS**；母 V05／VP-005：**PENDING**。
+
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 
 1. **關鍵演算法 Golden Case**：優先對完整輸出集合做 exact-set 斷言（同時捕捉誤判、漏判、重複與非預期多餘輸出）；子集斷言可作輔助，但不宜作為唯一集合完整性證明。既有已正式受驗測試不因本指引自動重寫。

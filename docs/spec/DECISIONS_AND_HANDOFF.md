@@ -83,6 +83,11 @@
   - Independent CR：**PASS WITH NOTES**（ICR-T06B-N1～N5 OPEN／非阻擋；Owner 接受）。
   - Formal UAT：**PASS** 13／13；Feature CI `46815603226` SUCCESS。
   - 母 V05／VP-005：維持 **PENDING**；T06-C／T07+ 不啟動；ENG-GOV 另授。
+- **任務進度追加（2026-12-02；T06-B Merge／Closeout）**：
+  - **T06-B**：**CLOSED**；PR #7 MERGED；Merge `4cfe7af…`；master CI `46818941305` SUCCESS。
+  - V05b／VP-005b：**PASS**；母 V05／VP-005：**PENDING**。
+  - ICR-T06B-N1～N5：OPEN／非阻擋（不標 RESOLVED）。
+  - Temp §7 清理：Closeout 後執行；T06-C／ENG-GOV 不啟動。
 
 ### T06-B 實作交接（2026-12-01；追加；不覆寫上列歷史）
 
@@ -160,6 +165,21 @@ Formal UAT: PASS 13/13
 Owner GUI R5: 8/0/2 retained; R5-04/09 Engine accepted; R5-05 Attestation kept
 Mother V05/VP-005: PENDING
 Next: Docs tip CI → Merge PR #7 → master CI → Closeout → Temp §7 cleanup
+```
+
+### T06-B Final Closeout 交接（2026-12-02；追加）
+
+```text
+Task ID: T06-B
+Status: CLOSED
+Accepted Product Candidate: 11831aa338e22b42393f8666c19fbd1d1aa77cf2
+Final Acceptance Docs: 6f55b3826c32c75b7cdadf4ced4ce87ac7682f63
+Merge SHA: 4cfe7af68b8671036371e31c7896da7356f1cac6
+PR: #7 MERGED
+master CI: 46818941305 SUCCESS (headSha=Merge)
+V05b/VP-005b: PASS; Mother V05/VP-005: PENDING
+ICR Notes: ICR-T06B-N1..N5 OPEN/non-blocking (Owner accepted; not RESOLVED)
+Next: Temp §7 cleanup for T06-B temps; do NOT start T06-C or ENG-GOV without Owner auth
 ```
 
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）

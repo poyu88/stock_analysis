@@ -4,24 +4,30 @@
 
 ---
 
-## T06-B 現況摘要（2026-12-02；Owner Final Acceptance；Merge 前）
+## T06-B 現況摘要（2026-12-02；Final Closeout）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **FINAL_ACCEPTED**（≠ CLOSED；待 Merge／master CI／Closeout） |
-| Base master | `c0b7c997c3c626a1af04b920d79f64672ed5bfaf` |
-| Branch | `feature/t06b-smart-reconciliation` |
+| 任務狀態 | **CLOSED** |
+| Base master（合併前） | `c0b7c997c3c626a1af04b920d79f64672ed5bfaf` |
+| Branch | `feature/t06b-smart-reconciliation`（保留；已 MERGED） |
 | Accepted Product Candidate | `11831aa338e22b42393f8666c19fbd1d1aa77cf2` |
 | Prior Candidate | `07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5` |
+| Final Acceptance Docs tip | `6f55b3826c32c75b7cdadf4ced4ce87ac7682f63` |
+| Merge SHA | `4cfe7af68b8671036371e31c7896da7356f1cac6` @ 2026-12-02T05:41:20Z |
+| PR | #7 MERGED |
+| Candidate CI | Run `46815603226` SUCCESS（`headSha`＝Candidate） |
+| Feature tip CI（文件） | Run `46818809692` SUCCESS（`headSha`＝`6f55b38…`） |
+| master CI（Merge） | Run `46818941305` SUCCESS（`headSha`＝Merge SHA） |
 | 契約 | SPEC §6.2（D03-T06-B；含 Lock／Historical Intent／Demote／Pair） |
 | Development CR | `DEV_CR_T06B.md`：**PASS WITH NOTES** |
 | Independent CR | **PASS WITH NOTES**（Owner 接受；ICR-T06B-N1～N5 OPEN／非阻擋） |
 | Formal UAT | **PASS**（13／13） |
-| Feature CI（Candidate） | Run `46815603226` SUCCESS |
+| Freeze pytest | **236 passed**；cover **86.52%** |
+| ICR Clean Clone pytest | **235＋1 skipped**；cover **86.52%** |
 | V05b／VP-005b | **PASS** |
 | 母 V05／VP-005 | **PENDING** |
 | Owner GUI R5 | 原始 **8／0／2** 保留（不得改寫 10／10） |
-| Merge／Closeout | 本輪授權；執行後追加紀錄（不得預填 Merge SHA） |
 
 ### T06-B TDD 紀錄（真實；追加）
 
