@@ -136,7 +136,12 @@ def _session(
     events: tuple[EditCommand, ...] = (),
     tombstones: tuple[str, ...] = (),
     effective: tuple[Pivot, ...] | None = None,
+    unlocked_keys: tuple[str, ...] | None = None,
 ) -> Session:
+    eff = auto if effective is None else effective
+    # Legacy REMOVE fixtures pre-unlock autos (Lock gate Authorized Evolution).
+    if unlocked_keys is None:
+        unlocked_keys = tuple(make_tombstone_key(p.series_id, p.date, p.type) for p in eff)
     return Session(
         active_query=MarketQuery(ticker=snap.ticker, period="1y"),
         snapshot_id=snap.snapshot_id,
@@ -150,10 +155,11 @@ def _session(
         auto_pivots=auto,
         edit_events=events,
         tombstones=tombstones,
-        effective_pivots=auto if effective is None else effective,
+        effective_pivots=eff,
         history=(),
         revision=revision,
         trade_batch_id=None,
+        unlocked_keys=unlocked_keys,
     )
 
 
@@ -564,8 +570,8 @@ def test_pe08_remove_middle_canonical_tombstone_blocks_fill() -> None:
         snap,
     )
     assert result.status is EditResultStatus.CONFLICT
-    # T06-B: L3 is canonical min between H1-H5; tombstone blocks fill
-    assert result.code == "TOMBSTONE_BLOCKS_FILL"
+    # Authorized Evolution: same-key canonical after unlock → REMOVE_REQUIRES_SAME_PIVOT
+    assert result.code == "REMOVE_REQUIRES_SAME_PIVOT"
     assert result.session is None
     assert (
         session.revision,
@@ -574,7 +580,7 @@ def test_pe08_remove_middle_canonical_tombstone_blocks_fill() -> None:
         session.effective_pivots,
     ) == before
     assert session.tombstones == ()
-    assert "not applied" in result.message.lower() or "unchanged" in result.message.lower()
+    assert "未生效" in result.message or "unchanged" in result.message.lower()
 
 
 # ---------------------------------------------------------------------------

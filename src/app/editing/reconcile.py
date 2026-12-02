@@ -157,26 +157,46 @@ def derive_base_pivots(
             continue
         by_key[(pivot.date, pivot.type)] = pivot
 
+    auto_by_key: dict[tuple[Date, PivotType], Pivot] = {
+        (pivot.date, pivot.type): pivot for pivot in auto_pivots if pivot.series_id == series_id
+    }
+
     for event in edit_events:
-        if event.series_id != series_id or event.operation is not EditOperation.ADD:
+        if event.series_id != series_id:
             continue
-        if event.date is None or event.type is None:
+        if event.operation is EditOperation.ADD:
+            if event.date is None or event.type is None:
+                continue
+            key = make_tombstone_key(series_id, event.date, event.type)
+            if key in suppressed:
+                continue
+            existing = by_key.get((event.date, event.type))
+            manual = build_manual_pivot(
+                snapshot=snapshot,
+                series_id=series_id,
+                day=event.date,
+                pivot_type=event.type,
+                threshold=threshold,
+                algorithm_version=algorithm_version,
+                existing=existing,
+            )
+            if manual is not None:
+                by_key[(event.date, event.type)] = manual
             continue
-        key = make_tombstone_key(series_id, event.date, event.type)
-        if key in suppressed:
-            continue
-        existing = by_key.get((event.date, event.type))
-        manual = build_manual_pivot(
-            snapshot=snapshot,
-            series_id=series_id,
-            day=event.date,
-            pivot_type=event.type,
-            threshold=threshold,
-            algorithm_version=algorithm_version,
-            existing=existing,
-        )
-        if manual is not None:
-            by_key[(event.date, event.type)] = manual
+        if event.operation is EditOperation.DEMOTE:
+            if event.date is None or event.type is None:
+                continue
+            slot = (event.date, event.type)
+            key = make_tombstone_key(series_id, event.date, event.type)
+            # Undo MANUAL overlay without creating a tombstone.
+            if key in suppressed:
+                by_key.pop(slot, None)
+                continue
+            restored = auto_by_key.get(slot)
+            if restored is not None:
+                by_key[slot] = restored
+            else:
+                by_key.pop(slot, None)
 
     effective = [
         pivot
@@ -220,25 +240,33 @@ def smart_fill_gaps(
     tombstones: tuple[str, ...],
     threshold: Decimal | None,
     algorithm_version: str,
-) -> tuple[PivotSet, str | None]:
+    fill_eligibility: tuple[str, ...] = (),
+) -> tuple[PivotSet, str | None, tuple[str, ...]]:
     """Insert one AUTO_FILL per same-type adjacent gap.
 
+    ``tombstones`` suppress Base and default Fill Eligibility. Keys listed in
+    ``fill_eligibility`` may become AUTO_FILL even when still tombstoned for
+    Base (Historical Intent scheme B). Does not restore suppressed Base anchors.
+
     Returns:
-        Filled pivot tuple, or ``((), conflict_code)`` when fill cannot complete.
+        ``(filled_pivots, conflict_code_or_None, blocked_fill_keys)``.
+        On ``TOMBSTONE_BLOCKS_FILL``, ``blocked_fill_keys`` lists every
+        canonical key blocked in this pass (may be multiple gaps).
     """
     if len(base) < 2:
-        return base, None
+        return base, None, ()
 
     suppressed = set(tombstones)
-    result: list[Pivot] = [base[0]]
+    eligible = set(fill_eligibility)
+    planned: list[tuple[Pivot, Pivot, PivotType, Bar]] = []
+    blocked_keys: list[str] = []
     for index in range(len(base) - 1):
         left = base[index]
         right = base[index + 1]
         if left.type is not right.type:
-            result.append(right)
             continue
         if middle_bar_count(left.bar_idx, right.bar_idx) <= 0:
-            return (), "ALTERNATION_CONFLICT"
+            return (), "ALTERNATION_CONFLICT", ()
         fill_type = PivotType.LOW if left.type is PivotType.HIGH else PivotType.HIGH
         extremum = _canonical_extremum_bar(
             snapshot.bars,
@@ -247,22 +275,37 @@ def smart_fill_gaps(
             fill_type=fill_type,
         )
         if extremum is None:
-            return (), "ALTERNATION_CONFLICT"
+            return (), "ALTERNATION_CONFLICT", ()
         key = make_tombstone_key(series_id, extremum.date, fill_type)
-        if key in suppressed:
-            return (), "TOMBSTONE_BLOCKS_FILL"
-        result.append(
-            build_auto_fill_pivot(
-                snapshot=snapshot,
-                series_id=series_id,
-                bar=extremum,
-                pivot_type=fill_type,
-                threshold=threshold,
-                algorithm_version=algorithm_version,
+        if key in suppressed and key not in eligible:
+            if key not in blocked_keys:
+                blocked_keys.append(key)
+            continue
+        planned.append((left, right, fill_type, extremum))
+    if blocked_keys:
+        return (), "TOMBSTONE_BLOCKS_FILL", tuple(blocked_keys)
+
+    fills_by_right_idx = {
+        right.bar_idx: (fill_type, extremum) for _left, right, fill_type, extremum in planned
+    }
+    result: list[Pivot] = [base[0]]
+    for index in range(len(base) - 1):
+        right = base[index + 1]
+        planned_fill = fills_by_right_idx.get(right.bar_idx)
+        if planned_fill is not None and base[index].type is right.type:
+            fill_type, extremum = planned_fill
+            result.append(
+                build_auto_fill_pivot(
+                    snapshot=snapshot,
+                    series_id=series_id,
+                    bar=extremum,
+                    pivot_type=fill_type,
+                    threshold=threshold,
+                    algorithm_version=algorithm_version,
+                )
             )
-        )
         result.append(right)
-    return tuple(result), None
+    return tuple(result), None, ()
 
 
 def derive_effective_pivots(
@@ -306,8 +349,13 @@ def reconcile_effective_pivots(
     series_id: str,
     threshold: Decimal | None,
     algorithm_version: str,
-) -> tuple[PivotSet, str | None]:
-    """Build Effective pivots and return ``(pivots, conflict_code_or_None)``."""
+    fill_eligibility: tuple[str, ...] = (),
+) -> tuple[PivotSet, str | None, tuple[str, ...]]:
+    """Build Effective pivots.
+
+    Returns:
+        ``(pivots, conflict_code_or_None, blocked_fill_keys)``.
+    """
     base = derive_base_pivots(
         auto_pivots,
         edit_events,
@@ -317,20 +365,21 @@ def reconcile_effective_pivots(
         threshold=threshold,
         algorithm_version=algorithm_version,
     )
-    filled, fill_conflict = smart_fill_gaps(
+    filled, fill_conflict, blocked = smart_fill_gaps(
         base,
         snapshot,
         series_id=series_id,
         tombstones=tombstones,
         threshold=threshold,
         algorithm_version=algorithm_version,
+        fill_eligibility=fill_eligibility,
     )
     if fill_conflict is not None:
-        return (), fill_conflict
+        return (), fill_conflict, blocked
     conflict = validate_swing_sequence(filled)
     if conflict is not None:
-        return (), conflict
-    return filled, None
+        return (), conflict, ()
+    return filled, None, ()
 
 
 def validate_swing_sequence(pivots: PivotSet) -> str | None:

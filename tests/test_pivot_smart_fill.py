@@ -144,7 +144,11 @@ def _session(
     events: tuple[EditCommand, ...] = (),
     tombstones: tuple[str, ...] = (),
     effective: tuple[Pivot, ...] | None = None,
+    unlocked_keys: tuple[str, ...] | None = None,
 ) -> Session:
+    eff = auto if effective is None else effective
+    if unlocked_keys is None:
+        unlocked_keys = tuple(make_tombstone_key(p.series_id, p.date, p.type) for p in eff)
     return Session(
         active_query=MarketQuery(ticker=snap.ticker, period="1y"),
         snapshot_id=snap.snapshot_id,
@@ -158,10 +162,11 @@ def _session(
         auto_pivots=auto,
         edit_events=events,
         tombstones=tombstones,
-        effective_pivots=auto if effective is None else effective,
+        effective_pivots=eff,
         history=(),
         revision=revision,
         trade_batch_id=None,
+        unlocked_keys=unlocked_keys,
     )
 
 
@@ -318,7 +323,8 @@ def test_b01_remove_auto_fill_conflicts() -> None:
         snap,
     )
     assert bad.status is EditResultStatus.CONFLICT
-    assert bad.code == "DERIVED_PIVOT_NOT_REMOVABLE"
+    # Authorized Evolution (Owner 2026-12-02): source-based B01 → Lock gate.
+    assert bad.code == "PIVOT_LOCKED"
     assert bad.session is None
     assert (
         filled.session.revision,
@@ -326,7 +332,7 @@ def test_b01_remove_auto_fill_conflicts() -> None:
         filled.session.tombstones,
         filled.session.effective_pivots,
     ) == before
-    assert "AUTO_FILL" in bad.message
+    assert "鎖定" in bad.message or "Locked" in bad.message
 
 
 def test_b05_promote_auto_fill_keeps_id() -> None:
@@ -712,7 +718,7 @@ def test_n2_event_replay_prefixes() -> None:
         assert result.session.auto_pivots == (h1,)
 
         # Path C: reconcile with independent expected tombs + events
-        derived, conflict = reconcile_effective_pivots(
+        derived, conflict, _blocked = reconcile_effective_pivots(
             (h1,),
             result.session.edit_events,
             expected_tombs[index],
@@ -777,7 +783,7 @@ def test_n2_event_replay_prefixes() -> None:
         snap,
     )
     assert failed.status is EditResultStatus.CONFLICT
-    assert failed.code == "TOMBSTONE_BLOCKS_FILL"
+    assert failed.code == "REMOVE_REQUIRES_SAME_PIVOT"
     assert (
         current.revision,
         current.edit_events,
@@ -907,7 +913,7 @@ def test_or_n1_derive_base_only_vs_reconcile_conflict() -> None:
     assert empty == ()
 
     tomb = make_tombstone_key(series, snap.bars[3].date, PivotType.LOW)
-    filled, conflict = reconcile_effective_pivots(
+    filled, conflict, _blocked = reconcile_effective_pivots(
         (h1,),
         (add_h5,),
         (tomb,),
@@ -959,9 +965,9 @@ def test_feedback_derived_remove_and_promotion_summary() -> None:
         snap,
     )
     assert bad.status is EditResultStatus.CONFLICT
-    assert bad.code == "DERIVED_PIVOT_NOT_REMOVABLE"
+    assert bad.code == "PIVOT_LOCKED"
     assert bad.message
-    assert "AUTO_FILL" in bad.message
+    assert "鎖定" in bad.message or "Locked" in bad.message
     assert (
         filled.session.revision,
         filled.session.edit_events,

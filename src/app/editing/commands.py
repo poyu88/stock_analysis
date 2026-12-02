@@ -1,6 +1,9 @@
-"""Apply pivot edit commands (T06-B / D03-T06-B)."""
+"""Apply pivot edit commands (T06-B Lock/Demote/Pair REMOVE evolution)."""
 
 from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
 
 from app.analytics.zigzag import zigzag_series_id
 from app.domain.errors import DomainError
@@ -14,6 +17,7 @@ from app.domain.models import (
     Pivot,
     PivotSource,
     PivotStatus,
+    PivotType,
     Session,
 )
 from app.editing.reconcile import (
@@ -21,6 +25,19 @@ from app.editing.reconcile import (
     reconcile_effective_pivots,
 )
 from app.market.session import require_analysis_ready_snapshot
+
+
+@dataclass(frozen=True)
+class RemoveAlternative:
+    """Engine-validated alternative after single-point REMOVE_REQUIRES_SAME_PIVOT."""
+
+    kind: str
+    pivot_ids: tuple[str, ...]
+    label: str
+    dates: tuple[str, ...]
+    types: tuple[str, ...]
+    prices: tuple[float, ...]
+    sources: tuple[str, ...]
 
 
 def _error(code: str, message: str, *affected: str) -> EditResult:
@@ -73,12 +90,38 @@ def _find_effective_pivot(pivots: tuple[Pivot, ...], pivot_id: str) -> Pivot | N
     return None
 
 
+def _semantic_key(series_id: str, pivot: Pivot) -> str:
+    return make_tombstone_key(series_id, pivot.date, pivot.type)
+
+
+def pivot_is_locked(session: Session, pivot: Pivot, *, series_id: str) -> bool:
+    """Return whether direct REMOVE is blocked by Lock (Source defaults apply)."""
+    key = _semantic_key(series_id, pivot)
+    if key in session.locked_keys:
+        return True
+    if key in session.unlocked_keys:
+        return False
+    # Direct MANUAL defaults UNLOCKED; AUTO / AUTO_FILL default LOCKED.
+    return not (pivot.source is PivotSource.MANUAL and pivot.status is PivotStatus.MANUAL)
+
+
+def _present_keys(series_id: str, pivots: tuple[Pivot, ...]) -> set[str]:
+    return {_semantic_key(series_id, pivot) for pivot in pivots}
+
+
+def _prune_keys(keys: tuple[str, ...], present: set[str]) -> tuple[str, ...]:
+    return tuple(key for key in keys if key in present)
+
+
 def _candidate_session(
     session: Session,
     *,
     events: tuple[EditCommand, ...],
     tombstones: tuple[str, ...],
     effective: tuple[Pivot, ...],
+    unlocked_keys: tuple[str, ...],
+    locked_keys: tuple[str, ...],
+    fill_eligibility: tuple[str, ...],
 ) -> Session:
     return Session(
         active_query=session.active_query,
@@ -91,6 +134,9 @@ def _candidate_session(
         history=session.history,
         revision=session.revision + 1,
         trade_batch_id=session.trade_batch_id,
+        unlocked_keys=unlocked_keys,
+        locked_keys=locked_keys,
+        fill_eligibility=fill_eligibility,
     )
 
 
@@ -101,7 +147,9 @@ def _reconcile(
     series_id: str,
     events: tuple[EditCommand, ...],
     tombstones: tuple[str, ...],
-) -> tuple[tuple[Pivot, ...], str | None]:
+    fill_eligibility: tuple[str, ...] | None = None,
+) -> tuple[tuple[Pivot, ...], str | None, tuple[str, ...]]:
+    eligibility = session.fill_eligibility if fill_eligibility is None else fill_eligibility
     return reconcile_effective_pivots(
         session.auto_pivots,
         events,
@@ -110,6 +158,7 @@ def _reconcile(
         series_id=series_id,
         threshold=session.config.threshold,
         algorithm_version=session.config.algorithm_version,
+        fill_eligibility=eligibility,
     )
 
 
@@ -117,15 +166,7 @@ def _delta_summary(
     before: tuple[Pivot, ...],
     after: tuple[Pivot, ...],
 ) -> str:
-    """Build a human-readable delta for SUCCESS messages.
-
-    ``added`` / ``removed`` count pivot_id membership changes between the
-    pre-edit and post-edit effective sets. ``total_auto_fill_count`` is the
-    absolute number of ``AUTO_FILL`` pivots **after** the edit (not the number
-    newly created by this operation). Identity-only changes (for example
-    AUTO_FILL → MANUAL at the same ``pivot_id``) may report added=0 and
-    removed=0 while the message still records a successful promotion.
-    """
+    """Build a human-readable delta for SUCCESS messages."""
     before_ids = {pivot.pivot_id: pivot for pivot in before}
     after_ids = {pivot.pivot_id: pivot for pivot in after}
     added = sum(1 for pid in after_ids if pid not in before_ids)
@@ -138,23 +179,29 @@ def _delta_summary(
     )
 
 
+def _format_blocked_keys(
+    snapshot: MarketSnapshot,
+    blocked_keys: tuple[str, ...],
+) -> str:
+    parts: list[str] = []
+    bars = {bar.date.isoformat(): bar for bar in snapshot.bars}
+    for key in blocked_keys:
+        pieces = key.split("|")
+        day_s = pieces[-2] if len(pieces) >= 2 else "?"
+        typ = pieces[-1] if pieces else "?"
+        bar = bars.get(day_s)
+        if bar is None:
+            parts.append(f"{day_s} {typ}")
+            continue
+        price = bar.high if typ == "HIGH" else bar.low
+        parts.append(f"{day_s} {typ}@{price:g}")
+    return "; ".join(parts)
+
+
 def apply_edit(session: Session, command: EditCommand, snapshot: MarketSnapshot) -> EditResult:
     """Validate and produce an immutable edit *candidate* (T06-B).
 
-    This function checks ``expected_revision`` and returns a candidate
-    ``Session`` on ``SUCCESS`` only. It does **not** perform formal session
-    commit, history push, or undo bookkeeping — those remain T07.
-    ``NO_OP`` / ``CONFLICT`` / ``ERROR`` never append a successful event or
-    advance revision.
-
-    Args:
-        session: Current in-memory session (auto pivots immutable).
-        command: Edit intent with expected_revision and series_id.
-        snapshot: Analysis-ready market snapshot matching the session.
-
-    Returns:
-        EditResult with SUCCESS candidate session, or NO_OP/CONFLICT/ERROR
-        without a session candidate.
+    Does **not** perform formal session commit, history push, or undo (T07).
     """
     if command.expected_revision != session.revision:
         return _error(
@@ -172,7 +219,14 @@ def apply_edit(session: Session, command: EditCommand, snapshot: MarketSnapshot)
             "command_id",
         )
 
-    if command.operation not in {EditOperation.ADD, EditOperation.REMOVE}:
+    supported = {
+        EditOperation.ADD,
+        EditOperation.REMOVE,
+        EditOperation.LOCK,
+        EditOperation.UNLOCK,
+        EditOperation.DEMOTE,
+    }
+    if command.operation not in supported:
         return _error(
             "UNSUPPORTED_OPERATION",
             f"operation {command.operation.value} is not supported in T06-B; "
@@ -227,7 +281,13 @@ def apply_edit(session: Session, command: EditCommand, snapshot: MarketSnapshot)
 
     if command.operation is EditOperation.ADD:
         return _apply_add(session, command, snapshot, series_id=expected_series)
-    return _apply_remove(session, command, snapshot, series_id=expected_series)
+    if command.operation is EditOperation.REMOVE:
+        if command.pair_pivot_id is not None:
+            return _apply_pair_remove(session, command, snapshot, series_id=expected_series)
+        return _apply_remove(session, command, snapshot, series_id=expected_series)
+    if command.operation is EditOperation.DEMOTE:
+        return _apply_demote(session, command, snapshot, series_id=expected_series)
+    return _apply_lock_unlock(session, command, snapshot, series_id=expected_series)
 
 
 def _apply_add(
@@ -247,7 +307,7 @@ def _apply_add(
             "date",
         )
 
-    current, current_conflict = _reconcile(
+    current, current_conflict, _blocked = _reconcile(
         session,
         snapshot,
         series_id=series_id,
@@ -298,15 +358,52 @@ def _apply_add(
 
     clear_key = make_tombstone_key(series_id, command.date, command.type)
     candidate_tombstones = tuple(key for key in session.tombstones if key != clear_key)
+    # OR-R4-01: only exact blocked keys for this ADD may be newly permitted.
+    _probe_eff, probe_conflict, probe_blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=(*session.edit_events, command),
+        tombstones=candidate_tombstones,
+        fill_eligibility=session.fill_eligibility,
+    )
+    needed = set(probe_blocked) if probe_conflict == "TOMBSTONE_BLOCKS_FILL" else set()
+    requested = set(command.allow_fill_keys)
+    if requested - needed:
+        return _conflict(
+            "INVALID_ALLOW_FILL_KEYS",
+            "allow_fill_keys includes keys that are not required canonical extrema "
+            "for this ADD; this edit was not applied and the analysis is unchanged",
+            "allow_fill_keys",
+        )
+    # Merge one-shot allow_fill_keys into session eligibility for this candidate.
+    candidate_eligibility = tuple(
+        dict.fromkeys((*session.fill_eligibility, *command.allow_fill_keys))
+    )
     candidate_events = (*session.edit_events, command)
-    effective, conflict = _reconcile(
+    effective, conflict, blocked = _reconcile(
         session,
         snapshot,
         series_id=series_id,
         events=candidate_events,
         tombstones=candidate_tombstones,
+        fill_eligibility=candidate_eligibility,
     )
     if conflict is not None:
+        if conflict == "TOMBSTONE_BLOCKS_FILL":
+            detail = _format_blocked_keys(snapshot, blocked)
+            return _conflict(
+                conflict,
+                (
+                    "ADD rejected (TOMBSTONE_BLOCKS_FILL); this edit was not applied and "
+                    "the analysis is unchanged. Required canonical extremum(s) blocked by "
+                    f"historical deletion intent: [{detail}]. Confirm fill permission for "
+                    "these exact keys and retry ADD atomically; Base suppression of old "
+                    "AUTO/MANUAL anchors is unchanged."
+                ),
+                "effective_pivots",
+                "fill_eligibility",
+            )
         return _conflict(
             conflict,
             _conflict_message(conflict, operation="ADD"),
@@ -323,16 +420,32 @@ def _apply_add(
     else:
         message = f"ADD applied with smart reconciliation; {summary}"
 
+    present = _present_keys(series_id, effective)
+    unlocked = _prune_keys(session.unlocked_keys, present)
+    locked = _prune_keys(session.locked_keys, present)
+    # New/promoted MANUAL defaults UNLOCKED: drop from locked_keys if present.
+    manual_key = make_tombstone_key(series_id, command.date, command.type)
+    locked = tuple(key for key in locked if key != manual_key)
+    fill_elig = _prune_keys(candidate_eligibility, present | set(candidate_eligibility))
+    # Keep eligibility for keys still tombstoned (may not appear as pivots).
+    still_needed = tuple(
+        key for key in candidate_eligibility if key in candidate_tombstones or key in present
+    )
+    fill_elig = tuple(dict.fromkeys(still_needed))
+
     return EditResult(
         status=EditResultStatus.SUCCESS,
         code="OK",
         message=message,
-        affected=("effective_pivots", "edit_events", "revision"),
+        affected=("effective_pivots", "edit_events", "revision", "fill_eligibility"),
         session=_candidate_session(
             session,
             events=candidate_events,
             tombstones=candidate_tombstones,
             effective=effective,
+            unlocked_keys=unlocked,
+            locked_keys=locked,
+            fill_eligibility=fill_elig,
         ),
     )
 
@@ -347,7 +460,7 @@ def _apply_remove(
     if command.pivot_id is None:
         return _error("INVALID_STRUCTURE", "REMOVE requires pivot_id", "pivot_id")
 
-    current, current_conflict = _reconcile(
+    current, current_conflict, _blocked = _reconcile(
         session,
         snapshot,
         series_id=series_id,
@@ -377,31 +490,53 @@ def _apply_remove(
             "series_id",
         )
 
-    if target.source is PivotSource.AUTO_FILL:
+    if pivot_is_locked(session, target, series_id=series_id):
         return _conflict(
-            "DERIVED_PIVOT_NOT_REMOVABLE",
-            "this pivot is an AUTO_FILL derived to keep an alternating swing; "
-            "it is not an independent manual intent. Prefer ADD at the desired "
-            "turning point so reconciliation can rebuild fills. "
-            "This REMOVE was not applied; the analysis is unchanged",
+            "PIVOT_LOCKED",
+            "此轉折已鎖定（Locked），請先解除鎖定再刪除。"
+            " This REMOVE was not applied; the analysis is unchanged",
             "pivot_id",
-            "source",
+            "lock",
         )
 
-    key = make_tombstone_key(series_id, target.date, target.type)
+    key = _semantic_key(series_id, target)
     if key in session.tombstones:
         candidate_tombstones = session.tombstones
     else:
         candidate_tombstones = (*session.tombstones, key)
+    # New REMOVE intent supersedes prior fill eligibility for this key.
+    candidate_eligibility = tuple(item for item in session.fill_eligibility if item != key)
     candidate_events = (*session.edit_events, command)
-    effective, conflict = _reconcile(
+    effective, conflict, blocked = _reconcile(
         session,
         snapshot,
         series_id=series_id,
         events=candidate_events,
         tombstones=candidate_tombstones,
+        fill_eligibility=candidate_eligibility,
     )
     if conflict is not None:
+        if conflict == "TOMBSTONE_BLOCKS_FILL" and key in blocked:
+            return _conflict(
+                "REMOVE_REQUIRES_SAME_PIVOT",
+                "無法刪除此轉折。此點仍為區間真正極值，刪除後仍需於相同位置重新智慧補點"
+                "（Auto Fill），因此本次操作未生效。"
+                f" blocked=[{_format_blocked_keys(snapshot, blocked)}]",
+                "effective_pivots",
+                "pivot_id",
+            )
+        if conflict == "TOMBSTONE_BLOCKS_FILL":
+            detail = _format_blocked_keys(snapshot, blocked)
+            return _conflict(
+                conflict,
+                (
+                    "REMOVE rejected (TOMBSTONE_BLOCKS_FILL); this edit was not applied and "
+                    "the analysis is unchanged. Required canonical extremum(s) blocked by "
+                    f"another historical deletion intent: [{detail}]. "
+                    "The engine does not choose a secondary extremum."
+                ),
+                "effective_pivots",
+            )
         return _conflict(
             conflict,
             _conflict_message(conflict, operation="REMOVE"),
@@ -409,6 +544,12 @@ def _apply_remove(
         )
 
     summary = _delta_summary(current, effective)
+    present = _present_keys(series_id, effective)
+    unlocked = _prune_keys(session.unlocked_keys, present)
+    locked = _prune_keys(session.locked_keys, present)
+    fill_elig = tuple(
+        item for item in candidate_eligibility if item in candidate_tombstones or item in present
+    )
     return EditResult(
         status=EditResultStatus.SUCCESS,
         code="OK",
@@ -419,8 +560,547 @@ def _apply_remove(
             events=candidate_events,
             tombstones=candidate_tombstones,
             effective=effective,
+            unlocked_keys=unlocked,
+            locked_keys=locked,
+            fill_eligibility=fill_elig,
         ),
     )
+
+
+def _apply_lock_unlock(
+    session: Session,
+    command: EditCommand,
+    snapshot: MarketSnapshot,
+    *,
+    series_id: str,
+) -> EditResult:
+    if command.pivot_id is None:
+        return _error("INVALID_STRUCTURE", "LOCK/UNLOCK requires pivot_id", "pivot_id")
+
+    current, current_conflict, _blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=session.edit_events,
+        tombstones=session.tombstones,
+    )
+    if current_conflict is not None:
+        return _conflict(
+            current_conflict,
+            f"current effective sequence is inconsistent ({current_conflict}); "
+            "this edit was not applied",
+            "effective_pivots",
+        )
+
+    target = _find_effective_pivot(current, command.pivot_id)
+    if target is None:
+        return _error(
+            "PIVOT_NOT_FOUND",
+            "pivot_id is not present in current effective pivots; this edit was not applied",
+            "pivot_id",
+        )
+
+    key = _semantic_key(series_id, target)
+    unlocked = list(session.unlocked_keys)
+    locked = list(session.locked_keys)
+    if command.operation is EditOperation.UNLOCK:
+        if key in locked:
+            locked = [item for item in locked if item != key]
+        if key not in unlocked:
+            unlocked.append(key)
+        # MANUAL default is unlocked — storing in unlocked_keys is still fine for replay.
+        message = (
+            f"UNLOCK applied for {target.type.value}@{target.date.isoformat()} "
+            f"price={target.price:g}; source unchanged ({target.source.value})"
+        )
+    else:
+        if key in unlocked:
+            unlocked = [item for item in unlocked if item != key]
+        if key not in locked:
+            locked.append(key)
+        message = (
+            f"LOCK applied for {target.type.value}@{target.date.isoformat()} "
+            f"price={target.price:g}; source unchanged ({target.source.value})"
+        )
+
+    present = _present_keys(series_id, current)
+    unlocked_t = _prune_keys(tuple(unlocked), present)
+    locked_t = _prune_keys(tuple(locked), present)
+    events = (*session.edit_events, command)
+    return EditResult(
+        status=EditResultStatus.SUCCESS,
+        code="OK",
+        message=message,
+        affected=("unlocked_keys", "locked_keys", "edit_events", "revision"),
+        session=_candidate_session(
+            session,
+            events=events,
+            tombstones=session.tombstones,
+            effective=current,
+            unlocked_keys=unlocked_t,
+            locked_keys=locked_t,
+            fill_eligibility=session.fill_eligibility,
+        ),
+    )
+
+
+def _was_promotion(
+    session: Session,
+    snapshot: MarketSnapshot,
+    *,
+    series_id: str,
+    day: date,
+    pivot_type: PivotType,
+) -> bool:
+    """True when last ADD for key upgraded an existing AUTO/AUTO_FILL at that key."""
+    add_indexes = [
+        index
+        for index, event in enumerate(session.edit_events)
+        if event.operation is EditOperation.ADD
+        and event.series_id == series_id
+        and event.date == day
+        and event.type is pivot_type
+    ]
+    if not add_indexes:
+        return False
+    prefix = session.edit_events[: add_indexes[-1]]
+    prior, conflict, _blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=prefix,
+        tombstones=session.tombstones,
+        fill_eligibility=session.fill_eligibility,
+    )
+    if conflict is not None:
+        return False
+    for pivot in prior:
+        if pivot.date == day and pivot.type is pivot_type:
+            return pivot.source in {PivotSource.AUTO, PivotSource.AUTO_FILL}
+    return False
+
+
+def _apply_demote(
+    session: Session,
+    command: EditCommand,
+    snapshot: MarketSnapshot,
+    *,
+    series_id: str,
+) -> EditResult:
+    if command.pivot_id is None or command.date is None or command.type is None:
+        return _error(
+            "INVALID_STRUCTURE",
+            "DEMOTE requires pivot_id, date, and type",
+            "pivot_id",
+            "date",
+            "type",
+        )
+
+    current, current_conflict, _blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=session.edit_events,
+        tombstones=session.tombstones,
+    )
+    if current_conflict is not None:
+        return _conflict(
+            current_conflict,
+            f"current effective sequence is inconsistent ({current_conflict}); "
+            "this edit was not applied",
+            "effective_pivots",
+        )
+
+    target = _find_effective_pivot(current, command.pivot_id)
+    if target is None:
+        return _error(
+            "PIVOT_NOT_FOUND",
+            "pivot_id is not present in current effective pivots; this edit was not applied",
+            "pivot_id",
+        )
+    if target.source is not PivotSource.MANUAL:
+        return _conflict(
+            "NOT_PROMOTION_TARGET",
+            "DEMOTE requires a direct MANUAL pivot created by promotion; this edit was not applied",
+            "pivot_id",
+        )
+    if pivot_is_locked(session, target, series_id=series_id):
+        return _conflict(
+            "PIVOT_LOCKED",
+            "此轉折已鎖定（Locked），請先解除鎖定再解除人工錨點。"
+            " This DEMOTE was not applied; the analysis is unchanged",
+            "pivot_id",
+            "lock",
+        )
+    if not _was_promotion(
+        session,
+        snapshot,
+        series_id=series_id,
+        day=target.date,
+        pivot_type=target.type,
+    ):
+        return _conflict(
+            "NOT_PROMOTION_TARGET",
+            "DEMOTE is limited to MANUAL pivots with verifiable promotion history; "
+            "direct ADD manuals are not demotable. This edit was not applied",
+            "pivot_id",
+        )
+
+    demote_cmd = EditCommand(
+        command_id=command.command_id,
+        expected_revision=command.expected_revision,
+        series_id=command.series_id,
+        operation=EditOperation.DEMOTE,
+        date=target.date,
+        pivot_id=target.pivot_id,
+        type=target.type,
+        timestamp=command.timestamp,
+    )
+    candidate_events = (*session.edit_events, demote_cmd)
+    effective, conflict, blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=candidate_events,
+        tombstones=session.tombstones,
+        fill_eligibility=session.fill_eligibility,
+    )
+    if conflict is not None:
+        if conflict == "TOMBSTONE_BLOCKS_FILL":
+            detail = _format_blocked_keys(snapshot, blocked)
+            return _conflict(
+                conflict,
+                (
+                    "DEMOTE rejected (TOMBSTONE_BLOCKS_FILL); this edit was not applied and "
+                    f"the analysis is unchanged. Required fill blocked: [{detail}]."
+                ),
+                "effective_pivots",
+            )
+        return _conflict(
+            conflict,
+            _conflict_message(conflict, operation="DEMOTE"),
+            "effective_pivots",
+        )
+
+    summary = _delta_summary(current, effective)
+    present = _present_keys(series_id, effective)
+    unlocked = _prune_keys(session.unlocked_keys, present)
+    locked = _prune_keys(session.locked_keys, present)
+    return EditResult(
+        status=EditResultStatus.SUCCESS,
+        code="OK",
+        message=f"DEMOTE applied; manual anchor released with re-derivation; {summary}",
+        affected=("effective_pivots", "edit_events", "revision"),
+        session=_candidate_session(
+            session,
+            events=candidate_events,
+            tombstones=session.tombstones,
+            effective=effective,
+            unlocked_keys=unlocked,
+            locked_keys=locked,
+            fill_eligibility=session.fill_eligibility,
+        ),
+    )
+
+
+def _pair_members_valid(
+    current: tuple[Pivot, ...],
+    left: Pivot,
+    right: Pivot,
+) -> str | None:
+    try:
+        i_left = current.index(left)
+        i_right = current.index(right)
+    except ValueError:
+        return "PAIR_REMOVE_INVALID"
+    if abs(i_left - i_right) != 1:
+        return "PAIR_REMOVE_INVALID"
+    if left.source is not PivotSource.MANUAL or right.source is not PivotSource.MANUAL:
+        return "PAIR_NOT_MANUAL"
+    if left.type is right.type:
+        return "PAIR_REMOVE_INVALID"
+    return None
+
+
+def _apply_pair_remove(
+    session: Session,
+    command: EditCommand,
+    snapshot: MarketSnapshot,
+    *,
+    series_id: str,
+) -> EditResult:
+    if command.pivot_id is None or command.pair_pivot_id is None:
+        return _error(
+            "INVALID_STRUCTURE",
+            "Pair REMOVE requires pivot_id and pair_pivot_id",
+            "pivot_id",
+            "pair_pivot_id",
+        )
+
+    current, current_conflict, _blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=session.edit_events,
+        tombstones=session.tombstones,
+    )
+    if current_conflict is not None:
+        return _conflict(
+            current_conflict,
+            f"current effective sequence is inconsistent ({current_conflict}); "
+            "this edit was not applied",
+            "effective_pivots",
+        )
+
+    first = _find_effective_pivot(current, command.pivot_id)
+    second = _find_effective_pivot(current, command.pair_pivot_id)
+    if first is None or second is None:
+        return _error(
+            "PIVOT_NOT_FOUND",
+            "pair REMOVE pivot_id(s) not present in current effective pivots; "
+            "this edit was not applied",
+            "pivot_id",
+            "pair_pivot_id",
+        )
+
+    invalid = _pair_members_valid(current, first, second)
+    if invalid is not None:
+        return _conflict(
+            invalid,
+            "Adjacent Manual Pair REMOVE requires two Effective-adjacent MANUAL "
+            "pivots of opposite type; this edit was not applied",
+            "pivot_id",
+            "pair_pivot_id",
+        )
+
+    if pivot_is_locked(session, first, series_id=series_id) or pivot_is_locked(
+        session, second, series_id=series_id
+    ):
+        return _conflict(
+            "PIVOT_LOCKED",
+            "相鄰人工轉折仍有鎖定（Locked），請先解除鎖定再一併刪除。"
+            " This pair REMOVE was not applied; the analysis is unchanged",
+            "pivot_id",
+            "pair_pivot_id",
+            "lock",
+        )
+
+    # R5-09 §7.6: Pair REMOVE only when primary single REMOVE hits same-pivot fill conflict.
+    probe_single = EditCommand(
+        command_id=f"pair-gate-{command.command_id}",
+        expected_revision=session.revision,
+        series_id=series_id,
+        operation=EditOperation.REMOVE,
+        date=None,
+        pivot_id=first.pivot_id,
+        type=None,
+        timestamp=datetime.now(tz=UTC),
+    )
+    single_result = _apply_remove(session, probe_single, snapshot, series_id=series_id)
+    if single_result.code != "REMOVE_REQUIRES_SAME_PIVOT":
+        return _conflict(
+            "PAIR_REMOVE_NOT_APPLICABLE",
+            "Adjacent Manual Pair REMOVE is only applicable when single REMOVE of the "
+            "primary pivot fails with REMOVE_REQUIRES_SAME_PIVOT; this edit was not applied",
+            "pivot_id",
+            "pair_pivot_id",
+        )
+
+    keys = {_semantic_key(series_id, first), _semantic_key(series_id, second)}
+    candidate_tombstones = tuple(dict.fromkeys((*session.tombstones, *sorted(keys))))
+    candidate_eligibility = tuple(item for item in session.fill_eligibility if item not in keys)
+    candidate_events = (*session.edit_events, command)
+    effective, conflict, blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=candidate_events,
+        tombstones=candidate_tombstones,
+        fill_eligibility=candidate_eligibility,
+    )
+    if conflict is not None:
+        if conflict == "TOMBSTONE_BLOCKS_FILL" and keys.intersection(blocked):
+            return _conflict(
+                "REMOVE_REQUIRES_SAME_PIVOT",
+                "無法一併刪除這兩個轉折。刪除後仍需於相同位置重新智慧補點，"
+                "因此本次操作未生效。"
+                f" blocked=[{_format_blocked_keys(snapshot, blocked)}]",
+                "effective_pivots",
+                "pivot_id",
+                "pair_pivot_id",
+            )
+        if conflict == "TOMBSTONE_BLOCKS_FILL":
+            detail = _format_blocked_keys(snapshot, blocked)
+            return _conflict(
+                conflict,
+                (
+                    "Pair REMOVE rejected (TOMBSTONE_BLOCKS_FILL); this edit was not applied. "
+                    f"Blocked: [{detail}]."
+                ),
+                "effective_pivots",
+            )
+        return _conflict(
+            conflict,
+            _conflict_message(conflict, operation="REMOVE"),
+            "effective_pivots",
+        )
+
+    # Direct delete targets must not reappear under any source.
+    remaining_keys = {_semantic_key(series_id, pivot) for pivot in effective}
+    if keys.intersection(remaining_keys):
+        return _conflict(
+            "REMOVE_REQUIRES_SAME_PIVOT",
+            "無法一併刪除這兩個轉折。重新派生後仍出現被刪除目標，因此本次操作未生效。",
+            "effective_pivots",
+            "pivot_id",
+            "pair_pivot_id",
+        )
+
+    summary = _delta_summary(current, effective)
+    present = _present_keys(series_id, effective)
+    unlocked = _prune_keys(session.unlocked_keys, present)
+    locked = _prune_keys(session.locked_keys, present)
+    fill_elig = tuple(
+        item for item in candidate_eligibility if item in candidate_tombstones or item in present
+    )
+    return EditResult(
+        status=EditResultStatus.SUCCESS,
+        code="OK",
+        message=(f"Adjacent Manual Pair REMOVE applied as one atomic operation; {summary}"),
+        affected=("effective_pivots", "edit_events", "tombstones", "revision"),
+        session=_candidate_session(
+            session,
+            events=candidate_events,
+            tombstones=candidate_tombstones,
+            effective=effective,
+            unlocked_keys=unlocked,
+            locked_keys=locked,
+            fill_eligibility=fill_elig,
+        ),
+    )
+
+
+def _try_pair_preview(
+    session: Session,
+    snapshot: MarketSnapshot,
+    *,
+    series_id: str,
+    primary: Pivot,
+    neighbor: Pivot,
+    kind: str,
+) -> RemoveAlternative | None:
+    probe = EditCommand(
+        command_id=f"preview-pair-{kind}-{primary.pivot_id}",
+        expected_revision=session.revision,
+        series_id=series_id,
+        operation=EditOperation.REMOVE,
+        date=None,
+        pivot_id=primary.pivot_id,
+        type=None,
+        timestamp=datetime.now(tz=UTC),
+        pair_pivot_id=neighbor.pivot_id,
+    )
+    result = _apply_pair_remove(session, probe, snapshot, series_id=series_id)
+    if result.status is not EditResultStatus.SUCCESS:
+        return None
+    left, right = sorted((primary, neighbor), key=lambda item: item.bar_idx)
+    return RemoveAlternative(
+        kind=kind,
+        pivot_ids=(left.pivot_id, right.pivot_id),
+        label="與相鄰人工轉折一併刪除",
+        dates=(left.date.isoformat(), right.date.isoformat()),
+        types=(left.type.value, right.type.value),
+        prices=(left.price, right.price),
+        sources=(left.source.value, right.source.value),
+    )
+
+
+def preview_remove_alternatives(
+    session: Session,
+    snapshot: MarketSnapshot,
+    pivot_id: str,
+) -> tuple[RemoveAlternative, ...]:
+    """Return engine-validated alternatives when single REMOVE is blocked.
+
+    GUI must not invent demote/pair options; only display returned alternatives.
+    """
+    series_id = _expected_series_id(session)
+    if series_id is None:
+        return ()
+    current, conflict, _blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=session.edit_events,
+        tombstones=session.tombstones,
+    )
+    if conflict is not None:
+        return ()
+    target = _find_effective_pivot(current, pivot_id)
+    if target is None:
+        return ()
+
+    alternatives: list[RemoveAlternative] = []
+    if (
+        target.source is PivotSource.MANUAL
+        and not pivot_is_locked(session, target, series_id=series_id)
+        and _was_promotion(
+            session,
+            snapshot,
+            series_id=series_id,
+            day=target.date,
+            pivot_type=target.type,
+        )
+    ):
+        probe = EditCommand(
+            command_id=f"preview-demote-{pivot_id}",
+            expected_revision=session.revision,
+            series_id=series_id,
+            operation=EditOperation.DEMOTE,
+            date=target.date,
+            pivot_id=target.pivot_id,
+            type=target.type,
+            timestamp=datetime.now(tz=UTC),
+        )
+        demote_result = _apply_demote(session, probe, snapshot, series_id=series_id)
+        if demote_result.status is EditResultStatus.SUCCESS:
+            alternatives.append(
+                RemoveAlternative(
+                    kind="DEMOTE",
+                    pivot_ids=(target.pivot_id,),
+                    label="解除人工錨點",
+                    dates=(target.date.isoformat(),),
+                    types=(target.type.value,),
+                    prices=(target.price,),
+                    sources=(target.source.value,),
+                )
+            )
+
+    index = next((i for i, pivot in enumerate(current) if pivot.pivot_id == pivot_id), None)
+    if index is not None:
+        if index > 0:
+            alt = _try_pair_preview(
+                session,
+                snapshot,
+                series_id=series_id,
+                primary=target,
+                neighbor=current[index - 1],
+                kind="PAIR_LEFT",
+            )
+            if alt is not None:
+                alternatives.append(alt)
+        if index < len(current) - 1:
+            alt = _try_pair_preview(
+                session,
+                snapshot,
+                series_id=series_id,
+                primary=target,
+                neighbor=current[index + 1],
+                kind="PAIR_RIGHT",
+            )
+            if alt is not None:
+                alternatives.append(alt)
+    return tuple(alternatives)
 
 
 def _conflict_message(code: str, *, operation: str) -> str:
@@ -432,8 +1112,8 @@ def _conflict_message(code: str, *, operation: str) -> str:
         return (
             base + "The canonical extremum between same-type anchors is suppressed by "
             "an active tombstone in this session; the engine does not choose a "
-            "secondary extremum. Clear or revise the deletion intent, or ADD a "
-            "preferred turning point."
+            "secondary extremum. Confirm fill permission for the blocked key(s) on ADD, "
+            "or revise the deletion intent."
         )
     if code == "SAME_BAR_OPPOSITE_TYPE":
         return (

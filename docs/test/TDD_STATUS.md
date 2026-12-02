@@ -64,7 +64,90 @@
 | `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
 | `uv run --locked pytest -q` | 0 | **209 passed**；branch cover **88.35%** | PASS |
 
+### T06-B Lock／Historical Intent Authorized Evolution（2026-12-02；本機未 Commit；≠新 Candidate Freeze）
+
+| 項目 | 值 |
+|---|---|
+| 授權 | Owner Final Contract Evolution（維持方案 A；Lock≠Source；Historical Intent B；atomic `allow_fill_keys`） |
+| Candidate Freeze | **未執行**（基線仍 `07092b0e…`；本輪修改留本機 Feature Branch） |
+| 新測試 | `tests/test_pivot_lock_and_fill_permission.py`；既有 smart_fill／editing 最小斷言演進 |
+| V05b／VP-005b／母 V05 | **PENDING**（未授權 Independent CR／正式 UAT／Merge） |
+
+| 步驟 | 說明 | Evidence | 狀態 |
+|---|---|---|---|
+| RED | Lock／Fill Permission／REMOVE_REQUIRES_SAME_PIVOT／Historical Intent 新斷言先失敗 | 本輪開發過程 pytest | FAIL（預期） |
+| GREEN | `models` LOCK／UNLOCK／`allow_fill_keys`／Session lock＋eligibility；`commands`／`reconcile` 最小演進 | 程式 diff（未 Commit） | PASS |
+| REFACTOR | ruff／format；訊息與 helper 整理 | 工具表 | PASS |
+| REGRESSION | 下方工具表 | 本機 | PASS（本機≠CI／≠V05b） |
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | **92** files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **217 passed**；branch cover **87.66%** | PASS |
+
+### T06-B R5 Demotion／Adjacent Manual Pair REMOVE（2026-12-02；本機未 Commit）
+
+| 項目 | 值 |
+|---|---|
+| 授權 | Owner R5：Demotion＋相鄰兩 MANUAL 原子刪除＋Confirmation Modal |
+| Candidate Freeze | **未執行** |
+| 新測試 | `tests/test_pivot_demote_and_pair_remove.py`（synthetic Auto PivotSet） |
+| V05b／母 V05 | **PENDING** |
+
+| 步驟 | 說明 | 狀態 |
+|---|---|---|
+| RED | 新 Golden 先失敗（缺 DEMOTE／pair／preview） | FAIL（預期） |
+| GREEN | `DEMOTE`、`pair_pivot_id` REMOVE、`preview_remove_alternatives`、strict `allow_fill_keys` | PASS |
+| REFACTOR | ruff／format／型別 | PASS |
+| REGRESSION | 下方工具表 | PASS（本機≠CI／≠V05b） |
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | formatted check | PASS |
+| `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **227 passed**；branch cover **86.02%** | PASS |
+
+Coverage 自 R4 87.66%→86.02%：主因 `commands.py` 新增 Demote／Pair／preview 分支（部分錯誤路徑尚未逐一覆蓋）；總量仍 ≥80%。
+
+### T06-B R5 Owner Review Remediation（2026-12-02；追加；未 Commit）
+
+| 步驟 | 說明 | 狀態 |
+|---|---|---|
+| Owner Trial | 8 PASS／0 FAIL／2 PENDING（R5-04／R5-09） | Owner 回報 |
+| Remediation | Pair REMOVE 強制要求 primary 單點為 `REMOVE_REQUIRES_SAME_PIVOT`（`PAIR_REMOVE_NOT_APPLICABLE`） | DONE |
+| 測試擴充 | R5-04／R5-09 矩陣 Golden 增補於 `test_pivot_demote_and_pair_remove.py` | DONE |
+| REGRESSION | 下方工具表 | PASS（本機≠CI／≠V05b） |
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | **94** files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **236 passed**；branch cover **86.75%** | PASS |
+
+### T06-B Candidate Freeze #2 REGRESSION（2026-12-02；Owner 授權 Freeze／Commit／Push／CI）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CANDIDATE_FREEZE #2**（≠ Merge／Closeout；≠ Ind.CR／正式 UAT） |
+| Prior Candidate | `07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5` |
+| New Candidate | 見 Freeze／Commit 報告完整 SHA（Commit 後回填） |
+| Owner Acceptance | R5 Readiness 接受；R5-04／R5-09 Engine 證據關閉；原始 8／10 人工紀錄保留 |
+| CR Note | `test_r5_09_left_right_candidates_no_triple` 已改硬斷言（無 soft fallback） |
+
+| Command | Exit Code | Summary | Status |
+|---|---:|---|---|
+| `uv run --locked ruff check .` | 0 | All checks passed | PASS |
+| `uv run --locked ruff format --check .` | 0 | **93** files already formatted | PASS |
+| `uv run --locked mypy` | 0 | Success: 22 source files | PASS |
+| `uv run --locked pytest -q` | 0 | **236 passed**；branch cover **86.52%** | PASS |
+
 ---
+
+
 
 ## T06-A 現況摘要（2026-12-01；Final Closeout）
 

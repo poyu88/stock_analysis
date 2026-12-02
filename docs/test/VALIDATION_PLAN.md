@@ -150,6 +150,16 @@
 - V05b／VP-005b／母 V05／VP-005：**PENDING**。
 - Disposable GUI MVP：僅 `_temp`；**不**納入本 Candidate／PR。
 
+### T06-B Candidate Freeze #2／PR／CI 紀錄（2026-12-02；追加）
+
+- 狀態：**CANDIDATE_FREEZE #2**（PR #7 更新 Head；≠ Merge；≠ V05b PASS）。
+- Prior Candidate：`07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5`。
+- Owner Acceptance：R5 Readiness 接受；R5-04／R5-09 Engine 證據關閉；原始 GUI 8／10 紀錄保留。
+- 本機 Candidate 工具（Freeze 前）：ruff／format／mypy／pytest 皆 exit 0；**236 passed**；branch cover **86.52%**（見 `TDD_STATUS.md` Candidate Freeze #2 REGRESSION）。
+- Independent CR／固定行情 UAT／Owner Final Acceptance：**未授權** → **PENDING**。
+- V05b／VP-005b／母 V05／VP-005：**PENDING**。
+- Disposable GUI R5：僅 `_temp`；**不**納入本 Candidate／PR。
+
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 
 1. **關鍵演算法 Golden Case**：優先對完整輸出集合做 exact-set 斷言（同時捕捉誤判、漏判、重複與非預期多餘輸出）；子集斷言可作輔助，但不宜作為唯一集合完整性證明。既有已正式受驗測試不因本指引自動重寫。

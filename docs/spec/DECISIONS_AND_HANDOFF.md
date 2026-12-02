@@ -103,6 +103,46 @@ GUI MVP: disposable _temp only; NOT in this Candidate/PR
 Next: CI Head == Candidate → Owner GUI manual trial → Owner-auth Ind.CR + fixed UAT → Merge only after Final Acceptance
 ```
 
+### T06-B Lock／Historical Intent Evolution 交接（2026-12-02；追加；未 Commit）
+
+```text
+Task ID: T06-B
+Status: LOCAL_EVOLUTION_READY_FOR_OWNER_GUI_TRIAL (NOT new Candidate Freeze; NOT committed)
+Baseline Candidate: 07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5 / PR #7
+Authorized: Contract delta B01/B03/Historical Intent B + Engine + TDD + Dev CR + disposable GUI R4
+Not authorized: Commit/Push/PR remote/Merge/Ind.CR/formal UAT/Closeout/V05b PASS
+Contract: SPEC §6.2 Authorized Evolution (Lock≠Source; REMOVE_REQUIRES_SAME_PIVOT; allow_fill_keys)
+Local tools: ruff/format/mypy/pytest exit 0; 217 passed; cover 87.66%
+GUI: _temp .../20261201_t06b_owner_gui_mvp Build 20261202-r4-lock-fill-intent
+Next: Owner GUI trial → further auth for Ind.CR / UAT / Commit
+```
+
+### T06-B R5 Demotion／Pair REMOVE 交接（2026-12-02；追加；未 Commit）
+
+```text
+Task ID: T06-B
+Status: LOCAL_R5_READY_FOR_OWNER_GUI_TRIAL (NOT Candidate Freeze; NOT committed)
+Baseline Candidate: 07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5 / PR #7
+Authorized: Demotion + Adjacent Manual Pair REMOVE + Modal + Engine/TDD/Dev CR/GUI R5
+Not authorized: Commit/Push/PR remote/Merge/Ind.CR/formal UAT/Closeout/V05b PASS
+Contract: SPEC §6.2 item 14; preview_remove_alternatives; pair_pivot_id; DEMOTE
+Local tools: ruff/format/mypy/pytest exit 0; 227 passed; cover 86.02%
+GUI: Build 20261202-r5-manual-anchor-release @ http://127.0.0.1:8055/?v=20261202-r5
+Next: Owner R5 trial → further auth
+```
+
+### T06-B Candidate Freeze #2 交接（2026-12-02；Owner 授權 Freeze／Commit／Push／CI）
+
+```text
+Task ID: T06-B
+Status: CANDIDATE_FREEZE_AUTHORIZED (Commit/Push/CI; no Merge/Closeout/Ind.CR/formal UAT)
+Prior Candidate: 07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5 / PR #7
+Owner Acceptance: R5 Readiness READY; R5-04/R5-09 Engine evidence accepted; R5-05 Attestation kept
+Contract: SPEC §6.2 Authorized Evolution (Lock/Fill/Demote/Pair) + R5 §14
+Local tools: see TDD_STATUS Candidate Freeze #2 REGRESSION
+Next: Push → CI Head == new Candidate → Owner-auth Ind.CR + fixed UAT → Merge only after Final Acceptance
+```
+
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）
 
 ```text
