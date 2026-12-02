@@ -518,6 +518,17 @@ def _edit_command_from_json(payload: object) -> EditCommand:
     pivot_type = data.get("type")
     cmd_date = data.get("date")
     pivot_id = data.get("pivot_id")
+    allow_raw = data.get("allow_fill_keys", [])
+    if allow_raw is None:
+        allow_raw = []
+    if not isinstance(allow_raw, list):
+        raise DomainError(
+            code="INVALID_STRUCTURE",
+            message="allow_fill_keys must be a list",
+            affected=("allow_fill_keys",),
+            retryable=False,
+        )
+    pair_raw = data.get("pair_pivot_id")
     return EditCommand(
         command_id=_require_str(_require_field(data, "command_id"), "command_id"),
         expected_revision=_require_int(
@@ -537,6 +548,8 @@ def _edit_command_from_json(payload: object) -> EditCommand:
             else cast(PivotType, _require_enum(PivotType, pivot_type, "type"))
         ),
         timestamp=_parse_datetime(_require_field(data, "timestamp"), "timestamp"),
+        allow_fill_keys=tuple(_require_str(item, "allow_fill_keys") for item in allow_raw),
+        pair_pivot_id=None if pair_raw is None else _require_str(pair_raw, "pair_pivot_id"),
     )
 
 
@@ -550,6 +563,20 @@ def _require_list_field(data: dict[str, object], field_name: str) -> list[object
             retryable=False,
         )
     return cast(list[object], raw)
+
+
+def _optional_str_tuple(data: dict[str, object], field_name: str) -> tuple[str, ...]:
+    raw = data.get(field_name, [])
+    if raw is None:
+        return ()
+    if not isinstance(raw, list):
+        raise DomainError(
+            code="INVALID_STRUCTURE",
+            message=f"{field_name} must be a list",
+            affected=(field_name,),
+            retryable=False,
+        )
+    return tuple(_require_str(item, field_name) for item in raw)
 
 
 def _session_from_json(payload: object) -> Session:
@@ -573,6 +600,9 @@ def _session_from_json(payload: object) -> Session:
         trade_batch_id=(
             None if trade_batch_id is None else _require_str(trade_batch_id, "trade_batch_id")
         ),
+        unlocked_keys=_optional_str_tuple(data, "unlocked_keys"),
+        locked_keys=_optional_str_tuple(data, "locked_keys"),
+        fill_eligibility=_optional_str_tuple(data, "fill_eligibility"),
     )
 
 

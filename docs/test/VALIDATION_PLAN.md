@@ -19,7 +19,7 @@
 | V04 | FR-04 | 已知人工轉折序列、恰好門檻、初始化索引、空集合、同日歧義與暫定末點 |
 | V05 | FR-05 | 母項：HIGH/LOW 取真實 High/Low；刪除後不復活；補點／衝突完整行為；**僅在 T06-A＋B＋C 整合後宣稱** |
 | V05a | FR-05／T06-A | 核心 ADD／REMOVE；真實價；tombstone 禁復活；需補點／同棒異型／價向非法 → CONFLICT；LE 唯讀；revision／command_id；無部分成功（D03-T06-A） |
-| V05b | FR-05／T06-B | 智慧補點與 AUTO_FILL 重派（另授；D03-T06-B） |
+| V05b | FR-05／T06-B | 智慧補點／AUTO_FILL／統一 REMOVE／子波段／Operation Feedback（D03-T06-B／SPEC §6.2；**PASS**＠Owner Final Acceptance 2026-12-02；Candidate `11831aa…`） |
 | V05c | FR-05／T06-C | 巨幅震盪例外與同棒雙型結構序（另授；D03-T06-C） |
 | V06 | FR-06 | 增刪/門檻/補點後 undo 一步，參數與點位同步；空 history、非法點擊、過期 revision 不提交 |
 | V07 | FR-07 | CSV BOM、固定欄位、空表、排序、精確價格、與目前畫面有效集合/版本一致 |
@@ -133,6 +133,44 @@
 - 開發環境：194 passed；Clean Clone：193 passed＋1 skipped（私有原型 SHA；skip≠完整性 PASS）；cover 88.78%。
 - 私人證據：`20261201_t06a_independent_cr_uat`；Manifest 28／28 MATCH；source SHA `0E1288E2…E84CC`。
 - 不以原型 Dash 點擊／補點為 Oracle；合成≠真實市場行情。
+
+### T06-B 本輪執行紀錄（2026-12-01；Development／NOT_COMMITTED；歷史）
+
+- 範圍：V05b 合成 Golden（SF／N1–N5／Operation Feedback）；D03-T06-B 凍結於 SPEC §6.2（**Feature Branch**；≠ master 已發布）。
+- 本機單元：智慧補點、統一 REMOVE、Case B detect_zigzag E2E、事件前綴重播、同棒異型前置、子波段／校正、AUTO_FILL 拒絕刪除／升級、訊息契約；pe04／pe08／pe10 Authorized Evolution；T04／T05／T06-A 回歸。
+- Independent CR／固定行情 UAT：**未授權**（PENDING）。
+- V05b／VP-005b：**PENDING**；母 V05／VP-005：**PENDING**。
+- 本機 REGRESSION：見 `TDD_STATUS.md` T06-B；**≠** 正式產品驗收 PASS。
+
+### T06-B Candidate Freeze／PR／CI 紀錄（2026-12-01；追加）
+
+- 狀態：**CANDIDATE_PUBLISHED**（feature branch；≠ Merge；≠ V05b PASS）。
+- 本機 Candidate 工具（Freeze 前）：ruff／format／mypy／pytest 皆 exit 0；**209 passed**；branch cover **88.35%**（見 `TDD_STATUS.md` Candidate Freeze REGRESSION）。
+- Independent CR／固定行情 UAT／Owner Final Acceptance：**未授權** → **PENDING**。
+- V05b／VP-005b／母 V05／VP-005：**PENDING**。
+- Disposable GUI MVP：僅 `_temp`；**不**納入本 Candidate／PR。
+
+### T06-B Candidate Freeze #2／PR／CI 紀錄（2026-12-02；追加）
+
+- 狀態：**CANDIDATE_FREEZE #2**（PR #7 更新 Head；≠ Merge；≠ V05b PASS）。
+- Prior Candidate：`07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5`。
+- Owner Acceptance：R5 Readiness 接受；R5-04／R5-09 Engine 證據關閉；原始 GUI 8／10 紀錄保留。
+- 本機 Candidate 工具（Freeze 前）：ruff／format／mypy／pytest 皆 exit 0；**236 passed**；branch cover **86.52%**（見 `TDD_STATUS.md` Candidate Freeze #2 REGRESSION）。
+- Independent CR／固定行情 UAT／Owner Final Acceptance：**未授權** → **PENDING**。
+- V05b／VP-005b／母 V05／VP-005：**PENDING**。
+- Disposable GUI R5：僅 `_temp`；**不**納入本 Candidate／PR。
+
+### T06-B Owner Final Acceptance 紀錄（2026-12-02；追加；Merge 前）
+
+- 狀態：**FINAL_ACCEPTED**（≠ T06-B CLOSED；≠ Merge 完成）。
+- Accepted Product Candidate：`11831aa338e22b42393f8666c19fbd1d1aa77cf2`。
+- Independent CR：**PASS WITH NOTES**（Owner 接受；ICR-T06B-N1～N5 OPEN／非阻擋）。
+- Formal UAT：**PASS**（13／13）。
+- Feature CI：Run `46815603226` SUCCESS。
+- V05b／VP-005b：**PASS**。
+- 母 V05／VP-005：**PENDING**（待 T06-C 等）。
+- Owner GUI 原始 R5：**8／0／2** 保留；不得改寫 10／10。
+- Skip 分層：Clean Clone `test_prototype_reference_sha256_when_private_copy_present`＝預期 skip；≠ V05b 阻擋。
 
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 

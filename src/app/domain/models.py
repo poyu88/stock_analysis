@@ -60,6 +60,9 @@ class EditOperation(StrEnum):
 
     ADD = "ADD"
     REMOVE = "REMOVE"
+    LOCK = "LOCK"
+    UNLOCK = "UNLOCK"
+    DEMOTE = "DEMOTE"
     UNDO = "UNDO"
     RESET = "RESET"
     RECONFIGURE = "RECONFIGURE"
@@ -595,7 +598,7 @@ class Pivot:
 
 @dataclass(frozen=True)
 class EditCommand:
-    """Manual edit intent (no execution engine in T02)."""
+    """Manual edit intent (T06-B Lock/Fill/Demote/Pair evolution)."""
 
     command_id: str
     expected_revision: int
@@ -605,6 +608,8 @@ class EditCommand:
     pivot_id: str | None
     type: PivotType | None
     timestamp: datetime
+    allow_fill_keys: tuple[str, ...] = ()
+    pair_pivot_id: str | None = None
 
     def __post_init__(self) -> None:
         """Validate operation-specific required fields."""
@@ -620,6 +625,27 @@ class EditCommand:
         _require_datetime_utc(self.timestamp, "timestamp")
         if self.type is not None:
             object.__setattr__(self, "type", _coerce_enum(PivotType, self.type, "type"))
+        if not isinstance(self.allow_fill_keys, tuple):
+            raise DomainError(
+                code="INVALID_STRUCTURE",
+                message="allow_fill_keys must be a tuple",
+                affected=("allow_fill_keys",),
+                retryable=False,
+            )
+        object.__setattr__(
+            self,
+            "allow_fill_keys",
+            tuple(
+                _require_non_empty_str(str(item), "allow_fill_keys")
+                for item in self.allow_fill_keys
+            ),
+        )
+        if self.pair_pivot_id is not None:
+            object.__setattr__(
+                self,
+                "pair_pivot_id",
+                _require_non_empty_str(str(self.pair_pivot_id), "pair_pivot_id"),
+            )
         if operation is EditOperation.ADD:
             if self.date is None or self.type is None:
                 raise DomainError(
@@ -629,11 +655,23 @@ class EditCommand:
                     retryable=False,
                 )
             _require_date(self.date, "date")
-        elif operation is EditOperation.REMOVE:
+            if self.pair_pivot_id is not None:
+                raise DomainError(
+                    code="INVALID_STRUCTURE",
+                    message="ADD must not set pair_pivot_id",
+                    affected=("pair_pivot_id",),
+                    retryable=False,
+                )
+        elif operation in {
+            EditOperation.REMOVE,
+            EditOperation.LOCK,
+            EditOperation.UNLOCK,
+            EditOperation.DEMOTE,
+        }:
             if self.pivot_id is None or not str(self.pivot_id).strip():
                 raise DomainError(
                     code="INVALID_STRUCTURE",
-                    message="REMOVE requires pivot_id",
+                    message=f"{operation.value} requires pivot_id",
                     affected=("pivot_id",),
                     retryable=False,
                 )
@@ -642,6 +680,40 @@ class EditCommand:
                 "pivot_id",
                 _require_non_empty_str(str(self.pivot_id), "pivot_id"),
             )
+            if operation is EditOperation.DEMOTE:
+                if self.date is None or self.type is None:
+                    raise DomainError(
+                        code="INVALID_STRUCTURE",
+                        message="DEMOTE requires date and type for replay",
+                        affected=("date", "type"),
+                        retryable=False,
+                    )
+                _require_date(self.date, "date")
+                if self.pair_pivot_id is not None:
+                    raise DomainError(
+                        code="INVALID_STRUCTURE",
+                        message="DEMOTE must not set pair_pivot_id",
+                        affected=("pair_pivot_id",),
+                        retryable=False,
+                    )
+            if operation is not EditOperation.REMOVE and self.pair_pivot_id is not None:
+                raise DomainError(
+                    code="INVALID_STRUCTURE",
+                    message=f"{operation.value} must not set pair_pivot_id",
+                    affected=("pair_pivot_id",),
+                    retryable=False,
+                )
+            if (
+                operation is EditOperation.REMOVE
+                and self.pair_pivot_id is not None
+                and self.pair_pivot_id == self.pivot_id
+            ):
+                raise DomainError(
+                    code="INVALID_STRUCTURE",
+                    message="pair_pivot_id must differ from pivot_id",
+                    affected=("pair_pivot_id",),
+                    retryable=False,
+                )
         elif self.date is not None:
             _require_date(self.date, "date")
 
@@ -660,6 +732,9 @@ class Session:
     history: tuple[int, ...]
     revision: int
     trade_batch_id: str | None = None
+    unlocked_keys: tuple[str, ...] = ()
+    locked_keys: tuple[str, ...] = ()
+    fill_eligibility: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         """Validate session collections and history structural bound."""
@@ -683,7 +758,16 @@ class Session:
             _require_non_empty_str(self.snapshot_id, "snapshot_id"),
         )
         _require_non_negative_int(self.revision, "revision")
-        for name in ("auto_pivots", "edit_events", "tombstones", "effective_pivots", "history"):
+        for name in (
+            "auto_pivots",
+            "edit_events",
+            "tombstones",
+            "effective_pivots",
+            "history",
+            "unlocked_keys",
+            "locked_keys",
+            "fill_eligibility",
+        ):
             value = getattr(self, name)
             if not isinstance(value, tuple):
                 raise DomainError(

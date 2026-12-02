@@ -6,7 +6,7 @@
 |---|---|---|
 | D01 | 原型移動平均成本毛額模式；不含手續費、稅及股利；未指定 FIFO | 使用者核准成本法、費稅、精度及會計口徑；正式 PnL UAT PENDING |
 | D02 | **局部極值子集已核准（2026-11-30，D02-T04-1～8）**（同上）。**ZigZag 子集已核准（2026-11-30，D02-T05-1～9）**：Decimal 門檻比較；NEUTRAL／UP／DOWN；分離 high_idx／low_idx；嚴格同價不移動；已定方向 S1 極值優先；中立態雙向／起始極值歧義暫緩；CONFIRMED 確認日＝成立棒日期；末端 PROVISIONAL；P0 不擴 Pivot ambiguity 欄；`detect_zigzag(snapshot, config)`／`zigzag-v1`；空／未建方向→空 PivotSet。細節見 SPEC §5.2 | T04／T05 各依核准子集；不以原型為唯一 Oracle |
-| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准（2026-12-01）**：R1 方案 B（ZZ 主／LE 輔）、R5-A REMOVE、R6 Tombstone（Events 主事實）；見 SPEC §6.1。**D03-T06-B／C 未核准**；D03 整體 ≠ 完成 | B／C：補點、AUTO_FILL、震盪例外、同棒雙型；undo／RECONFIGURE＝T07；完整 V05 待母整合 |
+| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准（2026-12-01）**：見 SPEC §6.1。**分項 D03-T06-B 已核准並於 Feature Branch 凍結（2026-12-01）**：B01–B07、統一重派、canonical／tombstone、子波段、Operation Feedback；見 SPEC §6.2（**尚未合併 master**）。**D03-T06-C 未核准**；D03 整體 ≠ 完成 | C：震盪例外、同棒雙型；undo／RECONFIGURE＝T07；完整 V05 待母整合 |
 | D04 | 交易 CSV 統一契約；完整歷史或明示期初；無正式對帳資料 | 提供真實交易/期初、同日順序、公司行動及可信對帳資料；不得自行假設零期初 |
 | D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB | 確認部署、跨工作階段保存需求、效能門檻；若整合 trading_report 須另授權 |
 | D06 | P1 原型功能保留追蹤，可在核心驗收後逐步交付 | 確認 P1 是否為首版發布必要項；不得以 P0 PASS 代替 P1 驗收 |
@@ -67,12 +67,100 @@
 - **任務進度追加（2026-12-01；T06-A Final Closeout）**：
   - **T01～T05**：CLOSED（維持；不重開）。
   - **T06-A**：**CLOSED**（PR #6 MERGED；Reviewed／Candidate `d9c5cba…`；Merge `7ebb606…`；Reviewed CI `46549917328`；master CI `46555319538` SUCCESS）。
-  - **T06**：母項仍 **IN_PROGRESS**；T06-B／C **NOT_STARTED**；不立 T06-D。
+  - **T06**：母項仍 **IN_PROGRESS**；T06-B **IN_PROGRESS**（`feature/t06b-smart-reconciliation`；D03-T06-B 已 Freeze；**NOT_COMMITTED**）；T06-C **NOT_STARTED**；不立 T06-D。
   - **T07～T17**：NOT_STARTED。
-  - V05a／VP-005a：**PASS**；母 V05／VP-005：**PENDING**。
-  - D03-T06-A：已核准並落地；D03 整體 ≠ 完成。
+  - V05a／VP-005a：**PASS**；V05b／VP-005b：**PENDING**；母 V05／VP-005：**PENDING**。
+  - D03-T06-A：已核准並落地；D03-T06-B：已 Freeze（本機分支；≠ master 已發布）；D03 整體 ≠ 完成。
   - Independent CR：PASS WITH NOTES；固定行情 UAT：PASS；CR-T06A-N1～N4 OPEN／非阻擋。
   - 產品驗收：V03／V04／V05a PASS；完整 V01／Volume／長期日曆／母 V05／VP-011 仍 PENDING。
+- **任務進度追加（2026-12-01；T06-B Candidate Freeze／PR／CI）**：
+  - **T06-B**：**CANDIDATE_PUBLISHED**（Owner 授權 Commit／Push／PR／CI；**不** Merge／Closeout／Ind.CR／正式 UAT）。
+  - Development CR：**PASS WITH NOTES**；OR-T06B-N1～N3／DEV-T06B-N2 **RESOLVED**；DEV-T06B-N1／N3／RED Evidence OPEN／非阻擋。
+  - V05b／VP-005b／母 V05／VP-005：維持 **PENDING**。
+  - Disposable GUI MVP：僅 `_temp`；不入 Candidate／PR。
+- **任務進度追加（2026-12-02；T06-B Owner Final Acceptance）**：
+  - **T06-B**：**FINAL_ACCEPTED**（Accepted Product Candidate `11831aa…`；V05b／VP-005b **PASS**；待 Merge／master CI／Closeout 後標 CLOSED）。
+  - Independent CR：**PASS WITH NOTES**（ICR-T06B-N1～N5 OPEN／非阻擋；Owner 接受）。
+  - Formal UAT：**PASS** 13／13；Feature CI `46815603226` SUCCESS。
+  - 母 V05／VP-005：維持 **PENDING**；T06-C／T07+ 不啟動；ENG-GOV 另授。
+
+### T06-B 實作交接（2026-12-01；追加；不覆寫上列歷史）
+
+```text
+Task ID: T06-B
+Status: READY_FOR_OWNER_REVIEW (local Implementation/TDD/Dev CR; NOT_COMMITTED)
+Repo / branch / Base: master @ c0b7c997c3c626a1af04b920d79f64672ed5bfaf ; feature/t06b-smart-reconciliation
+Authorized scope: T06-B smart fill + Contract Freeze docs; no Commit/Push/PR/Merge; no Ind.CR/UAT
+Contract: SPEC §6.2 D03-T06-B (B01-B07; N1-N5; Operation Feedback)
+Next: Owner Review → Commit auth → Push/PR → CI → Independent CR → fixed UAT
+```
+
+### T06-B Candidate Freeze／PR／CI 交接（2026-12-01；追加；不覆寫上列歷史）
+
+```text
+Task ID: T06-B
+Status: CANDIDATE_PUBLISHED (Commit/Push/PR/CI authorized; no Merge/Closeout/Ind.CR/formal UAT)
+Repo / branch / Base: master @ c0b7c997c3c626a1af04b920d79f64672ed5bfaf ; feature/t06b-smart-reconciliation
+Contract: SPEC §6.2 D03-T06-B; derive_effective_pivots=Base-only; reconcile_effective_pivots=full smart fill + conflict
+Dev CR: PASS WITH NOTES (OR-N1..N3/DEV-N2 RESOLVED; DEV-N1 GUI OPEN; DEV-N3 Ind.CR PENDING; RED evidence Accepted OPEN)
+Local tools (pre-commit): ruff/format/mypy/pytest exit 0; 209 passed; cover 88.35%
+GUI MVP: disposable _temp only; NOT in this Candidate/PR
+Next: CI Head == Candidate → Owner GUI manual trial → Owner-auth Ind.CR + fixed UAT → Merge only after Final Acceptance
+```
+
+### T06-B Lock／Historical Intent Evolution 交接（2026-12-02；追加；未 Commit）
+
+```text
+Task ID: T06-B
+Status: LOCAL_EVOLUTION_READY_FOR_OWNER_GUI_TRIAL (NOT new Candidate Freeze; NOT committed)
+Baseline Candidate: 07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5 / PR #7
+Authorized: Contract delta B01/B03/Historical Intent B + Engine + TDD + Dev CR + disposable GUI R4
+Not authorized: Commit/Push/PR remote/Merge/Ind.CR/formal UAT/Closeout/V05b PASS
+Contract: SPEC §6.2 Authorized Evolution (Lock≠Source; REMOVE_REQUIRES_SAME_PIVOT; allow_fill_keys)
+Local tools: ruff/format/mypy/pytest exit 0; 217 passed; cover 87.66%
+GUI: _temp .../20261201_t06b_owner_gui_mvp Build 20261202-r4-lock-fill-intent
+Next: Owner GUI trial → further auth for Ind.CR / UAT / Commit
+```
+
+### T06-B R5 Demotion／Pair REMOVE 交接（2026-12-02；追加；未 Commit）
+
+```text
+Task ID: T06-B
+Status: LOCAL_R5_READY_FOR_OWNER_GUI_TRIAL (NOT Candidate Freeze; NOT committed)
+Baseline Candidate: 07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5 / PR #7
+Authorized: Demotion + Adjacent Manual Pair REMOVE + Modal + Engine/TDD/Dev CR/GUI R5
+Not authorized: Commit/Push/PR remote/Merge/Ind.CR/formal UAT/Closeout/V05b PASS
+Contract: SPEC §6.2 item 14; preview_remove_alternatives; pair_pivot_id; DEMOTE
+Local tools: ruff/format/mypy/pytest exit 0; 227 passed; cover 86.02%
+GUI: Build 20261202-r5-manual-anchor-release @ http://127.0.0.1:8055/?v=20261202-r5
+Next: Owner R5 trial → further auth
+```
+
+### T06-B Candidate Freeze #2 交接（2026-12-02；Owner 授權 Freeze／Commit／Push／CI）
+
+```text
+Task ID: T06-B
+Status: CANDIDATE_FREEZE_AUTHORIZED (Commit/Push/CI; no Merge/Closeout/Ind.CR/formal UAT)
+Prior Candidate: 07092b0efb5f3e7fdbfba739ef4a4bca2cd57ca5 / PR #7
+Owner Acceptance: R5 Readiness READY; R5-04/R5-09 Engine evidence accepted; R5-05 Attestation kept
+Contract: SPEC §6.2 Authorized Evolution (Lock/Fill/Demote/Pair) + R5 §14
+Local tools: see TDD_STATUS Candidate Freeze #2 REGRESSION
+Next: Push → CI Head == new Candidate → Owner-auth Ind.CR + fixed UAT → Merge only after Final Acceptance
+```
+
+### T06-B Owner Final Acceptance 交接（2026-12-02；追加；Merge 前）
+
+```text
+Task ID: T06-B
+Status: FINAL_ACCEPTED (V05b/VP-005b PASS; awaiting Merge/master CI/Closeout; NOT CLOSED yet)
+Accepted Product Candidate: 11831aa338e22b42393f8666c19fbd1d1aa77cf2
+PR: #7 OPEN; Candidate CI 46815603226 SUCCESS
+Independent CR: PASS WITH NOTES (ICR-T06B-N1..N5 OPEN/non-blocking; Owner accepted)
+Formal UAT: PASS 13/13
+Owner GUI R5: 8/0/2 retained; R5-04/09 Engine accepted; R5-05 Attestation kept
+Mother V05/VP-005: PENDING
+Next: Docs tip CI → Merge PR #7 → master CI → Closeout → Temp §7 cleanup
+```
 
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）
 
