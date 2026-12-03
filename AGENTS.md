@@ -14,7 +14,8 @@
 | 驗收誠信／四態／anti-gaming | [`docs/AGENT_INTEGRITY.md`](docs/AGENT_INTEGRITY.md) |
 | 待驗證登記 | [`docs/VERIFICATION_PENDING.md`](docs/VERIFICATION_PENDING.md) |
 | 技術債／成熟度 | [`docs/ENGINEERING_BACKLOG.md`](docs/ENGINEERING_BACKLOG.md)、[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) |
-| 備份／產物分類／Temp 生命週期與例行清理 | [`docs/BACKUP_AND_ARTIFACT_POLICY.md`](docs/BACKUP_AND_ARTIFACT_POLICY.md)（§7 方案 B） |
+| 備份／產物分類／Temp Lifecycle 方案 B | [`docs/BACKUP_AND_ARTIFACT_POLICY.md`](docs/BACKUP_AND_ARTIFACT_POLICY.md)（§7 唯一權威） |
+| 風險導向隔離／文件與 SHA 追溯 | [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md) §2.10／§2.11 |
 | 產品需求 | [`docs/prd/PRD.md`](docs/prd/PRD.md) |
 | 技術契約 | [`docs/spec/SPEC.md`](docs/spec/SPEC.md) |
 | 工具與依賴 | `pyproject.toml`／`uv.lock` |
@@ -33,9 +34,9 @@ Cursor Rules（`.cursor/rules/*.mdc`）與 [`BUGBOT.md`](.cursor/BUGBOT.md) 僅�
 6. **禁止**使用無理由的 `Any`、全域 `ignore_missing_imports`、無理由 `type: ignore`／`noqa`、Coverage 排除或 `continue-on-error` 逃避驗收。
 7. **禁止**為滿足規格完整性而強行實作缺乏需求／契約／案例的驗證機制，或製造假性 PASS。
 8. **禁止**未經 Owner 授權擅自啟動 `ENGINEERING_BACKLOG` 中的 DEFERRED 項目。
-9. **禁止**擅自建立其他永久備份根；永久／暫存根由 Owner 指定。**禁止**刪除 Backup／正式 Repository／共用 Cache／他專案；可重建 Temp 之例行清理僅在 Backup Policy §7 條件全滿足時適用 Owner 預授權（方案 B），否則不得刪。
+9. **禁止**擅自建立其他永久備份根；永久／暫存根由 Owner 指定。**禁止**刪除 Backup／正式 Repository／共用 Cache／他專案；可重建 Temp 之例行清理僅在 Backup Policy **§7** 條件全滿足時適用 Owner 預授權（方案 B），否則不得刪。細節見該檔（**不**在本入口重抄 §7 全文）。
 10. **禁止**以自我檢查冒充 Independent CR；禁止新建 Overall PASS 聚合器；禁止盲目全庫替換狀態字串。
-11. 開發前必須閱讀與本次變更相關的權威文件；不得假定未記載的政策。
+11. 開發前必須閱讀與本次變更相關的權威文件；不得假定未記載的政策。通用工程要求以本檔與權威文件為準；任務 Prompt 應**引用**而非重複抄寫完整治理全文。
 12. 缺規則／資料／環境／權限時標 `PENDING` 並登記 [`docs/VERIFICATION_PENDING.md`](docs/VERIFICATION_PENDING.md)；不停止其他可完成工作。
 
 ## 衝突處理

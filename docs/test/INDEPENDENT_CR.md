@@ -360,3 +360,31 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | V05b／VP-005b（工程四態） | **PASS** |
 | 母 V05／VP-005 | **PENDING** |
 | Fixed UAT | **PASS**（≠ 完整產品 UAT／VP-011；≠ 母 V05） |
+
+---
+
+## ENG-GOV-ISO-LIFECYCLE Phase 2 — Template v1.2.0 Adoption（2026-12-03）
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | Baseline `7a4259b…` → Candidate `51ff8f257c7aa0308dfc33e0641e481aab9ff5a1`（十檔治理文件；+170／−44） |
+| Reviewed／Candidate／CI Head | `51ff8f257c7aa0308dfc33e0641e481aab9ff5a1` |
+| Reviewed CI | [47068422559](https://github.com/poyu88/stock_analysis/actions/runs/47068422559) SUCCESS |
+| Adopted Tag／Peeled | `v1.2.0`／`0d854731875fd058874e884b0bc94b7561ef0fcb` |
+| Clean Clone | **235 passed＋1 skipped**；branch cover **86.52%**；成熟工具 exit 0 |
+| Skip | `PRIVATE_FIXTURE_UNAVAILABLE`（私人原型；skip≠PASS；不入 PUBLIC） |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Owner Final Acceptance | **2026-12-03 正式接受** |
+| Evidence | 私人 `20261203_eng_gov_iso_lifecycle_1_2_0_adoption_independent_cr/` |
+| Merge／Closeout | 授權執行中（本節不預填 Merge SHA） |
+
+### Findings（Adoption）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| ICR-ADOPT-N1 | Info | **OPEN／非阻擋** | Freeze 前殘留用語於 Final Acceptance 文件同步；≠ 契約缺陷 |
+| ICR-ADOPT-N2 | Info | **OPEN／非阻擋** | 預期私人 fixture skip；不得冒充 prototype integrity PASS |
+| ICR-ADOPT-N3 | Info | **OPEN／非阻擋** | DEV-ADOPT-N1～N3 維持 OPEN／非阻擋 |
+| ICR-ADOPT-N4 | Info | **OPEN／非阻擋** | Feature CI ≠ Independent CR；本節為獨立證據 |
+
+**阻擋性 Finding：無。** Owner 接受非阻擋 Notes ≠ RESOLVED。
