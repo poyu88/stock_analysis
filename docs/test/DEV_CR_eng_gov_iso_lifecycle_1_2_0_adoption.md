@@ -29,11 +29,11 @@
 
 ### Notes（非阻擋）
 
-| ID | Note |
-|---|---|
-| DEV-ADOPT-N1 | Adoption 尚未 Candidate Freeze／Merge／Closeout；ENG-GOV Phase 2 維持 **IN_PROGRESS** |
-| DEV-ADOPT-N2 | 本機 Quality Gate ≠ 遠端 CI／Independent CR |
-| DEV-ADOPT-N3 | Upstream Windows Temp ICR 個別清理屬 Template Closeout Backup 紀錄；≠ 改寫為 §7 例行 |
+| ID | Note | Status |
+|---|---|---|
+| DEV-ADOPT-N1 | Adoption 流程狀態註記（原 Freeze 前用語）；Merge／Closeout 前 Phase 2 仍未 CLOSED | **OPEN／非阻擋**（Owner 接受；≠ RESOLVED） |
+| DEV-ADOPT-N2 | 本機 Quality Gate ≠ 遠端 CI／Independent CR | **OPEN／非阻擋**（Owner 接受；≠ RESOLVED） |
+| DEV-ADOPT-N3 | Upstream Windows Temp ICR 個別清理屬 Template Closeout Backup 紀錄；≠ 改寫為 §7 例行 | **OPEN／非阻擋**（Owner 接受；≠ RESOLVED） |
 
 ## Quality Gate
 

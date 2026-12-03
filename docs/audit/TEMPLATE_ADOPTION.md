@@ -12,7 +12,10 @@
 | Baseline（本專案） | `7a4259b07dbb9af193fba456aafbeed6d299dec7` |
 | Branch | `docs/eng-gov-iso-lifecycle-1.2.0-adoption` |
 | Mode | 差異採用（非整檔覆蓋）；產品碼／測試／依賴 **未改** |
-| Status | Candidate Freeze／Commit／Push／PR（≠ Merge／Independent CR／Closeout／CLOSED） |
+| Candidate SHA | `51ff8f257c7aa0308dfc33e0641e481aab9ff5a1` |
+| Independent CR | **PASS WITH NOTES**（Owner 接受；Notes OPEN／非阻擋） |
+| Owner Final Acceptance | **2026-12-03 正式接受** |
+| Status | Final Acceptance 已裁示；待 Merge／Closeout（≠ CLOSED） |
 
 ### 採用差異分類（摘要）
 

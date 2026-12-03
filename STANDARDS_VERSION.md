@@ -32,5 +32,8 @@
 | Diff／inheritance record | [`docs/audit/TEMPLATE_ADOPTION.md`](docs/audit/TEMPLATE_ADOPTION.md) |
 | Local Amendment 收斂（2026-12-03） | 2026-11-30 **Isolation Lifecycle Policy B**（§7／§2.10）原為 pin `1.1.0-template` 上之相容增補；上游 Template **v1.2.0** 已納入等價正文。本輪 Adoption **收斂**為單一權威：Backup Policy §7＋Workflow §2.10／§2.11（產品專屬列完整保留）。歷史 amendment 敘述保留於下方，**不再**平行第二權威。 |
 | Historical Local Amendment note（2026-11-30；已收斂） | 曾於 `1.1.0-template` pin 上記錄 Policy B 相容增補；Policy B effective Merge `d022522…`／CI `46357409479`。VP-029 Stage C 歷史清理 **CLOSED**（≠ 本輪 Adoption）。 |
-| ENG-GOV-ISO-LIFECYCLE | 上游 Phase 1 **CLOSED**（Template v1.2.0）；本專案 Phase 2 Adoption **IN_PROGRESS**（Candidate Freeze 授權執行中；≠ Merge／Closeout／CLOSED） |
+| Candidate SHA（Adoption） | `51ff8f257c7aa0308dfc33e0641e481aab9ff5a1`（PR [#8](https://github.com/poyu88/stock_analysis/pull/8)；Feature CI `47068422559` SUCCESS） |
+| Independent CR | **PASS WITH NOTES**（Owner 2026-12-03 接受；私人 fixture 預期 skip；Notes 維持 OPEN／非阻擋 ≠ RESOLVED） |
+| Owner Final Acceptance | **2026-12-03 正式接受** Template v1.2.0 Adoption（Merge／Closeout SHA 於完成後追加，不得預填） |
+| ENG-GOV-ISO-LIFECYCLE | 上游 Phase 1 **CLOSED**；本專案 Phase 2 Adoption：**Owner Final Acceptance 已裁示**（待 Merge／master CI／Closeout；≠ CLOSED） |
 | Policy B／§7.3 | 八項安全條件維持等價、**未降低**；產品契約／固定行情／私人原型／T06 驗收歷史完整保留 |

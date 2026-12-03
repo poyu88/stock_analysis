@@ -1,12 +1,20 @@
 # Changelog
 
-## Governance — 2026-12-03（Template v1.2.0 Adoption；NOT_COMMITTED）
+## Governance — 2026-12-03（Template v1.2.0 Adoption；Owner Final Acceptance）
+
+### Owner Final Acceptance（追加）
+
+- Owner 正式接受 Independent CR **PASS WITH NOTES**、私人 fixture 預期 skip，以及 DEV-ADOPT-N1～N3／ICR-ADOPT-N1～N4（均維持 **OPEN／非阻擋**；≠ RESOLVED）。  
+- 正式接受 Template **v1.2.0** Adoption；Candidate `51ff8f257c7aa0308dfc33e0641e481aab9ff5a1`；PR [#8](https://github.com/poyu88/stock_analysis/pull/8)；Feature CI `47068422559` SUCCESS。  
+- Merge／master CI／Closeout：本節追加時尚 **PENDING**（授權執行後另記；不得預填 Merge／Closeout SHA）。
+
+### 治理內容
 
 - 採用上游 `python-engineering-template` Tag **`v1.2.0`**／peeled SHA `0d854731875fd058874e884b0bc94b7561ef0fcb`（Standards `1.2.0-template`）。  
 - 差異採用：對齊 Backup Policy §7 授權分層／容量誠實、Workflow §2.10／§2.11 補強、AGENTS 指針；**不**重寫產品契約。  
 - Local Amendment（2026-11-30 Policy B）收斂為單一權威；§7.3 八項條件等價未降低。  
 - 產品狀態維持：T01～T06-B CLOSED；V05b／VP-005b PASS；母 V05／VP-005 PENDING；VP-029 CLOSED；T06-C 未開工。  
-- ENG-GOV-ISO-LIFECYCLE Phase 2：**IN_PROGRESS**（≠ Freeze／Merge／Closeout／CLOSED）。
+- ENG-GOV-ISO-LIFECYCLE Phase 2：Final Acceptance 已裁示；Closeout 前維持 **未 CLOSED**。
 
 ## 0.1.0.dev0 — 2026-11-29（T01 Closeout／Initial Commit）
 

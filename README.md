@@ -8,7 +8,7 @@
 |---|---|
 | Project | `stock_analysis` |
 | Package version | `0.1.0.dev0`（T01 bootstrap） |
-| Governance | [`STANDARDS_VERSION.md`](STANDARDS_VERSION.md) → `1.2.0-template`（Adoption 進行中） |
+| Governance | [`STANDARDS_VERSION.md`](STANDARDS_VERSION.md) → `1.2.0-template`（Owner Final Acceptance；待 Merge／Closeout） |
 | Template Commit | `0d854731875fd058874e884b0bc94b7561ef0fcb`（tag `v1.2.0` peeled；≠ Tag Object） |
 | Python | **3.11** |
 | Package manager | **uv** |

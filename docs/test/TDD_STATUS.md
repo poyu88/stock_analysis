@@ -8,14 +8,17 @@
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **IN_PROGRESS**（治理 Adoption；≠ 產品任務；≠ CLOSED） |
+| 任務狀態 | **Owner Final Acceptance**（治理 Adoption；待 Merge／Closeout；≠ CLOSED） |
 | Baseline | `7a4259b07dbb9af193fba456aafbeed6d299dec7` |
 | Branch | `docs/eng-gov-iso-lifecycle-1.2.0-adoption` |
+| Candidate SHA | `51ff8f257c7aa0308dfc33e0641e481aab9ff5a1` |
 | Adopted Tag／SHA | `v1.2.0`／`0d854731875fd058874e884b0bc94b7561ef0fcb` |
 | 範圍 | 文件-only；無 RED／GREEN 產品碼 |
-| Development CR | `DEV_CR_eng_gov_iso_lifecycle_1_2_0_adoption.md`：**PASS WITH NOTES** |
-| Quality Gate（本機） | ruff／format／mypy／pytest 皆 exit **0**；**236 passed**；cover **86.52%** |
-| Commit | Candidate Freeze 授權執行（SHA 見 Freeze／PR 報告；本列不預填） |
+| Development CR | `DEV_CR_eng_gov_iso_lifecycle_1_2_0_adoption.md`：**PASS WITH NOTES**（N1～N3 OPEN／非阻擋） |
+| Independent CR | **PASS WITH NOTES**（ICR-ADOPT-N1～N4 OPEN／非阻擋；Clean Clone 235＋1 skipped） |
+| Feature CI | Run `47068422559` SUCCESS（`headSha`＝Candidate） |
+| Quality Gate（本機 Freeze） | ruff／format／mypy／pytest 皆 exit **0**；**236 passed**；cover **86.52%** |
+| Merge／Closeout | **PENDING**（本表不預填 Merge／Closeout SHA） |
 
 ---
 
