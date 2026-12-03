@@ -115,8 +115,8 @@ UAT 路徑見 §2.8 與 [`test/templates/UAT_TEMPLATE.md`](test/templates/UAT_TE
 - Worktree／Clean Clone／Temp **≠** OS 安全沙箱。  
 - **禁止**未授權讀寫正式／敏感生產資料庫或正式資料路徑；**禁止**未授權對正式 DB 執行 Migration。  
 - 驗收前檢查：外部路徑、環境變數、私人測資、獨立 venv、DB／產出路徑是否隔離。  
-- 空間成本主要常在 `.venv`：優先用共用 uv Cache＋驗後依 Backup Policy 清理 Temp；**不得**為省少量原始碼而降低正式 CR／UAT 範圍，或增加無益複雜度。  
-- 邏輯目錄大小加總（尤 hardlink）**≠** 可釋放實際磁碟空間。  
+- 空間成本主要常在 `.venv`：優先用共用 uv Cache＋驗後依 Backup Policy §7 清理 Temp；**不得**為省少量原始碼而降低正式 CR／UAT 範圍或獨立性，或增加無益複雜度。  
+- 邏輯目錄大小加總（尤 hardlink）**≠** 可釋放實際磁碟空間（見 Backup Policy §7.4）。  
 - 缺環境或權限 → 相關項 **`PENDING`**（[`VERIFICATION_PENDING.md`](VERIFICATION_PENDING.md)）；不停止其他可完成工作。  
 - 局部驗證 **不得**冒充完整 Regression、Independent CR 或正式 UAT。
 
@@ -130,11 +130,16 @@ UAT 路徑見 §2.8 與 [`test/templates/UAT_TEMPLATE.md`](test/templates/UAT_TE
 4. **版本識別（用語）**｜適用時點：
    - **Implementation SHA**：實作（含必要修復）已落地之 Commit。
    - **Reviewed SHA**：Independent CR／Owner 明確指定之受審 Commit。
-   - **Candidate HEAD**：準備送審／開 PR／正式驗收之分支 tip（可含後續文件 Closeout）。
+   - **Candidate HEAD**／**Candidate SHA**：準備送審／開 PR／正式驗收之分支 tip（可含後續文件 Closeout tip；須與受驗產品 Candidate 區分）。
    - **CI Head SHA**：遠端 CI 實際建置之 `headSha`（須與 Candidate／PR Head 核對）。
    - **Merge SHA**：合併進預設分支後之 Merge Commit。
-5. **正式驗收追溯**：Independent CR／UAT／產品驗收證據須能指向實際受驗版本（通常為 Candidate／Reviewed／CI Head）；本機通過或 Development CR **≠** 上述正式驗收完成。
+   - **Final master／Closeout SHA**（適用時）：Closeout 文件同步後之 master tip（≠ 自動等於受驗產品 Candidate）。
+5. **正式驗收追溯**：Independent CR／UAT／產品驗收證據須能指向實際受驗版本（通常為 Candidate／Reviewed／CI Head）；本機通過或 Development CR **≠** 上述正式驗收完成。不得將不同 Candidate 的驗證結果混用。
 6. **避免自指循環**：文件**不得**要求在「即將建立的同一 Commit」內容中預填該 Commit 自身 SHA。可先記錄既有 Implementation／Reviewed SHA，Candidate／Closeout SHA 於 Commit 完成後以 PR、後續附記或報告登錄（同類原則見 T01 對 content-hash 循環之處理）。
+7. **文件-only tip**：相對已受驗產品 Candidate 之 diff 應可證明僅含授權文件／追溯差異；不得夾帶未審查產品變更。
+
+任務規劃宜以**具獨立交付價值、可獨立驗收**的範圍拆分；完成必要驗收後**適時 Closeout**，再依 Backup Policy §7 清理可重建 Temp。  
+**禁止**為釋放硬碟而提前宣告 CLOSED；**不**強制固定每日／每週 Closeout 次數。
 
 ---
 
@@ -154,6 +159,7 @@ UAT 路徑見 §2.8 與 [`test/templates/UAT_TEMPLATE.md`](test/templates/UAT_TE
 | 自行建立 Git Tag／冒充 Independent CR | **禁止** | Owner 明確授權（CR 另指派） |
 | 刪除 Backup／Project／uv Cache／他專案 | **禁止** | Owner 明示授權（無預授權） |
 | 例行清理可重建 Temp | **禁止**（預設） | 僅當 [`BACKUP_AND_ARTIFACT_POLICY.md`](BACKUP_AND_ARTIFACT_POLICY.md) §7 條件**全部**滿足（方案 B 預授權） |
+| 清理 Backup／歷史 Temp／他專案 | **禁止** | Owner 明示授權（歷史 Temp 須清單授權） |
 
 ---
 
@@ -178,6 +184,7 @@ UAT 路徑見 §2.8 與 [`test/templates/UAT_TEMPLATE.md`](test/templates/UAT_TE
 7. [ ] `TDD_STATUS.md` 已更新真實結果
 8. [ ] 無法完成的驗證已寫入 `VERIFICATION_PENDING.md`
 9. [ ] 使用者授權後才 Commit／Push／PR／Merge
+10. [ ] **Temp Cleanup**（Closeout／Completion 適用時）：已依 Backup Policy §7 完成例行清理，或標 **`N/A`** 並說明原因（例如任務未 CLOSED、證據未封存、非本輪自建 Temp）
 
 ---
 

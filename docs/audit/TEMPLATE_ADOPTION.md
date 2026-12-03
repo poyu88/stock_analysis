@@ -1,4 +1,32 @@
-# 母版導入與文件對齊（T01 實作紀錄）
+# 母版導入與文件對齊
+
+## 2026-12-03 — Template v1.2.0 Adoption（ENG-GOV-ISO-LIFECYCLE Phase 2）
+
+| 欄位 | 值 |
+|---|---|
+| Template Repository | `https://github.com/poyu88/python-engineering-template` |
+| Adopted Tag | `v1.2.0` |
+| Adopted Commit SHA（peeled） | `0d854731875fd058874e884b0bc94b7561ef0fcb` |
+| Tag Object SHA | `65439ceea65f7e04d3af849b4836564874465bd2`（≠ Adopted Commit） |
+| Standards Version | `1.2.0-template` |
+| Baseline（本專案） | `7a4259b07dbb9af193fba456aafbeed6d299dec7` |
+| Branch | `docs/eng-gov-iso-lifecycle-1.2.0-adoption` |
+| Mode | 差異採用（非整檔覆蓋）；產品碼／測試／依賴 **未改** |
+| Status | Candidate Freeze／Commit／Push／PR（≠ Merge／Independent CR／Closeout／CLOSED） |
+
+### 採用差異分類（摘要）
+
+| 類 | 項目 | 處置 |
+|---|---|---|
+| A 已等價 | §7.3 八項；產品契約／T06 歷史／VP-029；`STANDARDS_ALIGNMENT` | NO CHANGE REQUIRED |
+| B 上游新增且適用 | §7.1 授權分層表、§7.4 容量誠實、§2.11 Closeout／文件-only tip、檢查表 Temp Cleanup、AGENTS §2.10／§2.11 指針 | 最小同步 |
+| C 產品專屬 | 固定行情 UAT 列、Stage C／VP-029 敘述、PRD／SPEC／Validation | 完整保留 |
+| D Local Amendment | 2026-11-30 Policy B on `1.1.0-template` | 收斂為 1.2.0 單一權威；歷史註記保留 |
+| E 衝突 | — | 無；未 STOP |
+
+---
+
+## T01 實作紀錄（歷史；1.1.0-template）
 
 - Template Repository：`https://github.com/poyu88/python-engineering-template`
 - Template Commit SHA：`9bb9cb2a8bb4689533c4b1a3cbf517f2af1fb704`

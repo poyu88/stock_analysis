@@ -173,11 +173,12 @@
 | 欄位 | 內容 |
 |---|---|
 | Source Finding | stock_analysis Owner 2026-11-30 Stage B（方案 B Temp 例行清理預授權＋風險導向隔離矩陣） |
-| Description | 將 consumering 專案已採用之 Temp 生命週期／例行清理預授權條件、安全防護、清理紀錄位置，以及 Final CR＝Clean／shallow＋完整必要範圍、獨立 `.venv`＋可共用 uv Cache 等治理增補，移植回上游 `python-engineering-template` |
-| Reason for Deferral／Proposed | 本輪**明確不修改**上游 Template；僅 consumering 專案文件增補並 pin `1.1.0-template` |
-| Current Risk | 新專案若僅繼承舊 Template 文案，可能仍預設「逐次刪除授權」或過重／過輕隔離，導致 Temp／`.venv` 累積或驗收冒充 |
-| Interim Control | stock_analysis：`BACKUP_AND_ARTIFACT_POLICY` §7、`DEVELOPMENT_WORKFLOW` §2.10、`STANDARDS_VERSION` amendment note |
-| Required Preconditions | Owner 授權啟動 Template 移植；對齊 Template Standards Version 升級策略（patch／minor）與相容性說明 |
-| Future Acceptance | Template 含單一權威 Temp 生命週期政策＋引用式 Workflow／Independent CR／TDD 指針；歷史 Temp 首次清理仍需清單授權；禁止路徑越界刪除 |
-| Status | **PROPOSED**（非本輪啟動授權） |
-| Owner Decision | 2026-11-30 列後續可移植治理改善；本輪不改 Template |
+| Description | 將 consumering 專案已採用之 Temp 生命週期／例行清理預授權條件、安全防護、清理紀錄位置，以及 Final CR＝Clean／shallow＋完整必要範圍、獨立 `.venv`＋可共用 uv Cache 等治理增補，移植回上游 `python-engineering-template`；再由 consuming project 採用 v1.2.0 |
+| Phase 1（Upstream） | Template **v1.2.0** 已正式發布（peeled `0d854731…`）；Upstream Evolution **CLOSED** |
+| Phase 2（本專案 Adoption） | 最小差異採用 `1.2.0-template`／Tag `v1.2.0`；Local Amendment 收斂為單一權威；**尚未** Candidate Freeze／Merge／Closeout |
+| Current Risk | Adoption 未 Merge 前，文件仍可能短暫並存舊 pin 敘述；以本分支 STANDARDS／TEMPLATE_ADOPTION 為準 |
+| Interim Control | 本分支更新 `STANDARDS_VERSION`、`BACKUP_AND_ARTIFACT_POLICY` §7、`DEVELOPMENT_WORKFLOW` §2.10／§2.11、`AGENTS.md` 指針 |
+| Required Preconditions | Owner Review → Candidate Freeze／Commit／Push／PR／CI → Independent CR（另授）→ Merge／Closeout（另授） |
+| Future Acceptance | Adopted Tag／peeled SHA 正確；§7.3 未降低；產品驗收狀態完整保留；Adoption Closeout 後本項可 CLOSED |
+| Status | **IN_PROGRESS**（Phase 2 Adoption；≠ CLOSED） |
+| Owner Decision | 2026-12-03 授權 Phase 2 stock_analysis Adoption；trading_report Adoption／EB-TR-001 維持 DEFERRED；不啟動 T06-C |

@@ -1,5 +1,13 @@
 # Changelog
 
+## Governance — 2026-12-03（Template v1.2.0 Adoption；NOT_COMMITTED）
+
+- 採用上游 `python-engineering-template` Tag **`v1.2.0`**／peeled SHA `0d854731875fd058874e884b0bc94b7561ef0fcb`（Standards `1.2.0-template`）。  
+- 差異採用：對齊 Backup Policy §7 授權分層／容量誠實、Workflow §2.10／§2.11 補強、AGENTS 指針；**不**重寫產品契約。  
+- Local Amendment（2026-11-30 Policy B）收斂為單一權威；§7.3 八項條件等價未降低。  
+- 產品狀態維持：T01～T06-B CLOSED；V05b／VP-005b PASS；母 V05／VP-005 PENDING；VP-029 CLOSED；T06-C 未開工。  
+- ENG-GOV-ISO-LIFECYCLE Phase 2：**IN_PROGRESS**（≠ Freeze／Merge／Closeout／CLOSED）。
+
 ## 0.1.0.dev0 — 2026-11-29（T01 Closeout／Initial Commit）
 
 - 自工程母版 `python-engineering-template@9bb9cb2a8bb4689533c4b1a3cbf517f2af1fb704`（`1.1.0-template`／tag `v1.1.0`）建立獨立專案 `stock_analysis`。
