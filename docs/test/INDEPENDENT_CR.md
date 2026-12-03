@@ -376,7 +376,8 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | Independent CR Verdict | **PASS WITH NOTES** |
 | Owner Final Acceptance | **2026-12-03 正式接受** |
 | Evidence | 私人 `20261203_eng_gov_iso_lifecycle_1_2_0_adoption_independent_cr/` |
-| Merge／Closeout | 授權執行中（本節不預填 Merge SHA） |
+| Merge | PR #8 MERGED；Merge SHA `58f05dc08bb44680fe26b42ff7a496f2d695a903`；master CI [47069874264](https://github.com/poyu88/stock_analysis/actions/runs/47069874264) SUCCESS |
+| Closeout | ENG-GOV Phase 2 **CLOSED**；Notes 維持 OPEN／非阻擋 |
 
 ### Findings（Adoption）
 

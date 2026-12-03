@@ -2,11 +2,18 @@
 
 ## Governance — 2026-12-03（Template v1.2.0 Adoption；Owner Final Acceptance）
 
-### Owner Final Acceptance（追加）
+### Merge／Closeout（追加）
+
+- PR [#8](https://github.com/poyu88/stock_analysis/pull/8) **MERGED**；Merge Commit `58f05dc08bb44680fe26b42ff7a496f2d695a903`。  
+- master CI Run [`47069874264`](https://github.com/poyu88/stock_analysis/actions/runs/47069874264) **SUCCESS**（`headSha`＝Merge）。  
+- Final Acceptance tip：`e5ddb86f3d6d0a5221277e69a83a75ed4c1eb951`（CI `47069760998` SUCCESS）。  
+- ENG-GOV-ISO-LIFECYCLE Phase 2：**CLOSED**。trading_report Adoption／EB-TR-001 維持 **DEFERRED**。  
+- 本節為 Closeout 紀錄性同步；**不得**預填本 Closeout tip 自身 SHA。
+
+### Owner Final Acceptance
 
 - Owner 正式接受 Independent CR **PASS WITH NOTES**、私人 fixture 預期 skip，以及 DEV-ADOPT-N1～N3／ICR-ADOPT-N1～N4（均維持 **OPEN／非阻擋**；≠ RESOLVED）。  
-- 正式接受 Template **v1.2.0** Adoption；Candidate `51ff8f257c7aa0308dfc33e0641e481aab9ff5a1`；PR [#8](https://github.com/poyu88/stock_analysis/pull/8)；Feature CI `47068422559` SUCCESS。  
-- Merge／master CI／Closeout：本節追加時尚 **PENDING**（授權執行後另記；不得預填 Merge／Closeout SHA）。
+- 正式接受 Template **v1.2.0** Adoption；Candidate `51ff8f257c7aa0308dfc33e0641e481aab9ff5a1`；Feature CI `47068422559` SUCCESS。
 
 ### 治理內容
 

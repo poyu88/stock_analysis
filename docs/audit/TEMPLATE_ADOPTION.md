@@ -13,9 +13,11 @@
 | Branch | `docs/eng-gov-iso-lifecycle-1.2.0-adoption` |
 | Mode | 差異採用（非整檔覆蓋）；產品碼／測試／依賴 **未改** |
 | Candidate SHA | `51ff8f257c7aa0308dfc33e0641e481aab9ff5a1` |
+| Final Acceptance tip | `e5ddb86f3d6d0a5221277e69a83a75ed4c1eb951` |
+| Merge SHA | `58f05dc08bb44680fe26b42ff7a496f2d695a903` |
 | Independent CR | **PASS WITH NOTES**（Owner 接受；Notes OPEN／非阻擋） |
 | Owner Final Acceptance | **2026-12-03 正式接受** |
-| Status | Final Acceptance 已裁示；待 Merge／Closeout（≠ CLOSED） |
+| Status | **CLOSED**（Merge／master CI／Closeout 完成；Closeout tip 自身 SHA 不預填） |
 
 ### 採用差異分類（摘要）
 
