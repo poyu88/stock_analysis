@@ -222,18 +222,26 @@
 - Base master：`27e2e2d…`；Branch：`feature/t07-session-undo`。
 - Owner 裁示要點：RECONFIGURE 清人工態重算；RESET 可 Undo 且不清空 stack；整包快照；無 Redo／無 DB。
 
-### T07 Owner Final Acceptance 紀錄（2026-12-04；追加；Merge 前）
+### T07 Owner Final Acceptance 紀錄（2026-12-04；追加；歷史）
 
-- 狀態：**FINAL_ACCEPTED**（≠ Closeout CLOSED）。
+- 狀態：**FINAL_ACCEPTED**（歷史；見下方 Merge／Closeout）。
 - Accepted Product Candidate：`3a9a875ae05028e6f6babdecfa4431b8180d7aa5`。
 - Independent CR：**PASS WITH NOTES**（N1–N3 CLEARED；N4–N6 OPEN／非阻擋）。
 - Formal UAT：**PASS**（16 PASS／0 FAIL／0 SKIP；FIXED_MARKET／SYNTHETIC／PRIVATE_FIXTURE／ENV）。
 - Feature CI：Run `47326986778` SUCCESS。
 - 私人 Fixture：UAT-PF 已補足 Clean Clone `PRIVATE_FIXTURE_UNAVAILABLE` skip 缺口。
 - V06／VP-005d：**PASS**。
-- 母 V05／VP-005：**PENDING**（V07／圖表同 revision 未完成）。
-- Merge：**本輪授權**；Closeout／集中 Temp 清理：**未授權**。
-- Owner GUI 正式驗收：留待正式 GUI。
+- 母 V05／VP-005：**PENDING**。
+
+### T07 Merge／Closeout 紀錄（2026-12-04；追加）
+
+- 狀態：**CLOSED**。
+- Merge SHA：`8de6fcb269c712bd64921898569dea21cf6aa666`；PR #10 MERGED。
+- master CI：Run `47330528536` SUCCESS（`headSha`＝Merge SHA）。
+- Feature tip（Final Acceptance docs）：`8fa336ea77db97a950105bc4d884cd72e1619ec4`；CI `47330436613` SUCCESS。
+- V06／VP-005d：**PASS**；母 V05／VP-005：**PENDING**。
+- Owner GUI 正式驗收：留待正式 GUI；本輪不製臨時互動工具。
+- Closeout tip：見本 Commit 完成後之 master tip（私人 MERGE_CLOSEOUT；不預填自指 SHA）。
 
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 

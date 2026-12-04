@@ -419,8 +419,8 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | Owner Acceptance | **2026-12-04 正式接受** |
 | Formal UAT | 固定行情 **PASS**（16 PASS／0 FAIL／0 SKIP；2330.TW 1y） |
 | Evidence | 私人 `20261204_t07_independent_cr/`；`20261204_t07_formal_uat/` |
-| Merge | 本輪授權（見 Merge 後追加）；Closeout 未授權 |
-| V06／VP-005d | **PASS**；母 V05／VP-005 **PENDING** |
+| Merge | PR #10 MERGED；Merge SHA `8de6fcb269c712bd64921898569dea21cf6aa666`；master CI [47330528536](https://github.com/poyu88/stock_analysis/actions/runs/47330528536) SUCCESS |
+| Closeout | T07 **CLOSED**；V06／VP-005d **PASS**；母 V05／VP-005 **PENDING** |
 
 ### Findings（T07）
 

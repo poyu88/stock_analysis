@@ -4,7 +4,7 @@
 - 對應需求：FR-05
 - 前置依賴：T04,T05（CLOSED）
 - 驗收矩陣：V05（母項 **PENDING**）；子項 V05a **PASS**；V05b **PASS**；V05c **PASS**；相鄰 V06 **PASS**
-- 決策：D03 分項——`D03-T06-A`／`D03-T06-B`／`D03-T06-C` 已核准並落地（CLOSED）。**D03-T07** FA／V06 PASS（SPEC §6.4；Closeout 另授）。母整合仍待 V07 驗收落地。
+- 決策：D03 分項——`D03-T06-A`／`D03-T06-B`／`D03-T06-C` 已核准並落地（CLOSED）。**D03-T07 CLOSED**（SPEC §6.4；V06／VP-005d PASS；Merge `8de6fcb…`）。母整合仍待 V07 驗收落地。
 - **不立 T06-D**（不預建 MOVE／REPLACE schema）。
 
 ## 子任務
