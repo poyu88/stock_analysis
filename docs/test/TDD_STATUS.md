@@ -4,6 +4,86 @@
 
 ---
 
+## T06-C Owner Final Acceptance（2026-12-04；docs-only；PR #9）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **FINAL_ACCEPTED**（≠ Closeout CLOSED） |
+| Accepted Product Candidate | `e4255b120ff617b310c8087bcf787de69ce85026` |
+| Candidate CI | Run `47300366387` SUCCESS |
+| Independent CR | **PASS WITH NOTES**（N2 CLEARED） |
+| Formal UAT | **PASS**（16／0／1） |
+| V05c／VP-005c | **PASS** |
+| 母 V05／VP-005 | **PENDING** |
+| 本輪變更 | **僅**驗收／任務文件；產品碼／Frozen 契約不變 |
+| Merge／Closeout | Merge **本輪授權**；Closeout **另授** |
+
+---
+
+## T06-C N2 Golden Completion（2026-12-04；test-only；PR #9）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **N2_GOLDEN_LOCAL**（Owner 接受 ICR PASS WITH NOTES；補 EV-PARAM／EV-C06；≠ V05c PASS） |
+| Baseline Candidate | `ddfbeadd5197a4d15dde097cc9acad2189686399` |
+| Branch | `feature/t06c-exceptional-volatility` |
+| 契約 | SPEC §6.3／VALIDATION V05c；ICR-T06C-N2 |
+| 範圍 | **僅** `tests/test_pivot_t06c.py`＋本狀態；**未**改產品碼／Frozen 契約 |
+| RED／GREEN | 行為已由 ICR 探針確認；新增 Golden **首跑即綠**（鎖定既有行為；**未虛構 RED**） |
+| 新增案例 | `test_ev_param_relative_only_*`；`test_ev_param_median_zero_*`；`test_ev_param_no_previous_close_*`；`test_ev_param_absolute_threshold_*`；`test_ev_c06_no_prior_*`；`test_ev_c06_prior_low_*`；`test_ev_c06_remove_prior_*` |
+| REGRESSION | ruff／format／mypy exit 0；**252 passed**；branch cover **86.65%** |
+| V05c／VP-005c | **PENDING** |
+| 母 V05／VP-005 | **PENDING** |
+| UAT／Merge | **未授權** |
+
+### REGRESSION 命令紀錄（本機）
+
+```text
+uv sync --locked --dev          → exit 0
+uv run --locked ruff check .    → exit 0
+uv run --locked ruff format --check . → exit 0
+uv run --locked mypy            → exit 0
+uv run --locked pytest -q       → exit 0；252 passed；cover 86.65%
+```
+
+---
+
+## T06-C Implementation／TDD（2026-12-04；Feature Branch；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（D03-T06-C Frozen；≠ V05c PASS） |
+| Baseline Freeze tip | `b3dfbfe3835833d42126e09ff8d91d52e163c36b` |
+| Branch | `feature/t06c-exceptional-volatility` |
+| 契約 | SPEC §6.3 |
+| RED／GREEN | `tests/test_pivot_t06c.py`（死結／Pair／R2／EV／禁同棒 FILL／C07） |
+| REGRESSION | ruff／format／mypy exit 0；**245 passed**；branch cover **86.05%** |
+| V05c／VP-005c | **PENDING**（本機合成 ≠ 正式 PASS） |
+| 母 V05／VP-005 | **PENDING** |
+| Push／PR／UAT | **未授權** |
+
+### REGRESSION 命令紀錄（本機）
+
+```text
+uv sync --locked --dev          → exit 0
+uv run --locked ruff check .    → exit 0
+uv run --locked ruff format --check . → exit 0
+uv run --locked mypy            → exit 0
+uv run --locked pytest -q       → exit 0；245 passed；cover 86.05%
+```
+
+---
+
+## T06-C Final Contract Freeze（2026-12-04；文件-only；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **D03-T06-C FROZEN**（其後已進入實作；見上節） |
+| Baseline | `72b5a5b5f621676e870b4183903b59af0e882532` |
+| Freeze Commit | `b3dfbfe3835833d42126e09ff8d91d52e163c36b` |
+
+---
+
 ## ENG-GOV-ISO-LIFECYCLE Phase 2 — Template v1.2.0 Adoption（2026-12-03）
 
 | 項目 | 值 |

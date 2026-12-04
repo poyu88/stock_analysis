@@ -59,6 +59,7 @@ class EditOperation(StrEnum):
     """Manual edit command operations (structure only; engines are later tasks)."""
 
     ADD = "ADD"
+    PAIR_ADD = "PAIR_ADD"
     REMOVE = "REMOVE"
     LOCK = "LOCK"
     UNLOCK = "UNLOCK"
@@ -659,6 +660,36 @@ class EditCommand:
                 raise DomainError(
                     code="INVALID_STRUCTURE",
                     message="ADD must not set pair_pivot_id",
+                    affected=("pair_pivot_id",),
+                    retryable=False,
+                )
+        elif operation is EditOperation.PAIR_ADD:
+            if self.date is None:
+                raise DomainError(
+                    code="INVALID_STRUCTURE",
+                    message="PAIR_ADD requires date",
+                    affected=("date",),
+                    retryable=False,
+                )
+            _require_date(self.date, "date")
+            if self.type is not None:
+                raise DomainError(
+                    code="INVALID_STRUCTURE",
+                    message="PAIR_ADD must not set type (implies HIGH and LOW)",
+                    affected=("type",),
+                    retryable=False,
+                )
+            if self.pivot_id is not None:
+                raise DomainError(
+                    code="INVALID_STRUCTURE",
+                    message="PAIR_ADD must not set pivot_id",
+                    affected=("pivot_id",),
+                    retryable=False,
+                )
+            if self.pair_pivot_id is not None:
+                raise DomainError(
+                    code="INVALID_STRUCTURE",
+                    message="PAIR_ADD must not set pair_pivot_id",
                     affected=("pair_pivot_id",),
                     retryable=False,
                 )

@@ -20,6 +20,7 @@ from app.domain.models import (
     PivotType,
     Session,
 )
+from app.editing.ev import is_ev_qualified
 from app.editing.reconcile import (
     make_tombstone_key,
     reconcile_effective_pivots,
@@ -199,7 +200,7 @@ def _format_blocked_keys(
 
 
 def apply_edit(session: Session, command: EditCommand, snapshot: MarketSnapshot) -> EditResult:
-    """Validate and produce an immutable edit *candidate* (T06-B).
+    """Validate and produce an immutable edit *candidate* (T06-B / T06-C).
 
     Does **not** perform formal session commit, history push, or undo (T07).
     """
@@ -221,6 +222,7 @@ def apply_edit(session: Session, command: EditCommand, snapshot: MarketSnapshot)
 
     supported = {
         EditOperation.ADD,
+        EditOperation.PAIR_ADD,
         EditOperation.REMOVE,
         EditOperation.LOCK,
         EditOperation.UNLOCK,
@@ -229,7 +231,7 @@ def apply_edit(session: Session, command: EditCommand, snapshot: MarketSnapshot)
     if command.operation not in supported:
         return _error(
             "UNSUPPORTED_OPERATION",
-            f"operation {command.operation.value} is not supported in T06-B; "
+            f"operation {command.operation.value} is not supported in T06 editing; "
             "this edit was not applied",
             "operation",
         )
@@ -281,6 +283,8 @@ def apply_edit(session: Session, command: EditCommand, snapshot: MarketSnapshot)
 
     if command.operation is EditOperation.ADD:
         return _apply_add(session, command, snapshot, series_id=expected_series)
+    if command.operation is EditOperation.PAIR_ADD:
+        return _apply_pair_add(session, command, snapshot, series_id=expected_series)
     if command.operation is EditOperation.REMOVE:
         if command.pair_pivot_id is not None:
             return _apply_pair_remove(session, command, snapshot, series_id=expected_series)
@@ -288,6 +292,22 @@ def apply_edit(session: Session, command: EditCommand, snapshot: MarketSnapshot)
     if command.operation is EditOperation.DEMOTE:
         return _apply_demote(session, command, snapshot, series_id=expected_series)
     return _apply_lock_unlock(session, command, snapshot, series_id=expected_series)
+
+
+def _is_original_auto_key(
+    session: Session,
+    *,
+    series_id: str,
+    day: date,
+    pivot_type: PivotType | None,
+) -> bool:
+    """Return True when ``(day, type)`` exists on the immutable auto set (R2)."""
+    if pivot_type is None:
+        return False
+    return any(
+        pivot.series_id == series_id and pivot.date == day and pivot.type is pivot_type
+        for pivot in session.auto_pivots
+    )
 
 
 def _apply_add(
@@ -331,14 +351,22 @@ def _apply_add(
         None,
     )
     if opposite is not None:
-        return _conflict(
-            "SAME_BAR_OPPOSITE_TYPE",
-            "the same trading bar already has the opposite pivot type "
-            f"({opposite.type.value}); same-bar HIGH and LOW together are not "
-            "supported; this edit was not applied and the analysis is unchanged",
-            "date",
-            "type",
+        restoring_auto = _is_original_auto_key(
+            session,
+            series_id=series_id,
+            day=command.date,
+            pivot_type=command.type,
         )
+        if not restoring_auto and not is_ev_qualified(snapshot, command.date):
+            return _conflict(
+                "SAME_BAR_OPPOSITE_TYPE",
+                "the same trading bar already has the opposite pivot type "
+                f"({opposite.type.value}); exceptional-volatility qualification "
+                "is required to create a new same-bar dual manually; this edit "
+                "was not applied and the analysis is unchanged",
+                "date",
+                "type",
+            )
 
     existing = next(
         (pivot for pivot in current if pivot.date == command.date and pivot.type is command.type),
@@ -437,6 +465,179 @@ def _apply_add(
         status=EditResultStatus.SUCCESS,
         code="OK",
         message=message,
+        affected=("effective_pivots", "edit_events", "revision", "fill_eligibility"),
+        session=_candidate_session(
+            session,
+            events=candidate_events,
+            tombstones=candidate_tombstones,
+            effective=effective,
+            unlocked_keys=unlocked,
+            locked_keys=locked,
+            fill_eligibility=fill_elig,
+        ),
+    )
+
+
+def _apply_pair_add(
+    session: Session,
+    command: EditCommand,
+    snapshot: MarketSnapshot,
+    *,
+    series_id: str,
+) -> EditResult:
+    """Explicit same-bar HIGH+LOW atomic ADD (SPEC §6.3 Pair ADD)."""
+    if command.date is None:
+        return _error("INVALID_STRUCTURE", "PAIR_ADD requires date", "date")
+    if command.type is not None:
+        return _error(
+            "INVALID_STRUCTURE",
+            "PAIR_ADD must not set type",
+            "type",
+        )
+
+    if command.date not in {bar.date for bar in snapshot.bars}:
+        return _error(
+            "INVALID_DATE",
+            "PAIR_ADD date is not present in snapshot bars; this edit was not applied",
+            "date",
+        )
+
+    current, current_conflict, _blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=session.edit_events,
+        tombstones=session.tombstones,
+    )
+    if current_conflict is not None:
+        return _conflict(
+            current_conflict,
+            f"current effective sequence is inconsistent ({current_conflict}); "
+            "this edit was not applied",
+            "effective_pivots",
+        )
+
+    for pivot_type in (PivotType.HIGH, PivotType.LOW):
+        existing = next(
+            (pivot for pivot in current if pivot.date == command.date and pivot.type is pivot_type),
+            None,
+        )
+        if (
+            existing is not None
+            and existing.source is PivotSource.MANUAL
+            and existing.status is PivotStatus.MANUAL
+        ):
+            return _conflict(
+                "SAME_BAR_OPPOSITE_TYPE",
+                "PAIR_ADD requires two new direct MANUAL targets; "
+                f"{pivot_type.value} is already MANUAL on this bar; "
+                "this edit was not applied and the analysis is unchanged",
+                "date",
+            )
+
+    if not is_ev_qualified(snapshot, command.date):
+        return _conflict(
+            "SAME_BAR_OPPOSITE_TYPE",
+            "PAIR_ADD requires exceptional-volatility qualification on the target "
+            "bar; this edit was not applied and the analysis is unchanged",
+            "date",
+        )
+
+    clear_high = make_tombstone_key(series_id, command.date, PivotType.HIGH)
+    clear_low = make_tombstone_key(series_id, command.date, PivotType.LOW)
+    candidate_tombstones = tuple(
+        key for key in session.tombstones if key not in {clear_high, clear_low}
+    )
+    _probe_eff, probe_conflict, probe_blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=(*session.edit_events, command),
+        tombstones=candidate_tombstones,
+        fill_eligibility=session.fill_eligibility,
+    )
+    needed = set(probe_blocked) if probe_conflict == "TOMBSTONE_BLOCKS_FILL" else set()
+    requested = set(command.allow_fill_keys)
+    if requested - needed:
+        return _conflict(
+            "INVALID_ALLOW_FILL_KEYS",
+            "allow_fill_keys includes keys that are not required canonical extrema "
+            "for this PAIR_ADD; this edit was not applied and the analysis is unchanged",
+            "allow_fill_keys",
+        )
+    candidate_eligibility = tuple(
+        dict.fromkeys((*session.fill_eligibility, *command.allow_fill_keys))
+    )
+    candidate_events = (*session.edit_events, command)
+    effective, conflict, blocked = _reconcile(
+        session,
+        snapshot,
+        series_id=series_id,
+        events=candidate_events,
+        tombstones=candidate_tombstones,
+        fill_eligibility=candidate_eligibility,
+    )
+    if conflict is not None:
+        if conflict == "TOMBSTONE_BLOCKS_FILL":
+            detail = _format_blocked_keys(snapshot, blocked)
+            return _conflict(
+                conflict,
+                (
+                    "PAIR_ADD rejected (TOMBSTONE_BLOCKS_FILL); this edit was not applied "
+                    "and the analysis is unchanged. Required canonical extremum(s) "
+                    f"blocked: [{detail}]."
+                ),
+                "effective_pivots",
+                "fill_eligibility",
+            )
+        return _conflict(
+            conflict,
+            _conflict_message(conflict, operation="PAIR_ADD"),
+            "effective_pivots",
+        )
+
+    # Ensure both MANUAL pivots exist on the bar (no silent same-bar AUTO_FILL).
+    pair_manual = [
+        pivot
+        for pivot in effective
+        if pivot.date == command.date
+        and pivot.source is PivotSource.MANUAL
+        and pivot.status is PivotStatus.MANUAL
+    ]
+    types_present = {pivot.type for pivot in pair_manual}
+    if types_present != {PivotType.HIGH, PivotType.LOW}:
+        return _conflict(
+            "SAME_BAR_OPPOSITE_TYPE",
+            "PAIR_ADD did not produce both direct MANUAL HIGH and LOW on the "
+            "target bar; this edit was not applied and the analysis is unchanged",
+            "date",
+        )
+    if any(
+        pivot.source is PivotSource.AUTO_FILL for pivot in effective if pivot.date == command.date
+    ):
+        return _conflict(
+            "SAME_BAR_OPPOSITE_TYPE",
+            "PAIR_ADD must not introduce same-bar AUTO_FILL; this edit was not "
+            "applied and the analysis is unchanged",
+            "date",
+        )
+
+    summary = _delta_summary(current, effective)
+    present = _present_keys(series_id, effective)
+    unlocked = _prune_keys(session.unlocked_keys, present)
+    locked = _prune_keys(session.locked_keys, present)
+    for pivot_type in (PivotType.HIGH, PivotType.LOW):
+        manual_key = make_tombstone_key(series_id, command.date, pivot_type)
+        locked = tuple(key for key in locked if key != manual_key)
+    still_needed = tuple(
+        key for key in candidate_eligibility if key in candidate_tombstones or key in present
+    )
+    fill_elig = tuple(dict.fromkeys(still_needed))
+
+    return EditResult(
+        status=EditResultStatus.SUCCESS,
+        code="OK",
+        message=f"PAIR_ADD applied with smart reconciliation; {summary}",
         affected=("effective_pivots", "edit_events", "revision", "fill_eligibility"),
         session=_candidate_session(
             session,
@@ -1117,8 +1318,9 @@ def _conflict_message(code: str, *, operation: str) -> str:
         )
     if code == "SAME_BAR_OPPOSITE_TYPE":
         return (
-            base + "Same-bar HIGH and LOW together are not supported in the current "
-            "editing contract."
+            base + "Same-bar HIGH and LOW are illegal for this operation "
+            "(missing EV qualification, illegal structure order, or no prior "
+            "anchor for a manual dual)."
         )
     if code == "PRICE_DIRECTION_CONFLICT":
         return base + "Adjacent opposite pivots violate strict price direction."

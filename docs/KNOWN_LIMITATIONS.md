@@ -22,6 +22,7 @@
 | T03 真實 SUCCESS_NO_DATA | 契約已區分；真實 Yahoo 確認空資料路徑仍缺證據 | VP-018 |
 | 完整產品 UAT／完整 V01 | T03 局部 analysis-ready UAT ≠ 完整產品 UAT；Volume 等子項未完前完整 V01 不得 PASS | VP-011；VP-003 |
 | T06-B 無 MOVE／REPLACE | 兩個直接 MANUAL 同型極值之原子替換可能無法以先 ADD／先 REMOVE 完成；T06-D 不立項；僅文件化 | D03-B07；SPEC §6.2 |
+| T06-C 同棒雙型（契約 Frozen／未實作） | 無中間棒單點 ADD → CONFLICT；同棒 AUTO_FILL **禁止**；須明確 Pair ADD；EV 常數已 Frozen；產品碼尚未落地 | SPEC §6.3；VP-005c |
 
 > **對照（1.1.0-template）**：上表「NOT_RUN」等為**歷史／證據用語**，予以保留不抹除。工程驗收層對未完成項使用 `PENDING`（見 `AGENT_INTEGRITY.md`）。Hooks 列中的 Cursor runtime **NOT_RUN** 同此對照（VP-003）。既有 **FAIL** 不得改寫。
 
