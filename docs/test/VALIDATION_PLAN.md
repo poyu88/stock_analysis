@@ -16,7 +16,7 @@
 | 驗收 ID | 對應 | 案例與預期（待執行） |
 |---|---|---|
 | V01 | FR-01 | 指定有效股票與區間；實際行情日期/欄位/值對來源快照；錯誤股票與斷網時不改 committed snapshot |
-| V02 | FR-02／T08 | K 線 OHLC 與快照同值、日期順序、週末無假 K 棒；ZZ AUTO／Effective／LE 圖層可區分；AUTO／MANUAL／AUTO_FILL／PROVISIONAL 樣式可辨；點位價＝真實 OHLC（無偏移資料）；Click Customdata 欄位契約（SPEC §8.1）。**圖表工廠＠T08**；縮放／真實點擊＠T13-A |
+| V02 | FR-02／T08 | K 線 OHLC 與快照同值、日期順序、週末無假 K 棒；ZZ AUTO／Effective／LE 圖層可區分；AUTO／MANUAL／AUTO_FILL／PROVISIONAL 樣式可辨；點位價＝真實 OHLC（無偏移資料）；Click Customdata 欄位契約（SPEC §8.1）。**圖表工廠 Formal UAT PASS**＠Owner FA 2026-12-04（Candidate `4d161397…`；17／0／1）；**完整 V02／瀏覽器仍 PENDING＠T13-A**（UAT-14）；≠ VP-003 PASS |
 | V03 | FR-03 | 公式推導的短序列驗證左右 n 根、等高、尾端、同日雙點；未滿完整窗不確認；右不足可 PROVISIONAL（D02-T04） |
 | V04 | FR-04 | 已知人工轉折序列、恰好門檻、初始化索引、空集合、同日歧義與暫定末點 |
 | V05 | FR-05 | 母項：HIGH/LOW 取真實 High/Low；刪除後不復活；補點／衝突完整行為；**僅在 T06-A＋B＋C 整合後宣稱** |

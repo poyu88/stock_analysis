@@ -4,14 +4,30 @@
 
 ---
 
-## T08 Implementation／TDD（2026-12-04；本機 Feature）
+## T08 Owner Final Acceptance（2026-12-04；docs-only；PR #11）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **IMPLEMENTATION_LOCAL**（≠ V02 完整 PASS／ICR／UAT／Merge） |
+| 任務狀態 | **FINAL_ACCEPTED**（本輪授權 Merge；**未** Closeout） |
+| Accepted Product Candidate | `4d161397afe71acb8e749a5e8e08adf60c96fcc4` |
+| Candidate CI | Run `47337819697` SUCCESS |
+| Independent CR | **PASS WITH NOTES**（N1 接受；N2／N3→Closeout；N4／N5→T13-A） |
+| Formal UAT | **PASS**（17／0／1；UAT-14 PENDING＠T13-A） |
+| 完整 V02／VP-003 | **PENDING**（≠ 本輪工廠 UAT PASS） |
+| 本輪變更 | **僅**驗收／任務文件；**不**改產品碼／Frozen／Candidate |
+| Merge／Closeout | Merge 於 FA 後執行；Closeout **未**授權 |
+
+---
+
+## T08 Implementation／TDD（2026-12-04；本機 Feature；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（歷史；其後 Push／ICR／UAT／FA） |
 | Branch | `feature/t08-kline-visualization` |
 | Base SHA | `af1e29ce9743a72cf45ebd4ae5868e814a08dfd0` |
 | Contract Freeze docs | `d0b55f0d3aa862007ee0b362418e44c22bce3e4e` |
+| Implementation SHA | `4d161397afe71acb8e749a5e8e08adf60c96fcc4` |
 | 契約 | SPEC §8.1 |
 | 依賴 | `plotly>=7.2.0`（已入 `pyproject.toml`／`uv.lock`）；**未**加 Dash |
 | RED | `ModuleNotFoundError: app.visualization`（`tests/test_kline_figure.py` collection） |
@@ -21,7 +37,6 @@
 | mypy | exit **0**（26 source files；plotly 精確 `ignore_missing_imports`） |
 | pytest | **284 passed**；branch coverage **86.83%**（≥80%） |
 | V02 | 圖表工廠合成子集本機覆蓋；**不**宣告完整 V02 PASS（瀏覽器＠T13-A） |
-| 下一步 | 待 Owner 授權後續 ICR／UAT／Push／PR；不自動啟動 T09／T13 |
 
 ---
 

@@ -1,6 +1,6 @@
 # TASK_PLAN｜任務拆解與執行順序
 
-任務狀態為滾動更新：T01–T05 **CLOSED**；**T06-A CLOSED**（V05a／VP-005a PASS）；T06 母項仍 IN_PROGRESS；**T06-B CLOSED**（V05b／VP-005b PASS；PR #7 MERGED）；**T06-C CLOSED**（V05c／VP-005c PASS；PR #9 MERGED；Merge `ed8b414…`）；**T07 CLOSED**（V06／VP-005d PASS；PR #10 MERGED；Merge `8de6fcb…`）；**T08 IMPLEMENTATION_LOCAL**（契約 Frozen＠SPEC §8.1；本機 Feature；≠ V02 完整 PASS／ICR／UAT／Merge）；T09～T17 維持 NOT_STARTED（另授）。T01–T13 為核心交付所需工作；T14–T16 為原型功能延續。T17 為整合與驗收。每項任務只修改其授權範圍，前置任務未滿足則先報告，不自行擴張。
+任務狀態為滾動更新：T01–T05 **CLOSED**；**T06-A CLOSED**（V05a／VP-005a PASS）；T06 母項仍 IN_PROGRESS；**T06-B CLOSED**（V05b／VP-005b PASS；PR #7 MERGED）；**T06-C CLOSED**（V05c／VP-005c PASS；PR #9 MERGED；Merge `ed8b414…`）；**T07 CLOSED**（V06／VP-005d PASS；PR #10 MERGED；Merge `8de6fcb…`）；**T08 FINAL_ACCEPTED**（PR #11；Candidate `4d161397…`；圖表工廠 UAT PASS；≠ 完整 V02／VP-003；Closeout 另授）；T09～T17 維持 NOT_STARTED（另授）。T01–T13 為核心交付所需工作；T14–T16 為原型功能延續。T17 為整合與驗收。每項任務只修改其授權範圍，前置任務未滿足則先報告，不自行擴張。
 
 | ID | 工作 | 直接依賴 | 需求 | 優先 |
 |---|---|---|---|---|
@@ -14,7 +14,7 @@
 | T06-B | Smart Pivot Reconciliation（PR #7 MERGED；T06-B CLOSED；V05b PASS） | T06-A | FR-05 子集 | P0 |
 | T06-C | Exceptional Volatility & Same-Bar（PR #9 MERGED；T06-C CLOSED；V05c PASS） | T06-B | FR-05 子集 | P0 |
 | T07 | Session 與 undo（PR #10 MERGED；T07 CLOSED；V06／VP-005d PASS；Merge `8de6fcb…`） | T03,T06 | FR-06 | P0 |
-| T08 | K 線與點位圖（IMPLEMENTATION_LOCAL；SPEC §8.1） | T02 | FR-02/03/04 | P0 |
+| T08 | K 線與點位圖（FINAL_ACCEPTED＠PR #11；SPEC §8.1） | T02 | FR-02/03/04 | P0 |
 | T09 | 點位 CSV | T02 | FR-07 | P0 |
 | T10 | 交易匯入與期初持倉 | T02 | FR-08 | P0 |
 | T11 | 未實現損益計算 | T10 | FR-09 | P0 |

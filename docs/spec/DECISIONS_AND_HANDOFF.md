@@ -132,19 +132,35 @@
   - **T08**：**IMPLEMENTATION_LOCAL**＠`feature/t08-kline-visualization`；Freeze docs `d0b55f0…`；`plotly>=7.2.0` 已入 lock。
   - API：`build_kline_figure(..., *, auto_pivots=, reference_pivots=, click_context=)`；缺 context 不偽造 session／revision。
   - 本機：ruff／format／mypy exit 0；pytest **284 passed**；cov **86.83%**。
-  - V02 完整／ICR／UAT／Merge：**PENDING**；未加 Dash；未啟動 T09／T13／T10–T12／P1。
+  - 其後已 Push／PR／CI／ICR／UAT／FA（見下）。
+- **任務進度追加（2026-12-04；T08 Owner Final Acceptance）**：
+  - **T08**：**FINAL_ACCEPTED**；Accepted Candidate `4d161397…`；CI `47337819697` SUCCESS；ICR PASS WITH NOTES；UAT **PASS** 17／0／1。
+  - N1 接受；**N2／N3→Closeout**；**N4／N5／UAT-14→T13-A**。
+  - 完整 V02／VP-003：**PENDING**；本輪授權 Merge；**未** Closeout；未啟動 T09／T13。
 
-### T08 Implementation 交接（2026-12-04；追加）
+### T08 Owner Final Acceptance 交接（2026-12-04；追加）
 
 ```text
 Task ID: T08
-Status: IMPLEMENTATION_LOCAL
+Status: FINAL_ACCEPTED (Merge authorized; Closeout NOT authorized)
+Accepted Candidate / CI: 4d161397… / 47337819697 SUCCESS
+PR: #11
+ICR: PASS WITH NOTES (N2/N3→Closeout; N4/N5→T13-A)
+UAT: PASS 17/0/1 (UAT-14 PENDING @ T13-A)
+Evidence: private 20261204_t08_formal_uat/ + 20261204_t08_independent_cr/
+V02/VP-003: PENDING (factory UAT ≠ full V02)
+Next: Merge PR #11; Closeout separately; do not auto-start T09/T13
+```
+
+### T08 Implementation 交接（2026-12-04；歷史）
+
+```text
+Task ID: T08
+Status: IMPLEMENTATION_LOCAL (historical; superseded by FA)
 Branch: feature/t08-kline-visualization
-Base: af1e29ce… / Freeze docs: d0b55f0…
+Base: af1e29ce… / Freeze docs: d0b55f0… / Implementation: 4d161397…
 API: build_kline_figure(snapshot, pivots=(), indicators=None, *, auto_pivots, reference_pivots, click_context)
 Tests: tests/test_kline_figure.py (12); full suite 284 passed / cov 86.83%
-V02: factory synthetic covered; full V02 + browser = PENDING (T13-A)
-Next: Owner auth for ICR/UAT/Push/PR; do not auto-start T09/T13/T10–T12/P1
 ```
 
 ### T08 Contract Freeze 交接（2026-12-04；歷史）

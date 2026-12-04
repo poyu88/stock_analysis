@@ -1,13 +1,17 @@
 # T08｜K 線與高低點繪圖
 
-- 狀態：**IMPLEMENTATION_LOCAL**（本機 Feature；≠ V02 完整產品 PASS；≠ Independent CR／UAT／Merge）
+- 狀態：**FINAL_ACCEPTED**（Owner 2026-12-04；PR #11；本輪授權 Merge；**未** Closeout；≠ 完整 V02／VP-003 PASS）
 - 對應需求：FR-02/03/04
 - 前置依賴：T02（CLOSED）
-- 驗收矩陣：V02（圖表工廠子集本機合成覆蓋；瀏覽器行為屬 T13-A／V14）
+- 驗收矩陣：V02（圖表工廠子集 Formal UAT **PASS**；瀏覽器／完整 V02＠T13-A **PENDING**）
 - 契約：SPEC §8.1（D08-T08 Frozen）
 - Base master：`af1e29ce9743a72cf45ebd4ae5868e814a08dfd0`
 - Contract Freeze docs：`d0b55f0d3aa862007ee0b362418e44c22bce3e4e`
-- 決策：圖層＝ZZ AUTO＋ZZ Effective＋LE 唯讀；樣式區分 AUTO／MANUAL／AUTO_FILL／PROVISIONAL；真實 OHLC 價；Click Customdata 最小欄位已凍結
+- Accepted Product Candidate：`4d161397afe71acb8e749a5e8e08adf60c96fcc4`
+- Candidate CI：`47337819697` SUCCESS
+- Independent CR：**PASS WITH NOTES**（私人 `20261204_t08_independent_cr`）
+- Formal UAT：**PASS** 17／0／1（私人 `20261204_t08_formal_uat`；UAT-14 PENDING＠T13-A）
+- Notes：N1 接受；**N2／N3→Closeout**；**N4／N5／UAT-14→T13-A**
 
 ## 公開 API 最終簽章
 
@@ -37,12 +41,12 @@ Plotly `Figure`；named traces：`ohlc`／`zz_auto`／`zz_effective`／`le_refer
 K 線、必要圖層、真實價格 hover、交易日 category 軸、紅漲綠跌、點擊識別 customdata 及 uirevision。visualization **不**呼叫偵測／`apply_edit`／Commit。
 
 ## 驗收條件
-合成測試：OHLC 一致；圖層可區分；source／PROVISIONAL 樣式可辨；真實價；customdata 契約；同棒雙極保序；空態；uirevision。完整 V02／瀏覽器＝PENDING（T13-A）。
+圖表工廠 Formal UAT（固定行情＋合成）已 PASS；完整 V02／瀏覽器＝PENDING（T13-A）。不得以本任務 PASS 冒充 VP-003／完整產品 UAT。
 
 ## 依賴及禁止事項
-不讀網路、不在圖內計算點位；不重開 T06／T07；不提前 T13／T10–T12／P1；不新增 Dash／臨時 GUI。
+不讀網路、不在圖內計算點位；不重開 T06／T07；不提前 T13／T10–T12／P1；不新增 Dash／臨時 GUI。Closeout 另授。
 
 ## 品質及交接
-- 本機 REGRESSION：ruff／format／mypy／pytest 見 `TDD_STATUS.md`
-- 初始產品驗收：PENDING（不提前宣告完整 V02 PASS）
-- Commit／Push／PR／Merge／Tag／ICR／UAT 各自授權
+- Independent CR／UAT 證據見私人 Backup；PUBLIC 不含真實行情。
+- FA tip／Merge SHA：見本輪交接／報告（不於同一 Commit 預填自指 SHA）。
+- 下一步：Merge 後 Closeout 另授；不自動啟動 T09／T13。
