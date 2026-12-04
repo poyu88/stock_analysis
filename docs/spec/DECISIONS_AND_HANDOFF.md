@@ -134,22 +134,37 @@
   - 本機：ruff／format／mypy exit 0；pytest **284 passed**；cov **86.83%**。
   - 其後已 Push／PR／CI／ICR／UAT／FA（見下）。
 - **任務進度追加（2026-12-04；T08 Owner Final Acceptance）**：
-  - **T08**：**FINAL_ACCEPTED**；Accepted Candidate `4d161397…`；CI `47337819697` SUCCESS；ICR PASS WITH NOTES；UAT **PASS** 17／0／1。
-  - N1 接受；**N2／N3→Closeout**；**N4／N5／UAT-14→T13-A**。
-  - 完整 V02／VP-003：**PENDING**；本輪授權 Merge；**未** Closeout；未啟動 T09／T13。
+  - **T08**：**FINAL_ACCEPTED**（歷史；其後 Merge／Closeout）；Accepted Candidate `4d161397…`；CI `47337819697` SUCCESS；ICR PASS WITH NOTES；UAT **PASS** 17／0／1。
+  - N1 接受；N2／N3 其後 CLEARED；N4／N5／UAT-14→T13-A。
+- **任務進度追加（2026-12-04；T08 Merge／Closeout）**：
+  - **T08**：**CLOSED**（Merge `fcf198b…`；PR #11；master CI `47341211733` SUCCESS）。
+  - N2／N3 **CLEARED**；N1 ACCEPTED；N4／N5／UAT-14 OPEN／PENDING＠T13-A。
+  - 完整 V02／VP-003／母 V05／VP-005／VP-011：**PENDING**；未啟動 T09／T13。
+  - Temp：依 Backup Policy §7 方案 B 集中清理（見私人 CLEANUP_LOG）。
 
-### T08 Owner Final Acceptance 交接（2026-12-04；追加）
+### T08 Merge／Closeout 交接（2026-12-04；追加）
 
 ```text
 Task ID: T08
-Status: FINAL_ACCEPTED (Merge authorized; Closeout NOT authorized)
+Status: CLOSED
+Accepted Candidate: 4d161397…
+FA tip: a46555c… / CI 47341118586 SUCCESS
+Merge SHA: fcf198b… / master CI 47341211733 SUCCESS
+VP: factory V02 subset PASS; full V02/VP-003 PENDING; mother VP-005 PENDING; VP-011 PENDING
+Notes: N1 ACCEPTED; N2/N3 CLEARED; N4/N5/UAT-14 → T13-A
+Evidence: private 20261204_t08_formal_uat/ + 20261204_t08_independent_cr/
+Next: do not auto-start T09/T13-A; Owner auth required
+```
+
+### T08 Owner Final Acceptance 交接（2026-12-04；歷史）
+
+```text
+Task ID: T08
+Status: FINAL_ACCEPTED (historical; superseded by Closeout)
 Accepted Candidate / CI: 4d161397… / 47337819697 SUCCESS
 PR: #11
-ICR: PASS WITH NOTES (N2/N3→Closeout; N4/N5→T13-A)
+ICR: PASS WITH NOTES
 UAT: PASS 17/0/1 (UAT-14 PENDING @ T13-A)
-Evidence: private 20261204_t08_formal_uat/ + 20261204_t08_independent_cr/
-V02/VP-003: PENDING (factory UAT ≠ full V02)
-Next: Merge PR #11; Closeout separately; do not auto-start T09/T13
 ```
 
 ### T08 Implementation 交接（2026-12-04；歷史）

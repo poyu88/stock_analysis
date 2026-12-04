@@ -2,10 +2,18 @@
 
 - 狀態：NOT_STARTED
 - 對應需求：FR-01–07 子集（查價、K 線、自動／有效點位、編輯、Undo、點位 CSV）
-- 前置依賴：T07、T08、T09（均須完成；T08／T09 實作另授）
+- 前置依賴：T07（CLOSED）、T08（CLOSED）、T09（實作另授）
 - 母任務：T13｜Dash 核心功能整合
-- 驗收矩陣：V01–V07；V14（UI／單一 app 子集）；≠ V08–V10
+- 驗收矩陣：V01–V07；V14（UI／單一 app 子集）；≠ V08–V10；含完整 V02 瀏覽器子集
 - 契約：SPEC §6.1–§6.4（引擎已 CLOSED）、§8.1（圖層／customdata）、§9（單一 create_app）
+
+## 自 T08 正式移交（OPEN／PENDING；不阻 T08 CLOSED）
+
+| ID | 狀態 | 要求 |
+|---|---|---|
+| ICR-T08-N4 | OPEN／非阻擋→T13-A | 編輯目標須依圖層身分（`zz_effective` vs `zz_auto`／`le_reference`）＋有效點位驗證；**不得**只依 `series_id` 或任何 `target=pivot` customdata 直接提交 |
+| ICR-T08-N5 | OPEN／非阻擋→T13-A | 同棒雙極點擊歧義交真實瀏覽器解析；**禁止**以圖形偏移寫入價格資料解決 |
+| UAT-14 | PENDING＠T13-A | 真實瀏覽器點擊／縮放保留（NFR-07）；為完整 V02／V14 UI 子集必要項 |
 
 ## 輸入格式
 committed Session、MarketSnapshot、EditCommand／確認對話結果、圖表 click customdata。欄位以 `../spec/SPEC.md` 為準。
@@ -22,10 +30,10 @@ committed Session、MarketSnapshot、EditCommand／確認對話結果、圖表 c
 - **不含**交易 CSV 匯入、PnL 計算／圖（交 T13-B）
 
 ## 驗收條件
-真實瀏覽器完成極點編輯主路徑；CONFLICT／STALE 不改狀態；縮放／uirevision 符合 NFR-07；缺交易仍可查價與編點；不宣稱完整 FR-08／09 PASS。
+真實瀏覽器完成極點編輯主路徑（含 UAT-14）；CONFLICT／STALE 不改狀態；縮放／uirevision 符合 NFR-07；缺交易仍可查價與編點；不宣稱完整 FR-08／09 PASS。
 
 ## 依賴及禁止事項
-先核對 T07／T08／T09 證據與授權；不重開 T06／T07；不製 `_temp` 臨時 GUI 充正式；不等待 T10–T12；不開放公開 debug；Dash 依賴須另授 lock。
+先核對 T07／T08／T09 證據與授權；不重開 T06／T07／T08；不製 `_temp` 臨時 GUI 充正式；不等待 T10–T12；不開放公開 debug；Dash 依賴須另授 lock。
 
 ## 品質及交接
 - 開工：讀 AGENTS.md、PRD、SPEC、Workflow、Coding Standards、TDD、Integrity、Pending 及相關任務；核對 repo、branch、HEAD、工作樹及 Owner 授權，不擴大範圍。

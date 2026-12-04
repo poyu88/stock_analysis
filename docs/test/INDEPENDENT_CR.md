@@ -459,20 +459,20 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | Owner Acceptance | **2026-12-04 正式接受** |
 | Formal UAT | 圖表工廠 **PASS**（17 PASS／0 FAIL／1 PENDING；UAT-14＠T13-A） |
 | Evidence | 私人 `20261204_t08_independent_cr/`；`20261204_t08_formal_uat/` |
-| Merge | PR #11（本輪授權 Merge；SHA 見 Merge 後交接） |
-| Closeout | **未**授權；N2／N3 留待 Closeout；N4／N5／UAT-14→T13-A |
+| Merge | PR #11 MERGED；Merge SHA `fcf198ba5af57d93d744af5d8ae6862e6424ebff`；master CI [47341211733](https://github.com/poyu88/stock_analysis/actions/runs/47341211733) SUCCESS |
+| Closeout | T08 **CLOSED**；N2／N3 **CLEARED**；N4／N5／UAT-14→T13-A（OPEN／PENDING） |
 
 ### Findings（T08）
 
 | Finding ID | Severity | Status | Notes |
 |---|---|---|---|
-| ICR-T08-N1 | Info | **OPEN／非阻擋**（Owner 接受；UAT-PF 已核對原型 SHA） | Clean Clone 283＋1 skipped vs 開發機 284 |
-| ICR-T08-N2 | Info | **OPEN／非阻擋**→Closeout | VP-002 業務依賴敘述滯後（plotly 已 lock） |
-| ICR-T08-N3 | Info | **OPEN／非阻擋**→Closeout | Implementation 交接 Next 用語滯後 |
-| ICR-T08-N4 | Info | **OPEN／非阻擋**→T13-A | LE／AUTO overlay customdata；編輯目標須依圖層身分驗證 |
-| ICR-T08-N5 | Info | **OPEN／非阻擋**→T13-A | 同棒雙極點擊歧義交瀏覽器 |
+| ICR-T08-N1 | Info | **OPEN／非阻擋**（**ACCEPTED**；UAT-PF 已核對原型 SHA） | Clean Clone 283＋1 skipped vs 開發機 284；不改寫 |
+| ICR-T08-N2 | Info | **CLEARED** | VP-002 已同步：plotly 已授權 lock；dash 仍 PENDING |
+| ICR-T08-N3 | Info | **CLEARED** | FA／Merge／Closeout 交接已覆寫過時 Next 用語 |
+| ICR-T08-N4 | Info | **OPEN／非阻擋**→T13-A | LE／AUTO overlay customdata；編輯目標須依圖層身分驗證（見 `T13A_*.md`） |
+| ICR-T08-N5 | Info | **OPEN／非阻擋**→T13-A | 同棒雙極點擊歧義交瀏覽器（見 `T13A_*.md`） |
 
-**阻擋性 Finding：無。** Owner 接受非阻擋 Notes ≠ RESOLVED。
+**阻擋性 Finding：無。** Owner 接受非阻擋 Notes ≠ 全部 RESOLVED。
 
 ### 工程驗收 vs CR 三態（T08）
 
@@ -480,8 +480,9 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 |---|---|
 | Independent CR Verdict | **PASS WITH NOTES** @ `4d161397…` |
 | 圖表工廠 Formal UAT | **PASS**（≠ 完整 V02／VP-003） |
-| 完整 V02／VP-003 | **PENDING** |
+| 完整 V02／VP-003／母 V05／VP-005／VP-011 | **PENDING** |
 | Fixed UAT 瀏覽器（UAT-14） | **PENDING**＠T13-A |
+| T08 任務 | **CLOSED** |
 
 ---
 
