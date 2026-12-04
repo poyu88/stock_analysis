@@ -20,7 +20,7 @@
 | V05 | FR-05 | 母項：HIGH/LOW 取真實 High/Low；刪除後不復活；補點／衝突完整行為；**僅在 T06-A＋B＋C 整合後宣稱** |
 | V05a | FR-05／T06-A | 核心 ADD／REMOVE；真實價；tombstone 禁復活；需補點／同棒異型／價向非法 → CONFLICT；LE 唯讀；revision／command_id；無部分成功（D03-T06-A） |
 | V05b | FR-05／T06-B | 智慧補點／AUTO_FILL／統一 REMOVE／子波段／Operation Feedback（D03-T06-B／SPEC §6.2；**PASS**＠Owner Final Acceptance 2026-12-02；Candidate `11831aa…`） |
-| V05c | FR-05／T06-C | 巨幅震盪例外與同棒雙型結構序（另授；D03-T06-C） |
+| V05c | FR-05／T06-C | EV（C01–C04／C08）；C06 結構序；**禁**同棒 AUTO_FILL；Pair ADD；R2；死結案例（SPEC §6.3 **Frozen**；實作＋CR＋UAT 前不得宣稱 PASS） |
 | V06 | FR-06 | 增刪/門檻/補點後 undo 一步，參數與點位同步；空 history、非法點擊、過期 revision 不提交 |
 | V07 | FR-07 | CSV BOM、固定欄位、空表、排序、精確價格、與目前畫面有效集合/版本一致 |
 | V08 | FR-08 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕 |
@@ -179,6 +179,24 @@
 - master CI：Run `46818941305` SUCCESS（`headSha`＝Merge SHA）。
 - Feature tip（Final Acceptance docs）：`6f55b3826c32c75b7cdadf4ced4ce87ac7682f63`；CI `46818809692` SUCCESS。
 - V05b／VP-005b：**PASS**；母 V05／VP-005：**PENDING**。
+
+### T06-C Final Contract Freeze／V05c 驗收規格（2026-12-04；追加；Frozen ≠ 產品驗收）
+
+- 狀態：SPEC §6.3 **D03-T06-C Frozen**；實作／TDD／Independent CR／正式 UAT **另授**。
+- V05c／VP-005c：**PENDING**；母 V05／VP-005：**PENDING**。
+- **必要合成 Golden（契約完整；實作時寫死）**：
+  - EV-DL-01：死結 D1/D2/D3；錨 `H@D1(120)→L@D3(95)`；單點 ADD D2 H／L → CONFLICT；禁同棒 AUTO_FILL；禁暗轉 Pair。
+  - EV-DL-02：明確 Pair ADD D2 H+L（EV 合格）→ `H120→L90→H130→L95`；原子 SUCCESS。
+  - EV-R2：未達 EV 仍可恢復被抑原始 AUTO（對手法可 MANUAL）。
+  - EV-S1：單點人工異型 ADD：EV＋前錨＋結構合法 → SUCCESS；否則 CONFLICT。
+  - EV-PARAM：C01–C04／C08——絕對 OR 相對；`N=20`／`k=2`／`abs_thr=0.08`／`≥`；不足 20 或中位 0 停用相對；無 prev_close 不合格；視窗不含目標日／未來。
+  - EV-C05：任何路徑同棒 `AUTO_FILL` → 契約失敗（禁止行為）。
+  - EV-C06：無前錨人工雙型拒；前錨變更重排／非法原子拒。
+  - EV-PAIR-ATOM：Pair ADD 失敗零提交。
+  - EV-B-REG：T06-B 中間棒 Fill／tombstone／Lock／Demote／Pair REMOVE 回歸。
+  - EV-C07：非例外 pe05／SF-17 族回歸保留。
+- **已移除**：同棒 AUTO_FILL 成功案例。
+- Frozen ≠ V05c／VP-005c PASS。
 
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 

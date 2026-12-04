@@ -4,6 +4,20 @@
 
 ---
 
+## T06-C Final Contract Freeze（2026-12-04；文件-only）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **D03-T06-C FROZEN**（實作 NOT_STARTED） |
+| Baseline | `72b5a5b5f621676e870b4183903b59af0e882532` |
+| 範圍 | Final Freeze 權威契約／驗收規格；**無**產品碼；**無** RED／GREEN |
+| 契約 | SPEC §6.3 完整（C01–C08＋EV／R2／C05／C06／Pair ADD） |
+| V05c／VP-005c | **PENDING**（計畫完整；≠ PASS） |
+| 母 V05／VP-005 | **PENDING** |
+| pytest／ruff／mypy | 本輪**未**執行產品回歸（docs-only） |
+
+---
+
 ## ENG-GOV-ISO-LIFECYCLE Phase 2 — Template v1.2.0 Adoption（2026-12-03）
 
 | 項目 | 值 |

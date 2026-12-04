@@ -146,13 +146,65 @@ Owner 核准 T06-B（FR-05 子集／V05b）。延續 §6.1 公開介面 `apply_e
 5. **Unified REMOVE（D03-B03）**：對有效（已解鎖）AUTO／AUTO_FILL／MANUAL：候選 REMOVE Event＋Tombstone → 重建 Base → 重派 FILL → 全合法才 SUCCESS。真正極值即被刪點語意鍵 → `CONFLICT`／`REMOVE_REQUIRES_SAME_PIVOT`（≠ 其他歷史 tombstone）。其他位置為 canonical 且無 tombstone 衝突 → 可 SUCCESS；可自然消失之 LOCKED `AUTO_FILL` 不阻止合法重派。首尾合法 REMOVE 維持。不修補異型價向。不因 source 分兩套補點政策。
 6. **REMOVE vs Undo（D03-B04）**：成功 REMOVE 留 Tombstone；失敗不提交。不新增 UNDO／DEMOTE 等；正式提交／History／Undo＝T07。
 7. **Promotion（D03-B05）**：對有效 AUTO／AUTO_FILL 同鍵 ADD → SUCCESS、`source=MANUAL`、`status=MANUAL`、`confirmed_at_date=None`、ID／價／日／型不變、記 ADD Event、**預設 UNLOCKED**。已直接 MANUAL → `NO_OP`（不改使用者既有 Lock）。Promotion 用途是指定直接人工錨點，**不是**取得 REMOVE 權限；不新增 Promotion 專用 operation／按鈕。
-8. **同棒異型前置（OR-N3）**：在候選事件／解 tombstone／重派**前**，若當前 Effective（含 AUTO_FILL）同日已有相反型別 → `CONFLICT`／`SAME_BAR_OPPOSITE_TYPE`。不實作 T06-C。
+8. **同棒異型前置（OR-N3）**：在候選事件／解 tombstone／重派**前**，若當前 Effective（含 AUTO_FILL）同日已有相反型別 → `CONFLICT`／`SAME_BAR_OPPOSITE_TYPE`。不實作 T06-C。（**Authorized Evolution**：D03-T06-C Frozen 後見 §6.3；實作落地前執行期仍依本項。）
 9. **局部子波段／校正（N4）**：保留錨點之 HL／LH 內 ADD＋Fill 可增子波段（四對稱）。端點為 FILL 時可重派為子波段或人工校正（舊 FILL 消失）。不定義「區間內 ADD 必增兩點」；無獨立 Sub-swing Engine。
 10. **歷史意圖／Fill Permission（方案 B；Authorized Evolution；2026-12-02）**：Historical Edit Events ≠ Base Suppression ≠ Fill Eligibility。舊 Tombstone 阻擋 ADD 所需 canonical extremum 時 → `CONFLICT`／`TOMBSTONE_BLOCKS_FILL` 並回傳確切被擋極值；未確認保持原狀。Owner 確認後，**同一筆 ADD** 附帶指定 `allow_fill_keys`（語意鍵，非無限制布林）原子執行；成功後該許可在本 Session 可供後續合法重派，但不恢復舊原始 AUTO／已刪直接 MANUAL，不清空無關 Tombstone。新成功 REMOVE 意圖覆寫對應鍵之舊許可。Revision 不一致不得套用舊確認。本輪許可流程僅針對 ADD。
 11. **Operation Feedback**：`EditResult` 須含穩定 `status`／`code`／人類可讀 `message`（失敗須明示未生效、原狀不變；成功可含新增／移除／補點數量摘要且依實際前後計算）。建議碼：`PIVOT_LOCKED`、`REMOVE_REQUIRES_SAME_PIVOT`、`TOMBSTONE_BLOCKS_FILL`；其餘既有碼保留。
 12. **範圍（D03-B07）**：不新增 MOVE／REPLACE／**通用**批量 API；不立 T06-D；雙直接 MANUAL 極值原子替換限制僅文件化。不改 T04／T05；不提前 T06-C／T07／T16。不修改 Smart Fill 核心選極（維持方案 A／Base Anchor Re-derivation）。
 13. **§6.1 追溯**：T06-A 階段性 `NEEDS_SMART_FILL` 拒補點 → B 於合法時 SUCCESS＋FILL；pe08 類「刪除即擋 canonical」仍 CONFLICT（碼演進為 `REMOVE_REQUIRES_SAME_PIVOT`），**不得**改 SUCCESS。
 14. **Demotion／Adjacent Manual Pair REMOVE（Authorized Evolution；2026-12-02 R5）**：當兩個相鄰 `source=MANUAL` 因真正極值規則形成單點刪除死結時：（a）`DEMOTE` 僅適用具可核對 Promotion 歷史且 UNLOCKED 的 MANUAL；解除人工錨點後完整重派（可能再生 `AUTO_FILL` 或自然消失）；不寫假 REMOVE tombstone；直接 ADD 的 MANUAL 不可冒充 Demotion。（b）**有限**相鄰兩點 MANUAL 原子 Pair REMOVE（≠ 通用批量）：恰好兩個、Effective 順序相鄰、Source 皆 MANUAL、型別相反、皆 UNLOCKED；僅在單點 `REMOVE_REQUIRES_SAME_PIVOT` 後經確認執行；一次 Base 重派＋Smart Fill；兩目標皆不得重現；失敗全回滾。合法時其他非必要 `AUTO_FILL` 可自然消失。Engine 提供 `preview_remove_alternatives`；GUI 不得自行發明方案。`allow_fill_keys` 僅接受本次必要 blocked keys（OR-R4-01）。
+
+### 6.3 D03-T06-C Exceptional Volatility & Same-Bar（**Frozen** 2026-12-04）
+
+Owner 核准 T06-C（FR-05 子集／V05c）。**D03-T06-C＝Frozen**。不以原型為唯一 Oracle。延續 `apply_edit`；重用 Unified Reconciliation／帝王條款／T06-B **有嚴格中間棒** Smart Fill；**不**新增獨立雙型生命週期管理器。不修改 T04／T05 演算法、原始 AUTO PivotSet、OHLC、`MarketSnapshot`。現行 T05 ZigZag **同棒單型**維持不變。
+
+對 §6.1／§6.2 之 **Authorized Contract Evolution**（實作落地後生效；本節 Frozen ≠ 實作授權 ≠ V05c／VP-005c PASS）：合法人工新建同棒雙型（單點異型 ADD 或 Explicit Same-Bar Pair ADD）於通過 EV 與完整驗證時可 SUCCESS；§6.2 項 8「同棒異型一律 CONFLICT／不實作 T06-C」由本節取代。非例外路徑、無中間棒同型衝突、禁同棒 AUTO_FILL、T06-B 中間棒選極等維持。
+
+#### 6.3.1 產品規則（已核准）
+
+1. **EV 定位**：Exceptional Volatility（EV）**僅**為「人工建立**新**同棒雙型」的資格門檻，抑制隨意新增；**不是**極點偵測或演算法反轉條件。達門檻 **≠** 必須產生同棒雙極。未達門檻 **不得**否決演算法原生同棒雙極。**禁止**將 EV 作為全域序列合法性驗證條件。
+2. **R2 恢復原始 AUTO**：重 ADD 解抑制、恢復**曾屬原始 AUTO** 之同型語意鍵 → **免 EV**，即使同棒另一極為 MANUAL。**不**新增反規避機制。從未屬於原始 AUTO 的人工異型再 ADD → **仍適用 EV**。
+3. **C05 — 禁止同棒 AUTO_FILL**：即使符合 EV，**不得**自動建立同棒 `AUTO_FILL`（含任何人工操作觸發之自動補點）。無嚴格中間棒之同型相鄰 → `CONFLICT`。有嚴格中間棒之 Smart Fill **完全沿用** §6.2。
+4. **C06 — 結構排序**：同棒同時具 HIGH 與 LOW 時，分析序依前一有效錨點：前 HIGH → 當日 LOW、HIGH；前 LOW → 當日 HIGH、LOW（分析結構序，非盤中時間序）。無前點之**人工**同棒雙型 → 拒絕。演算法原生雙型尊重原始順序。前錨變更後完整重派與驗證；非法 → 原子拒絕。**禁止**以 T04 `(bar_idx, HIGH before LOW)` 重排 effective。
+5. **Explicit Same-Bar Pair ADD**：恰好同棒一 HIGH＋一 LOW；須使用者明確指定並確認；禁止單點 ADD／Smart Fill／重派／任何自動路徑觸發。價＝真實 High／Low；兩點 `source=MANUAL`、`status=MANUAL`、`confirmed_at_date=None`、預設 UNLOCKED。須通過 EV、帝王條款與完整序列驗證。不靜默淘汰其他必要人工錨點；原子成功或失敗。不擴跨棒／任意多點批次。Schema：`EditCommand`／`EditOperation` **最小必要**擴充（對齊 Pair REMOVE）；不得預建通用批量／T06-D。
+6. **LE 採納**：對 ZZ 主序列 ADD（含異型／Pair）適用本節與 §6.1／§6.2；不改 LE 原始 AUTO。
+7. **Reason Code**：優先沿用既有碼；非必要不新發明碼族。
+8. **C07**：本節為對 §6.1／§6.2 同棒異型階段性 CONFLICT 之 **Authorized Evolution**；須保留非例外回歸（pe05／SF-17 族等）。
+
+#### 6.3.2 EV 判定常數與公式（C01–C04／C08；已核准）
+
+量綱為 **Intraday Range**（日內振幅比），不得與報酬率波動率或 ATR 混用。
+
+- `daily_range(bar) = (High − Low) / previous_close`，其中 `previous_close`＝目標日前一根**有效**交易棒 Close。
+- `normal_range`＝目標日**之前**至多 `N` 筆有效歷史 `daily_range` 的中位數；**排除目標日及未來**資料。
+- **C01**：`ev_qualified = absolute_ok OR relative_ok`。
+- **C02／C03**（SPEC 固定常數；**不**擴 `AnalysisConfig`）：`N = 20`；`k = 2`；`abs_thr = 0.08`。
+- **C08**：`absolute_ok ⇔ daily_range ≥ abs_thr`；`relative_ok ⇔ daily_range ≥ k × normal_range`（在相對條件啟用時）。
+- **C04**：
+  - 無有效 `previous_close` → **不具 EV 資格**（整筆不合格）。
+  - 有效歷史振幅筆數 `< N`（不足 20）**或** `normal_range = 0` → **停用相對條件**（`relative_ok` 永不成立）；仍可僅依絕對條件合格。
+  - 相對與絕對皆不成立 → 不合格。
+
+#### 6.3.3 Owner 死結案例（契約示意；合成；非正式 UAT）
+
+| Bar | Open | High | Low | Close |
+|---|---:|---:|---:|---:|
+| D1 | 110 | 120 | 105 | 115 |
+| D2 | 115 | 130 | 90 | 120 |
+| D3 | 120 | 125 | 95 | 100 |
+
+既有必要人工錨點：`HIGH@D1(120) → LOW@D3(95)`。
+
+| 操作 | 預期 |
+|---|---|
+| 單獨 `ADD LOW@D2` 或 `ADD HIGH@D2` | **CONFLICT**（無中間棒同型衝突；**不得**自動同棒 FILL；**不得**暗轉 Pair ADD） |
+| 明確人工 **Pair ADD** `HIGH@D2`＋`LOW@D2`（EV 及其他條件合格） | **SUCCESS**；`H@D1(120) → L@D2(90) → H@D2(130) → L@D3(95)` |
+| 失敗路徑 | 整次拒絕；狀態不變 |
+
+#### 6.3.4 實作邊界（Frozen；實作另授）
+
+- 落點：`src/app/editing/`＋必要 domain 命令欄位；不改 T04／T05。
+- Frozen ≠ Feature Branch／Implementation／TDD／V05c PASS；各需另授。
 
 ## 7. 未實現損益引擎
 

@@ -14,7 +14,7 @@
 | VP-005 | 編輯/Undo/CSV V05–V07 | 母項：V05a＋V05b＋V05c 及 V06／V07 條件滿足；圖表/匯出同 revision | PENDING | V05a／VP-005a／V05b／VP-005b 已 PASS；V05c／Undo／CSV 未完成；子項 PASS ≠ 本列 PASS | SPEC §6/6.1/8 | T06-C 後母整合；T07–T09 |
 | VP-005a | V05a 核心編輯（T06-A） | D03-T06-A；合成 Golden＋Independent CR＋固定行情 UAT | **PASS** | Owner 2026-12-01 接受 CR PASS WITH NOTES＋UAT PASS；Reviewed `d9c5cba…`；Merge `7ebb606…`；master CI `46555319538` | 私人 `20261201_t06a_independent_cr_uat`；PR #6 | Notes CR-T06A-N1～N4 OPEN／非阻擋；≠母 V05／VP-005 |
 | VP-005b | V05b 智慧補點（T06-B） | D03-T06-B；合成 Golden＋Independent CR＋固定行情 UAT | **PASS** | Owner 2026-12-02 Final Acceptance；Candidate `11831aa…`；CR PASS WITH NOTES；UAT 13／13；Merge `4cfe7af…`；master CI `46818941305` SUCCESS；T06-B CLOSED；ICR-T06B-N1～N5 OPEN／非阻擋 | 私人 `20261202_t06b_independent_cr_uat`；SPEC §6.2；PR #7 | Notes 維持 OPEN；≠母 VP-005；下一任務 T06-C 另授 |
-| VP-005c | V05c 震盪／同棒（T06-C） | D03-T06-C 凍結後實作與驗收 | PENDING | 未授權開工 | SPEC §6；任務 T06-C | Owner 授權凍結 D03-T06-C |
+| VP-005c | V05c 震盪／同棒（T06-C） | D03-T06-C Frozen 後：實作＋合成 Golden＋Independent CR＋固定行情 UAT | PENDING | **D03-T06-C Frozen**（2026-12-04；SPEC §6.3）；實作／TDD／CR／UAT **未授權**；≠母 VP-005；≠ V05c PASS | SPEC §6.3；`T06C_exceptional_volatility.md`；VALIDATION V05c | Owner 授權 Implementation／TDD |
 | VP-006 | 交易與損益 V08–V10 | 成本口徑及可信真實交易對帳逐日一致 | PENDING | D01/D04 未決，缺交易及期初 | 原型範例非真實證據 | 取得核准成本法、資料與獨立對帳 |
 | VP-007 | UI 與部署 V14（UI 子項） | 真實瀏覽器操作與效能及隔離符合 | PENDING | 未啟動、D05 未決；T01 僅完成初始化子項 | T01 報告 K 節 | T13、核准部署/效能條件 |
 | VP-008 | P1 V11–V13 | Owner 確認發布範圍並完成適用驗證 | PENDING | D06：T14–T16 列後續 P1 | PRD | 授權後 T14–T16；若確定不適用附理由 |
