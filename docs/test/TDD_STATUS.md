@@ -4,6 +4,22 @@
 
 ---
 
+## T06-C Owner Final Acceptance（2026-12-04；docs-only；PR #9）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **FINAL_ACCEPTED**（≠ Closeout CLOSED） |
+| Accepted Product Candidate | `e4255b120ff617b310c8087bcf787de69ce85026` |
+| Candidate CI | Run `47300366387` SUCCESS |
+| Independent CR | **PASS WITH NOTES**（N2 CLEARED） |
+| Formal UAT | **PASS**（16／0／1） |
+| V05c／VP-005c | **PASS** |
+| 母 V05／VP-005 | **PENDING** |
+| 本輪變更 | **僅**驗收／任務文件；產品碼／Frozen 契約不變 |
+| Merge／Closeout | Merge **本輪授權**；Closeout **另授** |
+
+---
+
 ## T06-C N2 Golden Completion（2026-12-04；test-only；PR #9）
 
 | 項目 | 值 |

@@ -363,6 +363,47 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 
 ---
 
+## T06-C Exceptional Volatility & Same-Bar（2026-12-04）
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | Base `72b5a5b…` → Accepted Product Candidate `e4255b120ff617b310c8087bcf787de69ce85026` |
+| Frozen SPEC | `b3dfbfe3835833d42126e09ff8d91d52e163c36b` |
+| Prior Implementation Candidate | `ddfbeadd5197a4d15dde097cc9acad2189686399` |
+| Reviewed／Candidate／CI Head | `e4255b120ff617b310c8087bcf787de69ce85026` |
+| Reviewed CI | [47300366387](https://github.com/poyu88/stock_analysis/actions/runs/47300366387) SUCCESS |
+| Prior CI（pre-N2） | [47253632492](https://github.com/poyu88/stock_analysis/actions/runs/47253632492) SUCCESS @ `ddfbead…` |
+| Clean Clone（N2 後） | **251 passed＋1 skipped**；branch cover **86.65%**；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES**（原 CR @ `ddfbead…`；N2 Delta CLEARED） |
+| Owner Acceptance | **2026-12-04 正式接受** |
+| Formal UAT | 固定行情 **PASS**（16 PASS／0 FAIL／1 SKIP；2330.TW 1y） |
+| Evidence | 私人 `20261204_t06c_independent_cr/`；`20261204_t06c_formal_uat/` |
+| Merge | 本輪授權（見 Merge 後追加）；Closeout 另授 |
+| V05c／VP-005c | **PASS**；母 V05／VP-005 **PENDING** |
+
+### Findings（T06-C）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| ICR-T06C-N1 | Info | **OPEN／非阻擋** | Clean Clone 244／251＋1 skipped（私有原型）；skip≠完整性 PASS；UAT-PF 已核對私人原型 SHA |
+| ICR-T06C-N2 | Important（Note） | **CLEARED** | EV-PARAM／EV-C06 Golden 已於 N2 test-only 補齊 |
+| ICR-T06C-N3 | Info | **OPEN／非阻擋** | PAIR_ADD 部分失敗支路 coverage Miss／BrPart；主路徑已覆蓋 |
+| ICR-T06C-N4 | Info | **OPEN／非阻擋** | `test_n3` OHLC Authorized Evolution（非削弱斷言） |
+| ICR-T06C-N5 | Info | **OPEN／非阻擋** | format files 時點差異 |
+
+**阻擋性 Finding：無。** Owner 接受非阻擋 Notes ≠ RESOLVED（N2 除外已 CLEARED）。
+
+### 工程驗收 vs CR 三態（T06-C）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `e4255b1…` |
+| V05c／VP-005c（工程四態） | **PASS** |
+| 母 V05／VP-005 | **PENDING** |
+| Fixed UAT | **PASS**（≠ 完整產品 UAT／VP-011；≠ 母 V05） |
+
+---
+
 ## ENG-GOV-ISO-LIFECYCLE Phase 2 — Template v1.2.0 Adoption（2026-12-03）
 
 | 欄位 | 值 |
