@@ -1,6 +1,6 @@
 # T06-C｜Exceptional Volatility & Same-Bar
 
-- 狀態：**CONTRACT_FROZEN**（`D03-T06-C Frozen` 2026-12-04；產品實作 **NOT_STARTED**）
+- 狀態：**IMPLEMENTATION_LOCAL**（`D03-T06-C Frozen`；Feature Branch 本機實作完成；≠ CLOSED／≠ V05c PASS）
 - 對應需求：FR-05 子集／V05c
 - 前置依賴：T06-B（CLOSED）
 - 母任務：T06｜手動增刪及智慧補點（仍 IN_PROGRESS；完整母 V05 待本項落地＋整合）
@@ -32,6 +32,13 @@
 
 見 [VALIDATION_PLAN](../test/VALIDATION_PLAN.md) V05c 與 VP-005c。Frozen ≠ V05c PASS。
 
+## 本機實作摘要
+
+- Branch：`feature/t06c-exceptional-volatility`
+- 新增：`src/app/editing/ev.py`；`EditOperation.PAIR_ADD`；結構序／validate／ADD 異型 EV／R2
+- 測試：`tests/test_pivot_t06c.py`；n3 非 EV 回歸調整
+- REGRESSION：245 passed；cover 86.05%
+
 ## 下一授權步驟
 
-Owner 授權 Feature Branch → Implementation／TDD →（另授）CR／UAT／Merge。
+Owner Review →（另授）Push／PR／Independent CR／UAT／Merge。

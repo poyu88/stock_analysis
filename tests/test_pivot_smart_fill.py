@@ -375,10 +375,14 @@ def test_b05_promote_auto_fill_keeps_id() -> None:
 
 
 def test_n3_same_bar_opposite_on_auto_fill_precheck() -> None:
-    """Without pre-check, ADD H@3 would smart-fill legally; must still CONFLICT."""
+    """Non-EV same-bar opposite on AUTO_FILL bar → CONFLICT (T06-C C07 regression).
+
+    Fill bar range is intentionally below EV absolute threshold so this remains a
+    non-exception path (Authorized Evolution preserves pe05/SF-17-style rejects).
+    """
     snap = _snapshot_from_hl(
-        highs=[100.0, 120.0, 115.0, 125.0, 118.0, 130.0],
-        lows=[95.0, 110.0, 100.0, 80.0, 105.0, 120.0],
+        highs=[100.0, 120.0, 115.0, 110.5, 118.0, 130.0],
+        lows=[95.0, 110.0, 109.0, 108.5, 109.5, 120.0],
     )
     series = _series()
     h1 = _pivot(snap, series, 1, PivotType.HIGH, 120.0)

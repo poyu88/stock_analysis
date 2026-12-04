@@ -167,21 +167,31 @@ def derive_base_pivots(
         if event.operation is EditOperation.ADD:
             if event.date is None or event.type is None:
                 continue
-            key = make_tombstone_key(series_id, event.date, event.type)
-            if key in suppressed:
-                continue
-            existing = by_key.get((event.date, event.type))
-            manual = build_manual_pivot(
+            _apply_manual_add_to_base(
+                by_key,
+                suppressed=suppressed,
                 snapshot=snapshot,
                 series_id=series_id,
                 day=event.date,
                 pivot_type=event.type,
                 threshold=threshold,
                 algorithm_version=algorithm_version,
-                existing=existing,
             )
-            if manual is not None:
-                by_key[(event.date, event.type)] = manual
+            continue
+        if event.operation is EditOperation.PAIR_ADD:
+            if event.date is None:
+                continue
+            for pivot_type in (PivotType.HIGH, PivotType.LOW):
+                _apply_manual_add_to_base(
+                    by_key,
+                    suppressed=suppressed,
+                    snapshot=snapshot,
+                    series_id=series_id,
+                    day=event.date,
+                    pivot_type=pivot_type,
+                    threshold=threshold,
+                    algorithm_version=algorithm_version,
+                )
             continue
         if event.operation is EditOperation.DEMOTE:
             if event.date is None or event.type is None:
@@ -203,8 +213,90 @@ def derive_base_pivots(
         for pivot in by_key.values()
         if make_tombstone_key(series_id, pivot.date, pivot.type) not in suppressed
     ]
-    effective.sort(key=lambda item: item.bar_idx)
-    return tuple(effective)
+    return order_swing_pivots(effective, auto_pivots=auto_pivots)
+
+
+def _apply_manual_add_to_base(
+    by_key: dict[tuple[Date, PivotType], Pivot],
+    *,
+    suppressed: set[str],
+    snapshot: MarketSnapshot,
+    series_id: str,
+    day: Date,
+    pivot_type: PivotType,
+    threshold: Decimal | None,
+    algorithm_version: str,
+) -> None:
+    """Insert or upgrade one MANUAL pivot into the base map."""
+    key = make_tombstone_key(series_id, day, pivot_type)
+    if key in suppressed:
+        return
+    existing = by_key.get((day, pivot_type))
+    manual = build_manual_pivot(
+        snapshot=snapshot,
+        series_id=series_id,
+        day=day,
+        pivot_type=pivot_type,
+        threshold=threshold,
+        algorithm_version=algorithm_version,
+        existing=existing,
+    )
+    if manual is not None:
+        by_key[(day, pivot_type)] = manual
+
+
+def order_swing_pivots(
+    pivots: list[Pivot],
+    *,
+    auto_pivots: PivotSet,
+) -> PivotSet:
+    """Order pivots by ``bar_idx`` with structure-inferred same-bar dual order.
+
+    Same-bar HIGH+LOW: if both remain ``source=AUTO`` from the original auto set,
+    preserve auto emission order; otherwise order from the previous pivot
+    (prev HIGH → LOW,HIGH; prev LOW → HIGH,LOW). Manual duals with no previous
+    pivot keep a provisional order; validation rejects them.
+    """
+    if not pivots:
+        return ()
+
+    by_bar: dict[int, list[Pivot]] = {}
+    for pivot in pivots:
+        by_bar.setdefault(pivot.bar_idx, []).append(pivot)
+
+    auto_order: dict[tuple[Date, PivotType], int] = {}
+    for index, pivot in enumerate(auto_pivots):
+        auto_order[(pivot.date, pivot.type)] = index
+
+    ordered: list[Pivot] = []
+    for bar_idx in sorted(by_bar):
+        group = by_bar[bar_idx]
+        if len(group) == 1:
+            ordered.append(group[0])
+            continue
+        highs = [pivot for pivot in group if pivot.type is PivotType.HIGH]
+        lows = [pivot for pivot in group if pivot.type is PivotType.LOW]
+        if len(highs) != 1 or len(lows) != 1 or len(group) != 2:
+            ordered.extend(sorted(group, key=lambda item: 0 if item.type is PivotType.HIGH else 1))
+            continue
+        high = highs[0]
+        low = lows[0]
+        native = (
+            high.source is PivotSource.AUTO
+            and low.source is PivotSource.AUTO
+            and (high.date, PivotType.HIGH) in auto_order
+            and (low.date, PivotType.LOW) in auto_order
+        )
+        if native:
+            if auto_order[(high.date, PivotType.HIGH)] < auto_order[(low.date, PivotType.LOW)]:
+                ordered.extend([high, low])
+            else:
+                ordered.extend([low, high])
+        elif not ordered or ordered[-1].type is PivotType.HIGH:
+            ordered.extend([low, high])
+        else:
+            ordered.extend([high, low])
+    return tuple(ordered)
 
 
 def _canonical_extremum_bar(
@@ -382,11 +474,31 @@ def reconcile_effective_pivots(
     return filled, None, ()
 
 
+def _price_direction_conflict(left: Pivot, right: Pivot) -> str | None:
+    """Return ZERO_AMPLITUDE / PRICE_DIRECTION_CONFLICT, or None if OK."""
+    if left.type is right.type:
+        return "ALTERNATION_CONFLICT"
+    if left.type is PivotType.HIGH and right.type is PivotType.LOW:
+        if left.price == right.price:
+            return "ZERO_AMPLITUDE"
+        if left.price < right.price:
+            return "PRICE_DIRECTION_CONFLICT"
+        return None
+    if left.type is PivotType.LOW and right.type is PivotType.HIGH:
+        if left.price == right.price:
+            return "ZERO_AMPLITUDE"
+        if left.price > right.price:
+            return "PRICE_DIRECTION_CONFLICT"
+        return None
+    return "ALTERNATION_CONFLICT"
+
+
 def validate_swing_sequence(pivots: PivotSet) -> str | None:
     """Return a conflict code if the sequence is illegal, else None.
 
-    After successful smart fill, same-type gaps with middle bars must not remain;
-    residual same-type adjacency is ``ALTERNATION_CONFLICT``.
+    Same-bar opposite types are legal when structure-ordered (C06) and priced
+    correctly. EV is **not** checked here. Residual same-type adjacency with or
+    without middle bars is ``ALTERNATION_CONFLICT`` after smart fill.
     """
     for index in range(len(pivots) - 1):
         left = pivots[index]
@@ -394,19 +506,29 @@ def validate_swing_sequence(pivots: PivotSet) -> str | None:
         if left.bar_idx == right.bar_idx:
             if left.type is right.type:
                 return "ALTERNATION_CONFLICT"
-            return "SAME_BAR_OPPOSITE_TYPE"
+            if index == 0:
+                # Manual same-bar dual may not start a sequence; native AUTO may.
+                if not (left.source is PivotSource.AUTO and right.source is PivotSource.AUTO):
+                    return "SAME_BAR_OPPOSITE_TYPE"
+            else:
+                prev = pivots[index - 1]
+                if prev.type is PivotType.HIGH and not (
+                    left.type is PivotType.LOW and right.type is PivotType.HIGH
+                ):
+                    return "SAME_BAR_OPPOSITE_TYPE"
+                if prev.type is PivotType.LOW and not (
+                    left.type is PivotType.HIGH and right.type is PivotType.LOW
+                ):
+                    return "SAME_BAR_OPPOSITE_TYPE"
+            price_code = _price_direction_conflict(left, right)
+            if price_code is not None:
+                return price_code
+            continue
         if left.bar_idx > right.bar_idx:
             return "ORDER_CONFLICT"
         if left.type is right.type:
             return "ALTERNATION_CONFLICT"
-        if left.type is PivotType.HIGH and right.type is PivotType.LOW:
-            if left.price == right.price:
-                return "ZERO_AMPLITUDE"
-            if left.price < right.price:
-                return "PRICE_DIRECTION_CONFLICT"
-        elif left.type is PivotType.LOW and right.type is PivotType.HIGH:
-            if left.price == right.price:
-                return "ZERO_AMPLITUDE"
-            if left.price > right.price:
-                return "PRICE_DIRECTION_CONFLICT"
+        price_code = _price_direction_conflict(left, right)
+        if price_code is not None:
+            return price_code
     return None

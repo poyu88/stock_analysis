@@ -12,7 +12,7 @@
 | T06 | 點位新增、刪除與補點（母項 IN_PROGRESS；完整 V05 待 B＋C） | T04,T05 | FR-05 | P0 |
 | T06-A | Core Pivot Editing（PR #6 MERGED；T06-A CLOSED；V05a PASS） | T04,T05 | FR-05 子集 | P0 |
 | T06-B | Smart Pivot Reconciliation（PR #7 MERGED；T06-B CLOSED；V05b PASS） | T06-A | FR-05 子集 | P0 |
-| T06-C | Exceptional Volatility & Same-Bar（D03-T06-C Frozen；實作另授） | T06-B | FR-05 子集 | P0 |
+| T06-C | Exceptional Volatility & Same-Bar（Frozen；本機實作中／另授 CR） | T06-B | FR-05 子集 | P0 |
 | T07 | Session 與 undo | T03,T06 | FR-06 | P0 |
 | T08 | K 線與點位圖 | T02 | FR-02/03/04 | P0 |
 | T09 | 點位 CSV | T02 | FR-07 | P0 |

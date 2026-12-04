@@ -202,6 +202,19 @@ V05c/VP-005c: PENDING (acceptance plan ready; awaiting Implementation auth)
 Next: Owner-authorized Feature Branch + Implementation/TDD
 ```
 
+### T06-C Implementation／TDD 交接（2026-12-04；追加；NOT_PUSHED）
+
+```text
+Task ID: T06-C
+Status: IMPLEMENTATION_LOCAL (Feature Branch commit; no Push/PR/UAT)
+Branch: feature/t06c-exceptional-volatility
+Base Freeze tip: b3dfbfe3835833d42126e09ff8d91d52e163c36b
+Contract: SPEC §6.3
+Local REGRESSION: ruff/format/mypy exit 0; 245 passed; cover 86.05%
+V05c/VP-005c/mother V05: PENDING
+Next: Owner Review → auth Push/PR/Independent CR/fixed UAT
+```
+
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）
 
 ```text

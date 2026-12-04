@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | T06-A | Core Pivot Editing | ADD／REMOVE／tombstone／revision；無補點；ZZ 主編／LE 唯讀 | V05a **PASS** | **CLOSED**（PR #6；見 `T06A_core_editing.md`） |
 | T06-B | Smart Pivot Reconciliation | 智慧補點、AUTO_FILL 重派；D03-T06-B／SPEC §6.2 | V05b **PASS** | **CLOSED**（PR #7 MERGED；Merge `4cfe7af…`；見 `T06B_smart_reconciliation.md`） |
-| T06-C | Exceptional Volatility & Same-Bar | EV／結構序／禁同棒 AUTO_FILL／Pair ADD；SPEC §6.3 | V05c | **CONTRACT_FROZEN**（實作 NOT_STARTED；見 `T06C_exceptional_volatility.md`） |
+| T06-C | Exceptional Volatility & Same-Bar | EV／結構序／禁同棒 AUTO_FILL／Pair ADD；SPEC §6.3 | V05c | **IMPLEMENTATION_LOCAL**（見 `T06C_exceptional_volatility.md`；≠ PASS） |
 
 ## 輸入格式
 snapshot、有效點位、EditCommand/tombstone。欄位定義以 `../spec/SPEC.md` 為準，缺欄或未核准的政策不得自行補造。

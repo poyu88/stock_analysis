@@ -368,6 +368,33 @@ def test_edit_command_add_requires_date_and_type_without_price() -> None:
         )
 
 
+def test_edit_command_pair_add_requires_date_without_type() -> None:
+    cmd = EditCommand(
+        command_id="pair-1",
+        expected_revision=1,
+        series_id="series",
+        operation=EditOperation.PAIR_ADD,
+        date=date(2024, 1, 2),
+        pivot_id=None,
+        type=None,
+        timestamp=datetime(2024, 1, 2, 12, 0, tzinfo=UTC),
+    )
+    assert cmd.operation is EditOperation.PAIR_ADD
+    assert cmd.type is None
+    with pytest.raises(DomainError) as excinfo:
+        EditCommand(
+            command_id="pair-bad",
+            expected_revision=1,
+            series_id="series",
+            operation=EditOperation.PAIR_ADD,
+            date=date(2024, 1, 2),
+            pivot_id=None,
+            type=PivotType.HIGH,
+            timestamp=datetime(2024, 1, 2, 12, 0, tzinfo=UTC),
+        )
+    assert excinfo.value.code == "INVALID_STRUCTURE"
+
+
 def test_edit_command_remove_requires_pivot_id() -> None:
     cmd = EditCommand(
         command_id="c3",

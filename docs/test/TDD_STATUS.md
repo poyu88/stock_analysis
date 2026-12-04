@@ -4,17 +4,39 @@
 
 ---
 
-## T06-C Final Contract Freeze（2026-12-04；文件-only）
+## T06-C Implementation／TDD（2026-12-04；Feature Branch）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **D03-T06-C FROZEN**（實作 NOT_STARTED） |
-| Baseline | `72b5a5b5f621676e870b4183903b59af0e882532` |
-| 範圍 | Final Freeze 權威契約／驗收規格；**無**產品碼；**無** RED／GREEN |
-| 契約 | SPEC §6.3 完整（C01–C08＋EV／R2／C05／C06／Pair ADD） |
-| V05c／VP-005c | **PENDING**（計畫完整；≠ PASS） |
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（D03-T06-C Frozen；≠ V05c PASS） |
+| Baseline Freeze tip | `b3dfbfe3835833d42126e09ff8d91d52e163c36b` |
+| Branch | `feature/t06c-exceptional-volatility` |
+| 契約 | SPEC §6.3 |
+| RED／GREEN | `tests/test_pivot_t06c.py`（死結／Pair／R2／EV／禁同棒 FILL／C07） |
+| REGRESSION | ruff／format／mypy exit 0；**245 passed**；branch cover **86.05%** |
+| V05c／VP-005c | **PENDING**（本機合成 ≠ 正式 PASS） |
 | 母 V05／VP-005 | **PENDING** |
-| pytest／ruff／mypy | 本輪**未**執行產品回歸（docs-only） |
+| Push／PR／UAT | **未授權** |
+
+### REGRESSION 命令紀錄（本機）
+
+```text
+uv sync --locked --dev          → exit 0
+uv run --locked ruff check .    → exit 0
+uv run --locked ruff format --check . → exit 0
+uv run --locked mypy            → exit 0
+uv run --locked pytest -q       → exit 0；245 passed；cover 86.05%
+```
+
+---
+
+## T06-C Final Contract Freeze（2026-12-04；文件-only；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **D03-T06-C FROZEN**（其後已進入實作；見上節） |
+| Baseline | `72b5a5b5f621676e870b4183903b59af0e882532` |
+| Freeze Commit | `b3dfbfe3835833d42126e09ff8d91d52e163c36b` |
 
 ---
 
