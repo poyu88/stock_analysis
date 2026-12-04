@@ -6,7 +6,7 @@
 |---|---|---|
 | D01 | 原型移動平均成本毛額模式；不含手續費、稅及股利；未指定 FIFO | 使用者核准成本法、費稅、精度及會計口徑；正式 PnL UAT PENDING |
 | D02 | **局部極值子集已核准（2026-11-30，D02-T04-1～8）**（同上）。**ZigZag 子集已核准（2026-11-30，D02-T05-1～9）**：Decimal 門檻比較；NEUTRAL／UP／DOWN；分離 high_idx／low_idx；嚴格同價不移動；已定方向 S1 極值優先；中立態雙向／起始極值歧義暫緩；CONFIRMED 確認日＝成立棒日期；末端 PROVISIONAL；P0 不擴 Pivot ambiguity 欄；`detect_zigzag(snapshot, config)`／`zigzag-v1`；空／未建方向→空 PivotSet。細節見 SPEC §5.2 | T04／T05 各依核准子集；不以原型為唯一 Oracle |
-| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准並落地（CLOSED／PR #6）**：見 SPEC §6.1。**分項 D03-T06-B 已核准並落地（CLOSED／PR #7）**：見 SPEC §6.2。**分項 D03-T06-C 已 Frozen 並 Owner Final Acceptance（2026-12-04；V05c／VP-005c PASS；PR #9 Merge 本輪）**：見 SPEC §6.3。D03 整體仍 ≠ 完成（undo／RECONFIGURE＝T07；母 V05 待 V06／V07） | 完整母 V05 待 T07–T09 |
+| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准並落地（CLOSED／PR #6）**：見 SPEC §6.1。**分項 D03-T06-B 已核准並落地（CLOSED／PR #7）**：見 SPEC §6.2。**分項 D03-T06-C 已核准並落地（CLOSED／PR #9；Merge `ed8b414…`；V05c／VP-005c PASS）**：見 SPEC §6.3。D03 整體仍 ≠ 完成（undo／RECONFIGURE＝T07；母 V05 待 V06／V07） | 完整母 V05 待 T07–T09 |
 | D04 | 交易 CSV 統一契約；完整歷史或明示期初；無正式對帳資料 | 提供真實交易/期初、同日順序、公司行動及可信對帳資料；不得自行假設零期初 |
 | D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB | 確認部署、跨工作階段保存需求、效能門檻；若整合 trading_report 須另授權 |
 | D06 | P1 原型功能保留追蹤，可在核心驗收後逐步交付 | 確認 P1 是否為首版發布必要項；不得以 P0 PASS 代替 P1 驗收 |
@@ -95,6 +95,11 @@
   - R2 裁示確認：恢復原始 AUTO 鍵免 EV（另一極可 MANUAL）；不要求原生雙極。
   - 固定行情限制接受：R2 固定 SKIP；絕對 EV＝SYNTHETIC。
   - 母 V05／VP-005：維持 **PENDING**；T07+ 不啟動；本輪不做 Closeout／集中清理。
+- **任務進度追加（2026-12-04；T06-C Merge／Closeout）**：
+  - **T06-C**：**CLOSED**；PR #9 MERGED；Merge `ed8b414…`；master CI `47310230308` SUCCESS。
+  - V05c／VP-005c：**PASS**；母 V05／VP-005：**PENDING**。
+  - ICR-T06C-N1／N3／N4／N5：OPEN／非阻擋（N2 CLEARED）。
+  - Temp §7 清理：Closeout 後執行；不自行啟動 T07+。
 
 ### T06-B 實作交接（2026-12-01；追加；不覆寫上列歷史）
 
@@ -222,11 +227,11 @@ V05c/VP-005c/mother V05: PENDING
 Next: Owner Review → auth Push/PR/Independent CR/fixed UAT
 ```
 
-### T06-C Owner Final Acceptance 交接（2026-12-04；追加）
+### T06-C Owner Final Acceptance 交接（2026-12-04；追加；歷史）
 
 ```text
 Task ID: T06-C
-Status: FINAL_ACCEPTED (V05c/VP-005c PASS; Merge authorized; Closeout NOT this round)
+Status: FINAL_ACCEPTED (historical; superseded by Merge/Closeout)
 Accepted Product Candidate: e4255b120ff617b310c8087bcf787de69ce85026
 PR: #9
 Candidate CI: 47300366387 SUCCESS
@@ -234,6 +239,20 @@ Independent CR: PASS WITH NOTES (N2 CLEARED; N1/N3/N4/N5 OPEN)
 Formal UAT: PASS 16/0/1 (FIXED_MARKET/SYNTHETIC/SKIP retained)
 Mother V05/VP-005: PENDING
 Next: Merge PR #9 → verify master SHA/CI → Closeout (separate auth)
+```
+
+### T06-C Merge／Closeout 交接（2026-12-04；追加）
+
+```text
+Task ID: T06-C
+Status: CLOSED
+Accepted Product Candidate: e4255b120ff617b310c8087bcf787de69ce85026
+FA docs tip: 7979179ea8d534254b290269cd2bdb87e44c3f7b
+Merge SHA: ed8b414a3cfe371ecf3431d9bc46c69685180144
+master CI (Merge): 47310230308 SUCCESS
+V05c/VP-005c: PASS
+Mother V05/VP-005: PENDING
+Next: STOP (no next product task without Owner auth); Temp §7 cleanup this round
 ```
 
 ### T05 實作交接（2026-11-30；Owner Review Remediation 後追加）

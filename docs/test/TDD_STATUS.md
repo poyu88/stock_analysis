@@ -4,11 +4,29 @@
 
 ---
 
-## T06-C Owner Final Acceptance（2026-12-04；docs-only；PR #9）
+## T06-C Merge／Closeout（2026-12-04；docs-only）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **FINAL_ACCEPTED**（≠ Closeout CLOSED） |
+| 任務狀態 | **CLOSED** |
+| Accepted Product Candidate | `e4255b120ff617b310c8087bcf787de69ce85026` |
+| FA docs tip | `7979179ea8d534254b290269cd2bdb87e44c3f7b` |
+| Merge SHA | `ed8b414a3cfe371ecf3431d9bc46c69685180144` |
+| master CI（Merge） | Run `47310230308` SUCCESS |
+| Independent CR | **PASS WITH NOTES**（N2 CLEARED） |
+| Formal UAT | **PASS**（16／0／1） |
+| V05c／VP-005c | **PASS** |
+| 母 V05／VP-005 | **PENDING** |
+| 本輪變更 | **僅**結案文件；產品碼／Frozen 契約不變 |
+| Closeout tip | 見本 Commit 完成後之 master tip（報告／私人 MERGE_CLOSEOUT；不預填自指 SHA） |
+
+---
+
+## T06-C Owner Final Acceptance（2026-12-04；docs-only；PR #9；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **FINAL_ACCEPTED**（歷史；其後已 Merge／Closeout） |
 | Accepted Product Candidate | `e4255b120ff617b310c8087bcf787de69ce85026` |
 | Candidate CI | Run `47300366387` SUCCESS |
 | Independent CR | **PASS WITH NOTES**（N2 CLEARED） |
@@ -16,7 +34,7 @@
 | V05c／VP-005c | **PASS** |
 | 母 V05／VP-005 | **PENDING** |
 | 本輪變更 | **僅**驗收／任務文件；產品碼／Frozen 契約不變 |
-| Merge／Closeout | Merge **本輪授權**；Closeout **另授** |
+| Merge／Closeout | 其後已執行（見上節） |
 
 ---
 

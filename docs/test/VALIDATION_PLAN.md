@@ -196,9 +196,9 @@
   - EV-C07：非例外 pe05／SF-17 族回歸保留。
 - **已移除**：同棒 AUTO_FILL 成功案例。
 
-### T06-C Owner Final Acceptance 紀錄（2026-12-04；追加；Merge 前）
+### T06-C Owner Final Acceptance 紀錄（2026-12-04；追加；Merge 前；歷史）
 
-- 狀態：**FINAL_ACCEPTED**（≠ T06-C CLOSED／Closeout）。
+- 狀態：**FINAL_ACCEPTED**（歷史；見下方 Merge／Closeout）。
 - Accepted Product Candidate：`e4255b120ff617b310c8087bcf787de69ce85026`。
 - Independent CR：**PASS WITH NOTES**（N2 CLEARED；N1／N3／N4／N5 OPEN／非阻擋）。
 - Formal UAT：**PASS**（16 PASS／0 FAIL／1 SKIP；FIXED_MARKET／SYNTHETIC／SKIP 分級保留）。
@@ -207,6 +207,15 @@
 - 母 V05／VP-005：**PENDING**（Undo／CSV 等未完成）。
 - 固定行情限制（已接受）：無安靜原生同棒雙型 → R2 固定路徑 SKIP；無 `abs_thr≥0.08` → 絕對 EV＝SYNTHETIC。
 - Skip 分層：Clean Clone 原型 SHA skip＝預期；私人 UAT-PF 已核對原型完整性。
+
+### T06-C Merge／Closeout 紀錄（2026-12-04；追加）
+
+- 狀態：**CLOSED**。
+- Merge SHA：`ed8b414a3cfe371ecf3431d9bc46c69685180144`；PR #9 MERGED。
+- master CI：Run `47310230308` SUCCESS（`headSha`＝Merge SHA）。
+- Feature tip（Final Acceptance docs）：`7979179ea8d534254b290269cd2bdb87e44c3f7b`；CI `47310133098` SUCCESS。
+- V05c／VP-005c：**PASS**；母 V05／VP-005：**PENDING**。
+- Owner GUI 正式驗收：留待正式 GUI；本輪不製臨時互動工具。
 
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 

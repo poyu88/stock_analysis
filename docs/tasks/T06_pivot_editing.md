@@ -1,10 +1,10 @@
 # T06｜手動增刪及智慧補點
 
-- 狀態：**IN_PROGRESS**（增量拆分；T06-A／T06-B **CLOSED**；T06-C **FINAL_ACCEPTED**／V05c PASS；完整母 V05 待 Undo／CSV）
+- 狀態：**IN_PROGRESS**（增量拆分；T06-A／T06-B／T06-C **CLOSED**；完整母 V05 待 Undo／CSV）
 - 對應需求：FR-05
 - 前置依賴：T04,T05（CLOSED）
 - 驗收矩陣：V05（母項 **PENDING**）；子項 V05a **PASS**；V05b **PASS**；V05c **PASS**
-- 決策：D03 分項——`D03-T06-A`／`D03-T06-B`／`D03-T06-C` 已核准並落地（C＝FA；Merge 本輪）。**D03 整體 ≠ 完成**（undo＝T07；母整合待 V06／V07）。
+- 決策：D03 分項——`D03-T06-A`／`D03-T06-B`／`D03-T06-C` 已核准並落地（CLOSED）。**D03 整體 ≠ 完成**（undo＝T07；母整合待 V06／V07）。
 - **不立 T06-D**（不預建 MOVE／REPLACE schema）。
 
 ## 子任務
@@ -13,7 +13,7 @@
 |---|---|---|---|---|
 | T06-A | Core Pivot Editing | ADD／REMOVE／tombstone／revision；無補點；ZZ 主編／LE 唯讀 | V05a **PASS** | **CLOSED**（PR #6；見 `T06A_core_editing.md`） |
 | T06-B | Smart Pivot Reconciliation | 智慧補點、AUTO_FILL 重派；D03-T06-B／SPEC §6.2 | V05b **PASS** | **CLOSED**（PR #7 MERGED；Merge `4cfe7af…`；見 `T06B_smart_reconciliation.md`） |
-| T06-C | Exceptional Volatility & Same-Bar | EV／結構序／禁同棒 AUTO_FILL／Pair ADD；SPEC §6.3 | V05c **PASS** | **FINAL_ACCEPTED**（PR #9；見 `T06C_exceptional_volatility.md`；Closeout 另授） |
+| T06-C | Exceptional Volatility & Same-Bar | EV／結構序／禁同棒 AUTO_FILL／Pair ADD；SPEC §6.3 | V05c **PASS** | **CLOSED**（PR #9 MERGED；Merge `ed8b414…`；見 `T06C_exceptional_volatility.md`） |
 
 ## 輸入格式
 snapshot、有效點位、EditCommand/tombstone。欄位定義以 `../spec/SPEC.md` 為準，缺欄或未核准的政策不得自行補造。
