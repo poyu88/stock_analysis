@@ -1,10 +1,10 @@
 # T06｜手動增刪及智慧補點
 
-- 狀態：**IN_PROGRESS**（增量拆分；T06-A／T06-B／T06-C **CLOSED**；完整母 V05 待 Undo／CSV）
+- 狀態：**IN_PROGRESS**（增量拆分；T06-A／T06-B／T06-C **CLOSED**；T07 V06 **PASS**；完整母 V05 待 V07／CSV）
 - 對應需求：FR-05
 - 前置依賴：T04,T05（CLOSED）
-- 驗收矩陣：V05（母項 **PENDING**）；子項 V05a **PASS**；V05b **PASS**；V05c **PASS**
-- 決策：D03 分項——`D03-T06-A`／`D03-T06-B`／`D03-T06-C` 已核准並落地（CLOSED）。**D03 整體 ≠ 完成**（undo＝T07；母整合待 V06／V07）。
+- 驗收矩陣：V05（母項 **PENDING**）；子項 V05a **PASS**；V05b **PASS**；V05c **PASS**；相鄰 V06 **PASS**
+- 決策：D03 分項——`D03-T06-A`／`D03-T06-B`／`D03-T06-C` 已核准並落地（CLOSED）。**D03-T07** FA／V06 PASS（SPEC §6.4；Closeout 另授）。母整合仍待 V07 驗收落地。
 - **不立 T06-D**（不預建 MOVE／REPLACE schema）。
 
 ## 子任務
@@ -34,5 +34,5 @@ EditResult、有效點位或 conflict；成功與錯誤採明確契約，保留�
 - 開工：讀 AGENTS.md、PRD、SPEC、Workflow、Coding Standards、TDD、Integrity、Pending 及相關任務；核對 repo、branch、HEAD、工作樹及 Owner 授權，不擴大範圍。
 - TDD：依核准契約記錄 RED → GREEN → REFACTOR → REGRESSION；既有原型特徵化不是當次 RED。測試預期獨立於 SUT；合成資料清楚標記、不得冒充真實 UAT。
 - 正式工具：依 [VALIDATION_PLAN](../test/VALIDATION_PLAN.md) 逐項執行 locked Ruff lint、format check、strict Mypy、pytest＋80% app branch coverage；記錄實際命令、exit code、摘要、證據與工程四態。
-- 母項驗收：PENDING（A／B／C 子項 PASS；待 V06／V07）。缺條件登記 [VERIFICATION_PENDING](../VERIFICATION_PENDING.md)。
+- 母項驗收：PENDING（A／B／C／V06 子項 PASS；待 V07）。缺條件登記 [VERIFICATION_PENDING](../VERIFICATION_PENDING.md)。
 - Commit／Push／PR／Merge／Tag 各自授權；禁止 Force Push、擅自啟動 DEFERRED、降低品質門檻、讀寫正式資料或建 Overall 聚合器。

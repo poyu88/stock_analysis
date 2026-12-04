@@ -404,6 +404,48 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 
 ---
 
+## T07 Session／Undo（2026-12-04）
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | Base `27e2e2d…` → Accepted Product Candidate `3a9a875ae05028e6f6babdecfa4431b8180d7aa5` |
+| Frozen SPEC | `f76b785cc7975f5b22067383b090efbb78f0fa49` |
+| Prior Implementation Candidate | `8e86a118d38b1109acf9c6dfab2a0babd5ced28a` |
+| Reviewed／Candidate／CI Head | `3a9a875ae05028e6f6babdecfa4431b8180d7aa5` |
+| Reviewed CI | [47326986778](https://github.com/poyu88/stock_analysis/actions/runs/47326986778) SUCCESS |
+| Prior CI（pre-N1–N3） | [47322270597](https://github.com/poyu88/stock_analysis/actions/runs/47322270597) SUCCESS @ `8e86a11…` |
+| Clean Clone（N1–N3 後） | **271 passed＋1 skipped**；branch cover **86.34%**；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES**（原 CR @ `8e86a11…`；N1–N3 Delta CLEARED） |
+| Owner Acceptance | **2026-12-04 正式接受** |
+| Formal UAT | 固定行情 **PASS**（16 PASS／0 FAIL／0 SKIP；2330.TW 1y） |
+| Evidence | 私人 `20261204_t07_independent_cr/`；`20261204_t07_formal_uat/` |
+| Merge | 本輪授權（見 Merge 後追加）；Closeout 未授權 |
+| V06／VP-005d | **PASS**；母 V05／VP-005 **PENDING** |
+
+### Findings（T07）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| ICR-T07-N1 | Important（Note） | **CLEARED** | 真實 CONFLICT／NO_OP／ERROR 不壓栈 Golden 已補 |
+| ICR-T07-N2 | Important（Note） | **CLEARED** | Smart Fill／Tombstone／Lock／Demote／Pair REMOVE Undo Golden 已補 |
+| ICR-T07-N3 | Info | **CLEARED** | 30 步丟最舊身分鎖定已補 |
+| ICR-T07-N4 | Info | **OPEN／非阻擋** | `commit_edit` 非 SUCCESS 候選映射 ERROR（主路徑 `commit_apply_edit` 保留原 status） |
+| ICR-T07-N5 | Info | **OPEN／非阻擋** | `commit_edit` 未驗證 snapshot_id 一致（防禦性；主路徑經 apply_edit） |
+| ICR-T07-N6 | Info | **OPEN／非阻擋** | Clean Clone 1 skipped（私有原型）；skip≠完整性 PASS；UAT-PF 已核對 |
+
+**阻擋性 Finding：無。** Owner 接受非阻擋 Notes ≠ RESOLVED（N1–N3 除外已 CLEARED）。
+
+### 工程驗收 vs CR 三態（T07）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `3a9a875…` |
+| V06／VP-005d（工程四態） | **PASS** |
+| 母 V05／VP-005 | **PENDING** |
+| Fixed UAT | **PASS**（≠ 完整產品 UAT／VP-011；≠ 母 V05） |
+
+---
+
 ## ENG-GOV-ISO-LIFECYCLE Phase 2 — Template v1.2.0 Adoption（2026-12-03）
 
 | 欄位 | 值 |

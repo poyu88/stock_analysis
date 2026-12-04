@@ -4,6 +4,97 @@
 
 ---
 
+## T07 Owner Final Acceptance（2026-12-04；docs-only；PR #10）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **FINAL_ACCEPTED**（≠ Closeout CLOSED） |
+| Accepted Product Candidate | `3a9a875ae05028e6f6babdecfa4431b8180d7aa5` |
+| Candidate CI | Run `47326986778` SUCCESS |
+| Independent CR | **PASS WITH NOTES**（N1–N3 CLEARED；N4–N6 OPEN／非阻擋） |
+| Formal UAT | **PASS**（16／0／0） |
+| V06／VP-005d | **PASS** |
+| 母 V05／VP-005 | **PENDING** |
+| 本輪變更 | **僅**驗收／任務文件；產品碼／Frozen 契約不變 |
+| Merge／Closeout | Merge **本輪授權**；Closeout **未授權** |
+
+---
+
+## T07 Formal Fixed-Market UAT（2026-12-04；私人證據；PR #10；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **UAT_COMPLETE_AWAITING_FA**（歷史；其後 Owner FA） |
+| Candidate | `3a9a875ae05028e6f6babdecfa4431b8180d7aa5` |
+| CI | Run `47326986778` SUCCESS |
+| Independent CR | PASS WITH NOTES；N1–N3 CLEARED；N4–N6 非阻擋（Owner 接受） |
+| UAT | **PASS** 16／0／0（FIXED_MARKET／SYNTHETIC／PRIVATE_FIXTURE／ENV） |
+| 證據 | 私人 `20261204_t07_formal_uat/UAT_REPORT_T07.md` |
+| 產品碼／Frozen | **未修改** |
+| V06／VP-005d／母 V05 | 其後 FA 登錄 PASS／PENDING |
+| 本輪未授權 | FA／Merge／Closeout（歷史） |
+
+---
+
+## T07 CR Golden N1–N3（2026-12-04；test-only；PR #10；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **N1_N2_N3_LOCAL**（歷史；其後 Formal UAT） |
+| Baseline Candidate | `8e86a118d38b1109acf9c6dfab2a0babd5ced28a` |
+| 範圍 | **僅** `tests/test_session_undo.py`＋本狀態；**未**改產品碼／Frozen |
+| N1 | 更名 ERROR 案＋真實 CONFLICT（`PIVOT_LOCKED`）＋NO_OP duplicate 不壓栈 |
+| N2 | Smart Fill／Tombstone／Lock／Demote／Pair REMOVE 整包 Undo |
+| N3 | 30 步淘汰鎖定最舊 snapshot revision／content 身分 |
+| N4～N6 | 維持 OPEN／非阻擋（本輪不處理） |
+| REGRESSION | ruff／format／mypy 0；pytest **272 passed**；cover **86.34%** |
+| V06／VP-005d／母 V05 | **PENDING** |
+| Push／PR | 本輪授權 Push 至 PR #10 |
+
+---
+
+## T07 Implementation／TDD（2026-12-04；Feature Branch；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（歷史；其後已 Push／CR） |
+| 契約 | SPEC §6.4（D03-T07 Frozen @ `f76b785…`） |
+| Base／Frozen | master `27e2e2d…`；Freeze `f76b785…` |
+| Branch | `feature/t07-session-undo` |
+| 實作 | `src/app/editing/workspace.py`；`Session.session_id`；候選 `history=()` |
+| 測試 | `tests/test_session_undo.py`（初版 13 案） |
+| Candidate | `8e86a118d38b1109acf9c6dfab2a0babd5ced28a` |
+| Feature CI | Run `47322270597` SUCCESS |
+| Independent CR | **PASS WITH NOTES**（N1–N3 本輪補強；N4–N6 OPEN） |
+| V06／VP-005d | **PENDING** |
+| 母 V05／VP-005 | **PENDING** |
+
+### T07 REGRESSION 命令結果（2026-12-04；初版實作）
+
+| 命令 | Exit |
+|---|---|
+| `uv run --locked ruff check .` | 0 |
+| `uv run --locked ruff format --check .` | 0 |
+| `uv run --locked mypy` | 0 |
+| `uv run --locked pytest -q` | 0（265 passed；cover **86.34%**） |
+
+---
+
+## T07 D03-T07 Contract Freeze（2026-12-04；docs-only；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CONTRACT_FROZEN**（歷史；其後已進入實作） |
+| 契約 | SPEC §6.4（D03-T07） |
+| Base master | `27e2e2dcd17048062ed390a3294e9f19db555a6d` |
+| Branch | `feature/t07-session-undo` |
+| Freeze Commit | `f76b785cc7975f5b22067383b090efbb78f0fa49` |
+| 本輪變更 | **僅**權威文件 Freeze；**無**產品碼／測試碼 |
+| V06／VP-005d | **PENDING**（Frozen ≠ PASS） |
+| 母 V05／VP-005 | **PENDING** |
+
+---
+
 ## T06-C Merge／Closeout（2026-12-04；docs-only）
 
 | 項目 | 值 |

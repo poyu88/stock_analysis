@@ -125,6 +125,7 @@ def _candidate_session(
     fill_eligibility: tuple[str, ...],
 ) -> Session:
     return Session(
+        session_id=session.session_id,
         active_query=session.active_query,
         snapshot_id=session.snapshot_id,
         config=session.config,
@@ -132,7 +133,7 @@ def _candidate_session(
         edit_events=events,
         tombstones=tombstones,
         effective_pivots=effective,
-        history=session.history,
+        history=(),
         revision=session.revision + 1,
         trade_batch_id=session.trade_batch_id,
         unlocked_keys=unlocked_keys,

@@ -430,6 +430,7 @@ def test_session_structure_and_history_max_bound() -> None:
         algorithm_version="zz-1",
     )
     session = Session(
+        session_id="sess-1",
         active_query=query,
         snapshot_id="snap-1",
         config=cfg,
@@ -446,6 +447,7 @@ def test_session_structure_and_history_max_bound() -> None:
 
     with pytest.raises(DomainError) as excinfo:
         Session(
+            session_id="sess-1",
             active_query=query,
             snapshot_id="snap-1",
             config=cfg,
@@ -631,6 +633,7 @@ def test_json_round_trip_preserves_versions_and_decimal() -> None:
         algorithm_version="algo-v-synth-1",
     )
     session = Session(
+        session_id="sess-rt",
         active_query=query,
         snapshot_id=snap.snapshot_id,
         config=cfg,
@@ -840,6 +843,7 @@ def test_or_n1_null_required_field_and_nested_session_missing_query() -> None:
         domain_from_json(
             Session,
             {
+                "session_id": "sess-x",
                 # active_query omitted
                 "snapshot_id": "snap",
                 "config": {

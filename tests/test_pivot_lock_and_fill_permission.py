@@ -103,6 +103,7 @@ def _pivot(
 
 def _session(snap: MarketSnapshot, auto: tuple[Pivot, ...], *, revision: int = 1) -> Session:
     return Session(
+        session_id="test-session",
         active_query=MarketQuery(ticker=snap.ticker, period="1y"),
         snapshot_id=snap.snapshot_id,
         config=AnalysisConfig(
@@ -437,6 +438,7 @@ def test_fill_permission_atomic_add_and_no_base_restore() -> None:
     h_auto = _pivot(snap2, series2, 1, PivotType.HIGH, 120.0)
     block_key = make_tombstone_key(series2, snap2.bars[3].date, PivotType.LOW)
     base_sess = Session(
+        session_id="test-session",
         active_query=MarketQuery(ticker=snap2.ticker, period="1y"),
         snapshot_id=snap2.snapshot_id,
         config=AnalysisConfig(
@@ -504,6 +506,7 @@ def test_stale_revision_rejects_old_fill_permission() -> None:
     h_auto = _pivot(snap2, series2, 1, PivotType.HIGH, 120.0)
     block_key = make_tombstone_key(series2, snap2.bars[3].date, PivotType.LOW)
     base_sess = Session(
+        session_id="test-session",
         active_query=MarketQuery(ticker=snap2.ticker, period="1y"),
         snapshot_id=snap2.snapshot_id,
         config=AnalysisConfig(

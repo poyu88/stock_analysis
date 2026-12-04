@@ -6,9 +6,9 @@
 |---|---|---|
 | D01 | 原型移動平均成本毛額模式；不含手續費、稅及股利；未指定 FIFO | 使用者核准成本法、費稅、精度及會計口徑；正式 PnL UAT PENDING |
 | D02 | **局部極值子集已核准（2026-11-30，D02-T04-1～8）**（同上）。**ZigZag 子集已核准（2026-11-30，D02-T05-1～9）**：Decimal 門檻比較；NEUTRAL／UP／DOWN；分離 high_idx／low_idx；嚴格同價不移動；已定方向 S1 極值優先；中立態雙向／起始極值歧義暫緩；CONFIRMED 確認日＝成立棒日期；末端 PROVISIONAL；P0 不擴 Pivot ambiguity 欄；`detect_zigzag(snapshot, config)`／`zigzag-v1`；空／未建方向→空 PivotSet。細節見 SPEC §5.2 | T04／T05 各依核准子集；不以原型為唯一 Oracle |
-| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准並落地（CLOSED／PR #6）**：見 SPEC §6.1。**分項 D03-T06-B 已核准並落地（CLOSED／PR #7）**：見 SPEC §6.2。**分項 D03-T06-C 已核准並落地（CLOSED／PR #9；Merge `ed8b414…`；V05c／VP-005c PASS）**：見 SPEC §6.3。D03 整體仍 ≠ 完成（undo／RECONFIGURE＝T07；母 V05 待 V06／V07） | 完整母 V05 待 T07–T09 |
+| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准並落地（CLOSED／PR #6）**：見 SPEC §6.1。**分項 D03-T06-B 已核准並落地（CLOSED／PR #7）**：見 SPEC §6.2。**分項 D03-T06-C 已核准並落地（CLOSED／PR #9；Merge `ed8b414…`；V05c／VP-005c PASS）**：見 SPEC §6.3。**分項 D03-T07**：SPEC §6.4；Accepted Candidate `3a9a875…`；V06／VP-005d **PASS**（Owner FA 2026-12-04；PR #10 Merge 本輪；Closeout 另授）。母 V05 待 V07 | Merge 本輪；Closeout 另授；完整母 V05 待 T09／V07 |
 | D04 | 交易 CSV 統一契約；完整歷史或明示期初；無正式對帳資料 | 提供真實交易/期初、同日順序、公司行動及可信對帳資料；不得自行假設零期初 |
-| D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB | 確認部署、跨工作階段保存需求、效能門檻；若整合 trading_report 須另授權 |
+| D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB。**與 T07 相交子集已納入 D03-T07／SPEC §6.4**：本機記憶體 Undo≤30、無 DB、無 Redo | 部署、跨工作階段保存、效能門檻仍待確認；若整合 trading_report 須另授權；≠ V06 阻擋 |
 | D06 | P1 原型功能保留追蹤，可在核心驗收後逐步交付 | 確認 P1 是否為首版發布必要項；不得以 P0 PASS 代替 P1 驗收 |
 | D07 | **已核准（2026-11-29）**：P0 僅 yfinance；市場 `.TW/.TWO/^TWII`；`period=6mo/1y/2y/3y`；`interval=1d`；`auto_adjust=False`；`adjustment_mode=raw`；`exchange_tz=Asia/Taipei`；`start/end` 暫不納入正式查詢介面 | 真實 Provider 行為與真實行情 UAT 仍需另行授權與證據 |
 | D08 | **已核准（2026-11-29）**：有效交易 K 棒序列原則；分析不以日曆日連續計算；經可信來源確認之非交易日不得形成有效 Bars；`bar_idx` 僅對有效 Bars 編號；排除須可追溯；analysis 入口強制可信 Calendar；Owner Acceptance PASS WITH NOTES（Notes A–D 見 SPEC §13） | F1 Findings Resolution **RESOLVED**（Owner 2026-11-30；Historical FAIL 保留）；VP-028 長期日曆維運 PENDING；Volume 對帳 VP-027 PENDING |
@@ -35,7 +35,7 @@
   - **T05～T17**：NOT_STARTED。
 - 產品驗收：V03 PASS；完整 V01／Volume／長期日曆／VP-011／V04 仍 PENDING。
 - 來源檢查：2545 行、SHA-256，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
-- D07／D08 已核准並落地於 T03；**D02 局部極值（T04）與 ZigZag（T05，D02-T05-1～9）子集已核准**；D01、D03、D04、D05、D06 仍未全部核准。
+- D07／D08 已核准並落地於 T03；**D02 局部極值（T04）與 ZigZag（T05，D02-T05-1～9）子集已核准**；D03 分項 A／B／C 已落地、T07 已 Frozen（實作待授）；D01、D04、D05（其餘）、D06 仍未全部核准。
 - **任務進度追加（2026-11-30；T05 實作中）**：
   - **T01～T04**：CLOSED（維持）。
   - **T05**：實作中於 `feature/t05-zigzag-engine`；D02-T05 已凍結於 SPEC §5.2；**NOT_COMMITTED**（歷史；後續交接覆寫現況）。
@@ -100,6 +100,67 @@
   - V05c／VP-005c：**PASS**；母 V05／VP-005：**PENDING**。
   - ICR-T06C-N1／N3／N4／N5：OPEN／非阻擋（N2 CLEARED）。
   - Temp §7 清理：Closeout 後執行；不自行啟動 T07+。
+- **任務進度追加（2026-12-04；D03-T07 Contract Freeze）**：
+  - **T07**：**CONTRACT_FROZEN**（SPEC §6.4；Branch `feature/t07-session-undo`；Base `27e2e2d…`）。
+  - Owner 裁示：RECONFIGURE＝清人工態重算；RESET＝同行情同參純 AUTO 且可 Undo、不清空 stack；整包快照 Undo；revision 單調；≤30；新 Session 不繼承。
+  - VP-005d：**PENDING**（Frozen ≠ PASS）；V06／母 V05／VP-005：**PENDING**。
+  - 本輪：**僅**文件 Freeze＋docs-only Commit；**不**實作／TDD／Push／PR（歷史）。
+- **任務進度追加（2026-12-04；T07 Implementation／TDD）**：
+  - **T07**：**IMPLEMENTATION_LOCAL**（workspace commit／undo／reset／reconfigure；`session_id`；合成 V06 13 案；REGRESSION 265 passed）。
+  - V06／VP-005d／母 V05／VP-005：**PENDING**；不宣告 PASS。
+  - 本輪：Feature Commit；**不** Push／PR／Merge／UAT／Closeout。
+- **任務進度追加（2026-12-04；T07 Formal Fixed-Market UAT）**：
+  - Candidate／CI Head：`3a9a875…`；CI `47326986778` SUCCESS；ICR PASS WITH NOTES（N1–N3 CLEARED；N4–N6 非阻擋）。
+  - Formal UAT：**PASS** 16／0／0（私人 `20261204_t07_formal_uat`）；FIXED_MARKET／SYNTHETIC／PRIVATE_FIXTURE／ENV 分級保留。
+  - V06／VP-005d／母 V05／VP-005：其後 FA 登錄 PASS／PENDING。
+  - 本輪（歷史）：不 FA／Merge／Closeout。
+- **任務進度追加（2026-12-04；T07 Owner Final Acceptance）**：
+  - **T07**：**FINAL_ACCEPTED**（Accepted Product Candidate `3a9a875…`；V06／VP-005d **PASS**；Merge 本輪；Closeout 未授權）。
+  - Independent CR：PASS WITH NOTES（N1–N3 CLEARED；N4–N6 OPEN／非阻擋）。
+  - Formal UAT：PASS 16／0／0；私人 Fixture 已補 ICR skip 缺口。
+  - 母 V05／VP-005：**PENDING**。
+  - 本輪：僅驗收文件 Commit／Push／Merge；產品碼／Frozen 契約不變；不執行 Closeout／集中清理；不啟動下一產品任務。
+
+### T07 Owner Final Acceptance 交接（2026-12-04；追加；Merge 前）
+
+```text
+Task ID: T07
+Status: FINAL_ACCEPTED (V06/VP-005d PASS; Closeout NOT authorized)
+Accepted Candidate / CI: 3a9a875… / 47326986778 SUCCESS
+Evidence: private 20261204_t07_formal_uat/ (UAT + OWNER_FINAL_ACCEPTANCE)
+VP: VP-005d PASS; mother VP-005 PENDING
+Next: Merge PR #10 this round; record Merge SHA/master CI; no Closeout/no next product task
+```
+
+### T07 Formal UAT 交接（2026-12-04；歷史）
+
+```text
+Task ID: T07
+Status: UAT_COMPLETE_AWAITING_FA (historical; superseded by FA)
+Candidate / CI: 3a9a875… / 47326986778 SUCCESS
+Evidence: private 20261204_t07_formal_uat/UAT_REPORT_T07.md
+VP: subsequently PASS after Owner FA; mother VP-005 PENDING
+```
+
+### T07 Implementation 交接（2026-12-04；歷史）
+
+```text
+Task ID: T07
+Status: IMPLEMENTATION_LOCAL (TDD/REGRESSION local; historical)
+Repo / branch / Frozen: feature/t07-session-undo; Freeze f76b785…; Base 27e2e2d…
+Contract: SPEC §6.4 D03-T07
+VP: VP-005d PENDING; mother VP-005 PENDING
+Next: superseded by Push／CR／UAT
+```
+
+### T07 Contract Freeze 交接（2026-12-04；歷史）
+
+```text
+Task ID: T07
+Status: CONTRACT_FROZEN (docs-only; superseded by Implementation)
+Repo / branch / Base: feature/t07-session-undo from master @ 27e2e2d…
+Contract: SPEC §6.4 D03-T07
+```
 
 ### T06-B 實作交接（2026-12-01；追加；不覆寫上列歷史）
 
