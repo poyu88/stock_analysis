@@ -131,6 +131,7 @@ def _session(
     eff = auto if effective is None else effective
     unlocked = tuple(make_tombstone_key(p.series_id, p.date, p.type) for p in eff)
     return Session(
+        session_id="test-session",
         active_query=MarketQuery(ticker=snap.ticker, period="1y"),
         snapshot_id=snap.snapshot_id,
         config=AnalysisConfig(

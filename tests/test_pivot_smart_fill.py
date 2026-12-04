@@ -150,6 +150,7 @@ def _session(
     if unlocked_keys is None:
         unlocked_keys = tuple(make_tombstone_key(p.series_id, p.date, p.type) for p in eff)
     return Session(
+        session_id="test-session",
         active_query=MarketQuery(ticker=snap.ticker, period="1y"),
         snapshot_id=snap.snapshot_id,
         config=AnalysisConfig(

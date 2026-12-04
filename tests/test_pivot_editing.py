@@ -143,6 +143,7 @@ def _session(
     if unlocked_keys is None:
         unlocked_keys = tuple(make_tombstone_key(p.series_id, p.date, p.type) for p in eff)
     return Session(
+        session_id="test-session",
         active_query=MarketQuery(ticker=snap.ticker, period="1y"),
         snapshot_id=snap.snapshot_id,
         config=AnalysisConfig(
@@ -358,6 +359,7 @@ def test_pe03b_manual_same_type_is_no_op() -> None:
         pivot_type=PivotType.HIGH,
     )
     session = Session(
+        session_id=session.session_id,
         active_query=session.active_query,
         snapshot_id=session.snapshot_id,
         config=session.config,
@@ -1124,6 +1126,7 @@ def test_pe19_non_zigzag_session_config_not_editable() -> None:
     series = _series()
     h0 = _pivot(snap, series, 0, PivotType.HIGH, 100.0)
     session = Session(
+        session_id="test-session",
         active_query=MarketQuery(ticker=snap.ticker, period="1y"),
         snapshot_id=snap.snapshot_id,
         config=AnalysisConfig(

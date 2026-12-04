@@ -1,11 +1,12 @@
 # T07｜Session、Commit 與 Undo
 
-- 狀態：**CONTRACT_FROZEN**（D03-T07；≠ Implementation／≠ V06 PASS）
+- 狀態：**IMPLEMENTATION_LOCAL**（D03-T07 Frozen 後本機實作／TDD；≠ V06 PASS）
 - 對應需求：FR-06
 - 前置依賴：T03、T06-A／B／C（均 CLOSED；母 T06 仍 IN_PROGRESS）
-- 驗收矩陣：V06／VP-005d（母 V05／VP-005 待 V06＋V07）
+- 驗收矩陣：V06／VP-005d **PENDING**（母 V05／VP-005 待 V06＋V07）
 - 契約：SPEC §6.4（D03-T07 Frozen 2026-12-04）
 - Base master：`27e2e2dcd17048062ed390a3294e9f19db555a6d`（CI `47311051585` SUCCESS）
+- Freeze Commit：`f76b785cc7975f5b22067383b090efbb78f0fa49`
 - Branch：`feature/t07-session-undo`
 - 決策：D03 分項 D03-T07 已 Frozen；D05 與本任務相交部分（本機／記憶體／≤30／無 DB）已納入 §6.4；部署／跨工作階段／效能仍屬 D05 其餘項
 

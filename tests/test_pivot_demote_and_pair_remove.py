@@ -122,6 +122,7 @@ def _session(
 ) -> Session:
     eff = auto if effective is None else effective
     return Session(
+        session_id="test-session",
         active_query=MarketQuery(ticker=snap.ticker, period="1y"),
         snapshot_id=snap.snapshot_id,
         config=AnalysisConfig(

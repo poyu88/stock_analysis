@@ -588,6 +588,7 @@ def _session_from_json(payload: object) -> Session:
     effective_pivots = _require_list_field(data, "effective_pivots")
     history = _require_list_field(data, "history")
     return Session(
+        session_id=_require_str(_require_field(data, "session_id"), "session_id"),
         active_query=_query_from_json(_require_field(data, "active_query")),
         snapshot_id=_require_str(_require_field(data, "snapshot_id"), "snapshot_id"),
         config=_analysis_config_from_json(_require_field(data, "config")),

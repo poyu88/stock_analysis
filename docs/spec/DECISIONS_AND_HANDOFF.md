@@ -104,17 +104,30 @@
   - **T07**：**CONTRACT_FROZEN**（SPEC §6.4；Branch `feature/t07-session-undo`；Base `27e2e2d…`）。
   - Owner 裁示：RECONFIGURE＝清人工態重算；RESET＝同行情同參純 AUTO 且可 Undo、不清空 stack；整包快照 Undo；revision 單調；≤30；新 Session 不繼承。
   - VP-005d：**PENDING**（Frozen ≠ PASS）；V06／母 V05／VP-005：**PENDING**。
-  - 本輪：**僅**文件 Freeze＋docs-only Commit；**不**實作／TDD／Push／PR。
+  - 本輪：**僅**文件 Freeze＋docs-only Commit；**不**實作／TDD／Push／PR（歷史）。
+- **任務進度追加（2026-12-04；T07 Implementation／TDD）**：
+  - **T07**：**IMPLEMENTATION_LOCAL**（workspace commit／undo／reset／reconfigure；`session_id`；合成 V06 13 案；REGRESSION 265 passed）。
+  - V06／VP-005d／母 V05／VP-005：**PENDING**；不宣告 PASS。
+  - 本輪：Feature Commit；**不** Push／PR／Merge／UAT／Closeout。
 
-### T07 Contract Freeze 交接（2026-12-04；追加）
+### T07 Implementation 交接（2026-12-04；追加）
 
 ```text
 Task ID: T07
-Status: CONTRACT_FROZEN (docs-only; no Implementation/TDD)
-Repo / branch / Base: feature/t07-session-undo from master @ 27e2e2dcd17048062ed390a3294e9f19db555a6d
-Contract: SPEC §6.4 D03-T07 (Commit/UNDO/RESET/RECONFIGURE/session_id)
+Status: IMPLEMENTATION_LOCAL (TDD/REGRESSION local; no Push/PR)
+Repo / branch / Frozen: feature/t07-session-undo; Freeze f76b785…; Base 27e2e2d…
+Contract: SPEC §6.4 D03-T07
 VP: VP-005d PENDING; mother VP-005 PENDING
-Next: Owner 另授實作／TDD；禁止自行宣告 V06 PASS
+Next: Owner 另授 Push／PR／Independent CR／UAT；禁止自行宣告 V06 PASS
+```
+
+### T07 Contract Freeze 交接（2026-12-04；歷史）
+
+```text
+Task ID: T07
+Status: CONTRACT_FROZEN (docs-only; superseded by Implementation)
+Repo / branch / Base: feature/t07-session-undo from master @ 27e2e2d…
+Contract: SPEC §6.4 D03-T07
 ```
 
 ### T06-B 實作交接（2026-12-01；追加；不覆寫上列歷史）

@@ -751,8 +751,9 @@ class EditCommand:
 
 @dataclass(frozen=True)
 class Session:
-    """In-memory analysis session structure (no persistence / undo engine)."""
+    """In-memory committed analysis state (undo stack is external; see T07)."""
 
+    session_id: str
     active_query: MarketQuery
     snapshot_id: str
     config: AnalysisConfig
@@ -768,7 +769,12 @@ class Session:
     fill_eligibility: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        """Validate session collections and history structural bound."""
+        """Validate session identity, collections, and history structural bound."""
+        object.__setattr__(
+            self,
+            "session_id",
+            _require_non_empty_str(self.session_id, "session_id"),
+        )
         if not isinstance(self.active_query, MarketQuery):
             raise DomainError(
                 code="INVALID_STRUCTURE",

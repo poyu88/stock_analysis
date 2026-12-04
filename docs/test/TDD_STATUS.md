@@ -4,19 +4,47 @@
 
 ---
 
-## T07 D03-T07 Contract Freeze（2026-12-04；docs-only）
+## T07 Implementation／TDD（2026-12-04；Feature Branch）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **CONTRACT_FROZEN**（≠ Implementation／≠ V06 PASS） |
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（≠ V06／VP-005d PASS） |
+| 契約 | SPEC §6.4（D03-T07 Frozen @ `f76b785…`） |
+| Base／Frozen | master `27e2e2d…`；Freeze `f76b785…` |
+| Branch | `feature/t07-session-undo` |
+| 實作 | `src/app/editing/workspace.py`；`Session.session_id`；候選 `history=()` |
+| 測試 | `tests/test_session_undo.py`（13 V06 合成案例） |
+| RED | 真實失敗：缺 API／`ZERO_AMPLITUDE` fixture 與 RESET reconcile；未削弱斷言 |
+| GREEN | commit／undo／reset／reconfigure／session 閘道最小實作 |
+| REFACTOR | 移除未用 series helper；RESET 直接純 AUTO；ruff／format |
+| REGRESSION | 見下表 |
+| V06／VP-005d | **PENDING**（本機合成 ≠ 正式 PASS；未授權 CR／UAT） |
+| 母 V05／VP-005 | **PENDING** |
+| Push／PR | **未授權** |
+
+### T07 REGRESSION 命令結果（2026-12-04）
+
+| 命令 | Exit |
+|---|---|
+| `uv run --locked ruff check .` | 0 |
+| `uv run --locked ruff format --check .` | 0 |
+| `uv run --locked mypy` | 0 |
+| `uv run --locked pytest -q` | 0（265 passed；cover **86.34%**） |
+
+---
+
+## T07 D03-T07 Contract Freeze（2026-12-04；docs-only；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CONTRACT_FROZEN**（歷史；其後已進入實作） |
 | 契約 | SPEC §6.4（D03-T07） |
 | Base master | `27e2e2dcd17048062ed390a3294e9f19db555a6d` |
 | Branch | `feature/t07-session-undo` |
+| Freeze Commit | `f76b785cc7975f5b22067383b090efbb78f0fa49` |
 | 本輪變更 | **僅**權威文件 Freeze；**無**產品碼／測試碼 |
 | V06／VP-005d | **PENDING**（Frozen ≠ PASS） |
 | 母 V05／VP-005 | **PENDING** |
-| RED／GREEN／REGRESSION | **N/A**（本輪未授權 TDD） |
-| 下一步 | Owner 另授實作／TDD；不自行 Push／PR |
 
 ---
 
