@@ -37,8 +37,8 @@ stock_analysis/
 | Bar | date, bar_idx(0起連續**有效交易 K 棒**列序；休市／週末不佔索引), open, high, low, close, volume?(原型部分省略)；OHLC 有限正值且 low<=open/close<=high |
 | AnalysisConfig | method=LOCAL_EXTREMA/ZIGZAG/HYBRID, window 或 threshold(內部 0.05，UI 5%), override_ranges, algorithm_version |
 | Pivot | pivot_id, ticker, snapshot_id, series_id, date, bar_idx, type=HIGH/LOW, price, source=AUTO/MANUAL/AUTO_FILL/LOCAL_OVERRIDE, status=CONFIRMED/PROVISIONAL/MANUAL, confirmed_at_date(nullable), window(nullable), threshold(nullable), algorithm_version |
-| EditCommand | command_id, expected_revision, series_id, operation=ADD/REMOVE/UNDO/RESET/RECONFIGURE, date 或 pivot_id, type(ADD), timestamp；不得自行傳成交價 |
-| Session | active_query, snapshot_id, config, auto_pivots, edit_events/tombstones, effective_pivots, history<=30, revision, optional trade_batch_id；互不共享使用者可變狀態 |
+| EditCommand | command_id, expected_revision, series_id, operation=ADD/REMOVE/PAIR_ADD/LOCK/UNLOCK/DEMOTE/UNDO/RESET/RECONFIGURE, date 或 pivot_id, type(ADD), timestamp；可含 pair／allow_fill 等已核准欄位；不得自行傳成交價 |
+| Session | session_id, active_query, snapshot_id, config, auto_pivots, edit_events/tombstones, effective_pivots, unlocked_keys/locked_keys/fill_eligibility, history（見 §6.4；**不得**巢狀 undo 堆疊）, revision（單調遞增）, optional trade_batch_id；互不共享使用者可變狀態；換股／換區間／重載＝新 session_id |
 | Trade | trade_id, ticker, trade_date, sequence 或可信成交時間, side=BUY/SELL, shares(正整數股), price(正 Decimal), fee?(Decimal), tax?(Decimal), currency=TWD, source_row_id |
 | OpeningPosition | ticker, as_of(首根交易日前的持倉截止), shares>=0, total_cost>=0, cost_method, provenance；零持倉也須明確聲明或由完整流水證明 |
 | CostPolicy | policy_id, method, fee_mode, corporate_action_policy, currency, rounding_display；未核准不可標示正式損益 |
@@ -205,6 +205,75 @@ Owner 核准 T06-C（FR-05 子集／V05c）。**D03-T06-C＝Frozen**。不以原
 
 - 落點：`src/app/editing/`＋必要 domain 命令欄位；不改 T04／T05。
 - Frozen ≠ Feature Branch／Implementation／TDD／V05c PASS；各需另授。
+
+### 6.4 D03-T07 Session、Commit 與 Undo（**Frozen** 2026-12-04）
+
+Owner 核准 T07（FR-06／V06）。**D03-T07＝Frozen**。不以原型 Dash 為唯一 Oracle。延續 §6.1–§6.3 之 `apply_edit` 候選語意；本節定義**正式提交**、**UNDO／RESET／RECONFIGURE**、Session 識別與有界 Undo。不新增 Redo、資料庫或通用歷史框架。不重開 T06-A／B／C；不改 T04／T05。
+
+對 §6 歷史草案第 4 點「調整門檻時…建議保留並檢核」之 **Authorized Evolution**：**RECONFIGURE 一律清除人工態並依新參數重新分析**（見下）；不以「保留／重匹配既有人工事件」為 P0 行為。
+
+#### 6.4.1 名詞與公開形狀（最小）
+
+1. **Committed Session**：目前生效、可供圖／表／匯出讀取的不可變 `Session`。
+2. **Candidate**：`apply_edit`（§6.1–§6.3）於 `SUCCESS` 回傳之候選 `Session`（`revision+1`）；**尚未**正式提交、**不**推入 Undo 歷史。
+3. **Undo Stack**：本機記憶體內、最多 **30** 筆之**先前 committed 分析快照**堆疊；由 Application／Session 服務持有，**外置於**當前 `Session` 本體。
+4. **歷史快照內容**：每一筆堆疊項目＝提交前那一份 committed 分析狀態（query／snapshot_id／config／auto／events／tombstones／effective／locks／fill_eligibility／revision 等）。快照之 `history` **必須為空**（`()`）；**禁止**快照再嵌入 Undo Stack（不得遞迴巢狀）。
+5. **`Session.history` 欄位**：結構上仍受 `len<=30` 約束（既有模型）；Frozen 後**不**再承載可還原堆疊。實作可固定為 `()`，或以非巢狀標記僅供診斷；**還原唯一權威＝外置 Undo Stack**。
+6. **`session_id`**（最小 schema 演化）：每個分析工作階段唯一識別。換股／換區間／重新載入行情並經確認後＝**新** `session_id`＋空 Undo Stack；不繼承舊編輯與歷史。命令／提交必須綁定預期 `session_id`（或等價閘道），防止舊 Session 操作誤作用於新 Session。
+7. **GUI 最小狀態**（可派生、不強制獨立持久欄）：`session_id`、`revision`、`undo_depth`、`can_undo`、`has_user_edits`（是否存在人工事件／tombstone／lock override／fill_eligibility／非純 AUTO effective 等足以提示「有未匯出／可丟失修改」）。確認對話框屬 UI；領域層假設呼叫端已確認。
+
+#### 6.4.2 提交（Commit）
+
+1. 僅當編輯結果為 **`SUCCESS` 且相對當前 committed 有實質狀態變更** 時，才可正式提交。
+2. 提交步驟（原子）：（a）將**當前** committed Session（`history=()` 之快照形）壓入 Undo Stack；（b）若 stack 長度將超過 30，丟棄**最舊**；（c）啟用候選為新 committed；（d）新 committed 之 `revision`＝候選之遞增 revision。
+3. **`ERROR`／`CONFLICT`／`NO_OP`／`STALE_REVISION`（及跨 Session 拒絕）**：不提交、不壓栈、不改 committed。
+4. 一次成功提交＝**一步** Undo，含 Pair ADD／Pair REMOVE、Smart Fill 與當次全部派生欄位變更；**禁止**以反向重播單一 `edit_events` 充當 Undo。
+
+#### 6.4.3 UNDO
+
+1. `operation=UNDO`（或等價服務 API）：`expected_revision` 須匹配當前 committed；`session_id` 須匹配。
+2. Stack 空 → 明確 `ERROR`（建議碼 `UNDO_EMPTY`），狀態不變。
+3. 成功 Undo：（a）自 stack **弹出**一筆快照；（b）以該快照之分析內容恢復 committed（config／auto／events／tombstones／effective／locks／fill_eligibility 等）；（c）**新** committed 之 `revision = 舊 revision + 1`（**單調遞增**；**禁止**重用快照內舊 revision 數字）；（d）**不**將被撤銷狀態再壓回 stack（無 Redo）；（e）保留同一 `session_id`。
+4. Undo 本身成功且造成實質恢復＝消耗一步歷史；連續 Undo 直至 stack 空。
+
+#### 6.4.4 RESET
+
+1. 同一行情（同一 `snapshot_id`／`session_id`）、**同一** `AnalysisConfig`；經確認後執行。
+2. 行為：清除 `edit_events`、`tombstones`、`unlocked_keys`、`locked_keys`、`fill_eligibility`；`effective_pivots` 恢復為依現有 `auto_pivots` 之純 AUTO 預設派生（含預設 Lock 語意）；**不**重跑偵測（auto 集合不變）。
+3. 相對提交前若無實質變更 → `NO_OP`，不壓栈。
+4. 有實質變更之成功 RESET＝提交一步（壓入舊 committed）；**不清空**既有 Undo Stack 中更早紀錄。
+5. RESET **可被 Undo**：Undo 一步即可完整恢復 RESET 前之人工編輯狀態。
+
+#### 6.4.5 RECONFIGURE
+
+1. 變更分析參數（如 threshold／method／window／algorithm_version 等）須經使用者確認；領域層收到命令即視為已確認。
+2. 行為（成功路徑）：**一律重新分析**——清除全部人工編輯、Tombstone、Lock overrides、Fill Permission 與 AUTO_FILL；以新參數重算 `auto_pivots` 並建立預設 effective／Lock；更新 `config`；**不**保留、**不**重匹配舊人工事件。
+3. 成功且實質變更＝提交一步；Undo 一步須**完整**恢復舊參數、舊 AUTO 與舊人工編輯狀態（整包快照）。
+4. 取消確認（UI 未發命令）或分析失敗（偵測／驗證失敗）→ **不**改 committed、不壓栈。
+5. `RECONFIGURE` 須帶新 `AnalysisConfig`（建議獨立參數或最小命令附帶；不得靜默沿用舊 config 冒充已變更）。
+
+#### 6.4.6 換股／換區間／重新載入
+
+1. 經必要確認後建立**新** Session：新 `session_id`、新 query／snapshot、空編輯態、**空** Undo Stack。
+2. 舊 Session 之命令（含舊 `session_id` 或舊 revision 語境）作用於新 Session → 明確拒絕（建議碼 `SESSION_MISMATCH`／既有 stale 族），不改新 committed。
+3. 不繼承舊 MANUAL／FILL／tombstone／lock／fill_eligibility／history。
+
+#### 6.4.7 錯誤與不變式
+
+| 情況 | 結果 |
+|---|---|
+| 空 Undo Stack 上 UNDO | `ERROR`；不變更 |
+| `expected_revision` 不符 | `STALE_REVISION`；不提交 |
+| `session_id` 不符 | `SESSION_MISMATCH`（或等價）；不提交 |
+| 編輯 CONFLICT／ERROR／NO_OP | 不提交、不壓栈 |
+| 快照巢狀含 Undo Stack | **禁止**（結構非法） |
+| Revision | 每次成功提交與成功 Undo 後嚴格遞增 |
+
+#### 6.4.8 實作邊界（Frozen；實作另授）
+
+- 落點建議：`src/app/editing/` 或薄 Session 服務＋既有 `Session`／`EditResult`；最小增加 `session_id`；Undo Stack 外置。
+- P0：本機單使用者、記憶體；不建 DB；不做 Redo；不做跨工作階段持久（P2／D05 其餘項另裁）。
+- Frozen ≠ Implementation／TDD／V06 PASS／母 V05／VP-005 PASS；各需另授。
 
 ## 7. 未實現損益引擎
 

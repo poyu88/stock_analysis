@@ -21,7 +21,7 @@
 | V05a | FR-05／T06-A | 核心 ADD／REMOVE；真實價；tombstone 禁復活；需補點／同棒異型／價向非法 → CONFLICT；LE 唯讀；revision／command_id；無部分成功（D03-T06-A） |
 | V05b | FR-05／T06-B | 智慧補點／AUTO_FILL／統一 REMOVE／子波段／Operation Feedback（D03-T06-B／SPEC §6.2；**PASS**＠Owner Final Acceptance 2026-12-02；Candidate `11831aa…`） |
 | V05c | FR-05／T06-C | EV（C01–C04／C08）；C06 結構序；**禁**同棒 AUTO_FILL；Pair ADD；R2；死結案例（D03-T06-C／SPEC §6.3；**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `e4255b1…`） |
-| V06 | FR-06 | 增刪/門檻/補點後 undo 一步，參數與點位同步；空 history、非法點擊、過期 revision 不提交 |
+| V06 | FR-06／T07 | D03-T07／SPEC §6.4：增刪／補點／RESET／RECONFIGURE 成功提交後 undo 一步，參數與點位整包同步；Pair 原子一步；空 stack／非法／CONFLICT／NO_OP／STALE／跨 Session 不提交；revision 單調遞增不重用；≤30 丟最舊；連續 Undo；RESET／RECONFIGURE 可完整撤銷（**Frozen**；≠ V06 PASS） |
 | V07 | FR-07 | CSV BOM、固定欄位、空表、排序、精確價格、與目前畫面有效集合/版本一致 |
 | V08 | FR-08 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕 |
 | V09 | FR-09 | 平均成本、部分賣出、清倉、超賣、缺資料及精度；真實對帳需核准成本政策與權威基準 |
@@ -215,6 +215,16 @@
 - master CI：Run `47310230308` SUCCESS（`headSha`＝Merge SHA）。
 - Feature tip（Final Acceptance docs）：`7979179ea8d534254b290269cd2bdb87e44c3f7b`；CI `47310133098` SUCCESS。
 - V05c／VP-005c：**PASS**；母 V05／VP-005：**PENDING**。
+
+### T07 D03-T07 Contract Freeze（2026-12-04；docs-only）
+
+- 狀態：SPEC §6.4 **D03-T07 Frozen**（Commit／UNDO／RESET／RECONFIGURE／session_id／≤30／revision 單調）。
+- Base master：`27e2e2d…`；Branch：`feature/t07-session-undo`。
+- Owner 裁示要點：RECONFIGURE 清人工態重算；RESET 可 Undo 且不清空 stack；整包快照；無 Redo／無 DB。
+- V06 必測（實作後）：30 步邊界、連續 Undo、revision 防重用、跨 Session stale、RESET／RECONFIGURE 完整撤銷、空 stack、STALE／NO_OP／CONFLICT 不入歷史。
+- V06／VP-005d：**PENDING**（Frozen ≠ PASS）。
+- 母 V05／VP-005：**PENDING**。
+- 本輪：僅文件；不實作／不宣告 PASS。
 - Owner GUI 正式驗收：留待正式 GUI；本輪不製臨時互動工具。
 
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）

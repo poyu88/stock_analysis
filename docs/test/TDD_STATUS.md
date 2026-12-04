@@ -4,6 +4,22 @@
 
 ---
 
+## T07 D03-T07 Contract Freeze（2026-12-04；docs-only）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CONTRACT_FROZEN**（≠ Implementation／≠ V06 PASS） |
+| 契約 | SPEC §6.4（D03-T07） |
+| Base master | `27e2e2dcd17048062ed390a3294e9f19db555a6d` |
+| Branch | `feature/t07-session-undo` |
+| 本輪變更 | **僅**權威文件 Freeze；**無**產品碼／測試碼 |
+| V06／VP-005d | **PENDING**（Frozen ≠ PASS） |
+| 母 V05／VP-005 | **PENDING** |
+| RED／GREEN／REGRESSION | **N/A**（本輪未授權 TDD） |
+| 下一步 | Owner 另授實作／TDD；不自行 Push／PR |
+
+---
+
 ## T06-C Merge／Closeout（2026-12-04；docs-only）
 
 | 項目 | 值 |
