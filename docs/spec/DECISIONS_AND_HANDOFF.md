@@ -123,6 +123,56 @@
   - V06／VP-005d：**PASS**；母 V05／VP-005／VP-011：**PENDING**。
   - Temp：依 Backup Policy §7 方案 B 集中清理（見私人 CLEANUP_LOG）。
   - 本輪：僅結案文件；不改產品碼／Frozen／工程母版；不啟動下一產品任務。
+- **任務進度追加（2026-12-04；D08-T08 Contract Freeze＋T13 分階段）**：
+  - **T08**：**CONTRACT_FROZEN**（SPEC §8.1；Base `af1e29ce…`）。圖層＝ZZ AUTO／Effective／LE；樣式區分 AUTO／MANUAL／AUTO_FILL／PROVISIONAL；真實 OHLC；Click Customdata 最小欄位凍結。
+  - **TASK_PLAN**：新增 **T13-A**（依賴 T07／T08／T09）與 **T13-B**（依賴 T13-A／T11／T12）；T17 完整 P0 依賴 **T13-B**；維持單一 `create_app`。
+  - V02／V07／V14 責任分界已最小同步 VALIDATION_PLAN。
+  - 本輪（歷史）：**僅**文件 Freeze。
+- **任務進度追加（2026-12-04；T08 Implementation／TDD）**：
+  - **T08**：**IMPLEMENTATION_LOCAL**＠`feature/t08-kline-visualization`；Freeze docs `d0b55f0…`；`plotly>=7.2.0` 已入 lock。
+  - API：`build_kline_figure(..., *, auto_pivots=, reference_pivots=, click_context=)`；缺 context 不偽造 session／revision。
+  - 本機：ruff／format／mypy exit 0；pytest **284 passed**；cov **86.83%**。
+  - 其後已 Push／PR／CI／ICR／UAT／FA（見下）。
+- **任務進度追加（2026-12-04；T08 Owner Final Acceptance）**：
+  - **T08**：**FINAL_ACCEPTED**；Accepted Candidate `4d161397…`；CI `47337819697` SUCCESS；ICR PASS WITH NOTES；UAT **PASS** 17／0／1。
+  - N1 接受；**N2／N3→Closeout**；**N4／N5／UAT-14→T13-A**。
+  - 完整 V02／VP-003：**PENDING**；本輪授權 Merge；**未** Closeout；未啟動 T09／T13。
+
+### T08 Owner Final Acceptance 交接（2026-12-04；追加）
+
+```text
+Task ID: T08
+Status: FINAL_ACCEPTED (Merge authorized; Closeout NOT authorized)
+Accepted Candidate / CI: 4d161397… / 47337819697 SUCCESS
+PR: #11
+ICR: PASS WITH NOTES (N2/N3→Closeout; N4/N5→T13-A)
+UAT: PASS 17/0/1 (UAT-14 PENDING @ T13-A)
+Evidence: private 20261204_t08_formal_uat/ + 20261204_t08_independent_cr/
+V02/VP-003: PENDING (factory UAT ≠ full V02)
+Next: Merge PR #11; Closeout separately; do not auto-start T09/T13
+```
+
+### T08 Implementation 交接（2026-12-04；歷史）
+
+```text
+Task ID: T08
+Status: IMPLEMENTATION_LOCAL (historical; superseded by FA)
+Branch: feature/t08-kline-visualization
+Base: af1e29ce… / Freeze docs: d0b55f0… / Implementation: 4d161397…
+API: build_kline_figure(snapshot, pivots=(), indicators=None, *, auto_pivots, reference_pivots, click_context)
+Tests: tests/test_kline_figure.py (12); full suite 284 passed / cov 86.83%
+```
+
+### T08 Contract Freeze 交接（2026-12-04；歷史）
+
+```text
+Task ID: T08
+Status: CONTRACT_FROZEN (historical; superseded by Implementation)
+Base: af1e29ce9743a72cf45ebd4ae5868e814a08dfd0
+Docs: d0b55f0d3aa862007ee0b362418e44c22bce3e4e
+Contract: SPEC §8.1 D08-T08 (layers + click customdata)
+TASK_PLAN: T13-A (T07+T08+T09); T13-B (T13-A+T11+T12); T17 → T13-B
+```
 
 ### T07 Merge／Closeout 交接（2026-12-04；追加）
 
@@ -134,7 +184,7 @@ FA tip: 8fa336e… / CI 47330436613 SUCCESS
 Merge SHA: 8de6fcb… / master CI 47330528536 SUCCESS
 VP: VP-005d PASS; mother VP-005 PENDING; VP-011 PENDING
 Evidence: private 20261204_t07_formal_uat/ + 20261204_t07_independent_cr/
-Next: do not auto-start T08+; Owner GUI formal trial deferred
+Next: T08 contract frozen 2026-12-04; implementation still requires separate Owner auth
 ```
 
 ### T07 Owner Final Acceptance 交接（2026-12-04；歷史）

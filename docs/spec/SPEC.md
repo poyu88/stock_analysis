@@ -293,9 +293,62 @@ K 線使用 Plotly，交易日 category 軸；可顯示兩種自動點位、編�
 
 點位 CSV 固定欄序：`ticker,snapshot_id,revision,series_id,method,date,bar_idx,type,price,source,status,confirmed_at_date,window,threshold,algorithm_version`。有效點位按 series/date/type 排序；不包含刪除點，操作事件另外保留於 session。輸出 UTF-8 BOM、ISO 日期、數值非格式化字串、空值空欄；檔名用 active ticker 安全字元及 revision。匯出按目前編輯序列／選定有效序列，顯示範圍，避免圖例隱藏造成誤解。波段 CSV 另有獨立欄位，不混用。
 
+### 8.1 D08-T08 K 線圖層與 Click Customdata（**Frozen** 2026-12-04）
+
+Owner 核准 T08（FR-02 圖層／點擊識別子集）如下。**D08-T08＝Frozen**。不以原型 Dash 為唯一 Oracle。公開介面維持 §3 之 `build_kline_figure(snapshot, pivots, indicators=None) -> Figure`；**不**擴張編輯引擎責任（visualization **不得**呼叫 `detect_*`／`apply_edit`／Commit／Undo）。瀏覽器 callbacks／捷鍵屬 T13-A；PnL／交易圖層屬 T12／T13-B；P1 指標 overlay 屬 T15。
+
+#### 8.1.1 必要圖層（有資料時須可區分）
+
+| 圖層 | 資料來源（由 Application 供給） | 角色 |
+|---|---|---|
+| K 線 OHLC | `MarketSnapshot.bars` | 主圖；紅漲綠跌；交易日 category 軸；不插假休市棒 |
+| ZZ 原始 AUTO | 該 Session 之 ZigZag `auto_pivots` | 不可變自動序列參考；非編輯提交目標 |
+| ZZ Effective | 該 Session 之 `effective_pivots`（ZZ 主序列） | **主要編輯序列**；與表／CSV 同源 revision |
+| LE 唯讀 overlay | Local Extrema `PivotSet` | 輔助參考；**不可**作為編輯 `series_id` 目標 |
+
+1. **位置參數語意**：`pivots`＝ZZ Effective（可空）。`snapshot`＝分析就緒行情。`indicators`＝可選；P0 T08 **不要求**實作 MA／HV（T15）。
+2. **可選 overlay 承載**：實作授權時允許**最小** keyword-only 參數（例如 `auto_pivots`／`reference_pivots`／`click_context`）承載 ZZ AUTO、LE 與點擊語境；**不得**改變既有三位置參數語意或回傳型別。
+3. **樣式區別（P0）**：同一 Effective 圖層內，須能以可辨識樣式區分 `source∈{AUTO, MANUAL, AUTO_FILL}` 與 `status=PROVISIONAL`（與 CONFIRMED／MANUAL 狀態可區分）。LE overlay 與 ZZ 圖層須可區分。具體色碼／符號得於實作選定，但驗收須證明可區分。
+4. **真實價格**：所有點位／hover／trace 之價格欄＝對應 High／Low／Close 等**真實 OHLC**；**禁止**將圖形垂直偏移、jitter 或顯示位移寫入資料欄或 customdata 價格語意。
+5. **uirevision／view identity**：同股票同區間同 session 保留縮放；換股／換區間／新 `session_id` 使用新 view identity（對齊 NFR-07）。
+6. **空態**：無 bars／無點位時回傳可辨識空圖或空 trace，不虛構 OHLC／點位。
+
+#### 8.1.2 Click Customdata（最小凍結）
+
+可點擊 trace（K 棒感應及點位標記）之 `customdata`（或等價 per-point payload）必須為結構化物件，供 T13-A 組 `EditCommand`；**不當價格來源**（價仍自 snapshot 依 date／type 讀取）。
+
+| 欄位 | 必要 | 說明 |
+|---|---|---|
+| `target` | 是 | 點擊目標辨識；建議值 `bar`｜`pivot`（實作可擴有限枚舉，不得省略） |
+| `session_id` | 是 | 當前分析工作階段；防跨 Session 誤用 |
+| `revision` | 是 | 繪圖所依據之 committed `revision`（整數） |
+| `snapshot_id` | 是 | 繪圖所依據之行情快照 |
+| `date` | 是 | ISO `YYYY-MM-DD`（交易所本地日） |
+| `bar_idx` | 是 | 有效交易 K 棒索引（整數） |
+| `series_id` | 適用時 | 點位／序列點擊時必填；純 bar 點擊可省略 |
+| `pivot_id` | 適用時 | 既有點位點擊時必填；純 bar／無點可省略 |
+| `pivot_type` | 適用時 | `HIGH`｜`LOW`；點位點擊或已決意型別時必填 |
+
+1. **`click_context`**：Application 於 render 時注入 `session_id`／`revision`／`snapshot_id`；figure 工廠只嵌入、不自行推導編輯結果。
+2. **過期點擊**：T13-A 必須以 customdata 之 `revision`／`session_id` 對應當前 committed；不符 → 拒絕（對齊 `STALE_REVISION`／`SESSION_MISMATCH`），不改狀態。
+3. **禁止**：以 customdata 攜帶成交價或「顯示用偏移價」；於 M08 內執行 Smart Fill／Lock／Commit。
+
+#### 8.1.3 驗收責任分界
+
+- **T08／V02（圖表工廠）**：合成 snapshot／PivotSet 下 OHLC 與點位價一致、無假休市棒、圖層可區分、customdata 欄位契約、空態；**不**要求真實瀏覽器。
+- **T09／V07**：CSV 與 Effective／revision 一致（單元／整合）。
+- **T13-A／V14（UI 子集）**：真實瀏覽器點擊、H/L/D/Z、縮放保留、焦點與捷鍵；圖／表／CSV 同 revision。
+- **T13-B**：交易匯入與 PnL view；點位編輯不改損益。
+
+#### 8.1.4 實作邊界（Frozen；實作另授）
+
+- 落點建議：`src/app/visualization/kline.py`（M08）；依賴 Plotly 須另授 `pyproject`／`uv.lock`。
+- Frozen ≠ Implementation／TDD／V02 PASS／依賴安裝授權。
+- 不重開 T06／T07；不提前 T13／T10–T12／P1 實作。
+
 ## 9. 整合與安全
 
-單一 Dash layout / callback registration；Application service 集中提交 session，render 僅讀 committed state。可將 `dcc.Store` 用作單使用者 session 容器，但所有輸入重新驗證，不信任 client state 作正式金融紀錄。捷鍵避免輸入框、contenteditable、修飾鍵衝突；不預設公開 server 或 debug。測試採注入 provider，實際行情與實際對帳另列 UAT。新增檔案前檢查 repo/治理；不得操作正式 DB。
+單一 Dash layout / callback registration（**T13-A 建立**；T13-B 於同一 `create_app()` 擴充交易／PnL，**禁止**第二套 app／第二編輯引擎）。Application service 集中提交 session，render 僅讀 committed state。可將 `dcc.Store` 用作單使用者 session 容器，但所有輸入重新驗證，不信任 client state 作正式金融紀錄。捷鍵避免輸入框、contenteditable、修飾鍵衝突；不預設公開 server 或 debug。測試採注入 provider，實際行情與實際對帳另列 UAT。新增檔案前檢查 repo/治理；不得操作正式 DB。
 
 ## 10. 工程環境及驗證矩陣
 - [PRD](../prd/PRD.md) 管產品範圍；本 SPEC 管契約；[MODULE_DECOMPOSITION](MODULE_DECOMPOSITION.md) 管模組責任；[VALIDATION_PLAN](../test/VALIDATION_PLAN.md) 管 V01–V14 計畫；不得複製第二份規格。

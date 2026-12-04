@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
     "pandas>=3.1.1",
+    "plotly>=7.2.0",
     "yfinance>=1.8.0",
 ]
 
@@ -87,3 +88,8 @@ explicit_package_bases = true
 [[tool.mypy.overrides]]
 module = ["tests.*"]
 disallow_untyped_defs = false
+
+# Plotly ships without complete inline stubs; precise module override only.
+[[tool.mypy.overrides]]
+module = ["plotly", "plotly.*"]
+ignore_missing_imports = true

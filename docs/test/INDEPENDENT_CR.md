@@ -446,6 +446,45 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 
 ---
 
+## T08 K 線圖表工廠（2026-12-04）
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | Base `af1e29ce…` → Accepted Product Candidate `4d161397afe71acb8e749a5e8e08adf60c96fcc4` |
+| Frozen SPEC | `d0b55f0d3aa862007ee0b362418e44c22bce3e4e`（§8.1） |
+| Reviewed／Candidate／CI Head | `4d161397afe71acb8e749a5e8e08adf60c96fcc4` |
+| Reviewed CI | [47337819697](https://github.com/poyu88/stock_analysis/actions/runs/47337819697) SUCCESS |
+| Clean Clone | **283 passed＋1 skipped**；branch cover **86.83%**；`kline.py` 100%；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Owner Acceptance | **2026-12-04 正式接受** |
+| Formal UAT | 圖表工廠 **PASS**（17 PASS／0 FAIL／1 PENDING；UAT-14＠T13-A） |
+| Evidence | 私人 `20261204_t08_independent_cr/`；`20261204_t08_formal_uat/` |
+| Merge | PR #11（本輪授權 Merge；SHA 見 Merge 後交接） |
+| Closeout | **未**授權；N2／N3 留待 Closeout；N4／N5／UAT-14→T13-A |
+
+### Findings（T08）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| ICR-T08-N1 | Info | **OPEN／非阻擋**（Owner 接受；UAT-PF 已核對原型 SHA） | Clean Clone 283＋1 skipped vs 開發機 284 |
+| ICR-T08-N2 | Info | **OPEN／非阻擋**→Closeout | VP-002 業務依賴敘述滯後（plotly 已 lock） |
+| ICR-T08-N3 | Info | **OPEN／非阻擋**→Closeout | Implementation 交接 Next 用語滯後 |
+| ICR-T08-N4 | Info | **OPEN／非阻擋**→T13-A | LE／AUTO overlay customdata；編輯目標須依圖層身分驗證 |
+| ICR-T08-N5 | Info | **OPEN／非阻擋**→T13-A | 同棒雙極點擊歧義交瀏覽器 |
+
+**阻擋性 Finding：無。** Owner 接受非阻擋 Notes ≠ RESOLVED。
+
+### 工程驗收 vs CR 三態（T08）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `4d161397…` |
+| 圖表工廠 Formal UAT | **PASS**（≠ 完整 V02／VP-003） |
+| 完整 V02／VP-003 | **PENDING** |
+| Fixed UAT 瀏覽器（UAT-14） | **PENDING**＠T13-A |
+
+---
+
 ## ENG-GOV-ISO-LIFECYCLE Phase 2 — Template v1.2.0 Adoption（2026-12-03）
 
 | 欄位 | 值 |
