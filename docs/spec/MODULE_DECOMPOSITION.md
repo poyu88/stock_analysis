@@ -40,7 +40,7 @@ Stock Analysis Application
 | M03a | snapshot、MA/HV 參數 | Indicators | M01 | rolling 視窗、NaN、公式、交叉 |
 | M03b | snapshot、window | PivotSet | M01 | 確認日、等值、短資料、邊界 |
 | M03c | snapshot、threshold | PivotSet | M01 | 反轉、初始化索引、暫定、日內不確定性 |
-| M04 | snapshot、PivotSet、EditCommand、Session | EditResult、候選／committed Session 或 Conflict／Error | M01、M03 | 新增、刪除、補點、禁止復活、undo、拒絕原子性；**T06-A** 核心增刪＋tombstone；**T06-B** Unified Smart Fill／AUTO_FILL（SPEC §6.2）；**T06-C** EV／結構序／禁同棒 AUTO_FILL／Pair ADD（SPEC §6.3；CLOSED／V05c PASS）；**T07** Commit／UNDO／RESET／RECONFIGURE／session_id／≤30（SPEC §6.4 **Frozen**；≠ V06 PASS）；ZigZag 主編、LE 唯讀 |
+| M04 | snapshot、PivotSet、EditCommand、Session | EditResult、候選／committed Session 或 Conflict／Error | M01、M03 | 新增、刪除、補點、禁止復活、undo、拒絕原子性；**T06-A** 核心增刪＋tombstone；**T06-B** Unified Smart Fill／AUTO_FILL（SPEC §6.2）；**T06-C** EV／結構序／禁同棒 AUTO_FILL／Pair ADD（SPEC §6.3；CLOSED／V05c PASS）；**T07** Commit／UNDO／RESET／RECONFIGURE／session_id／≤30（SPEC §6.4；FINAL_ACCEPTED／V06 PASS；Closeout 另授）；ZigZag 主編、LE 唯讀 |
 | M05 | 有效且交替的 ZigZag PivotSet | WaveTable | M01 | 價差、方向、K棒數、比例、空表 |
 | M06 | 交易 CSV、期初持倉、snapshot 日期 | TradeBatch、OpeningPosition、錯誤報告 | M01 | 股數、缺欄、日期、順序、重複與跨股票 |
 | M07 | snapshot、TradeBatch、OpeningPosition、CostPolicy | PnlSeries 或未可計算原因 | M01、M06 契約 | 部分賣出、清倉、超賣、期初缺漏、精度 |

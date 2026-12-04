@@ -4,11 +4,43 @@
 
 ---
 
-## T07 CR Golden N1–N3（2026-12-04；test-only；PR #10）
+## T07 Owner Final Acceptance（2026-12-04；docs-only；PR #10）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **N1_N2_N3_LOCAL**（ICR PASS WITH NOTES 後補強；≠ V06 PASS） |
+| 任務狀態 | **FINAL_ACCEPTED**（≠ Closeout CLOSED） |
+| Accepted Product Candidate | `3a9a875ae05028e6f6babdecfa4431b8180d7aa5` |
+| Candidate CI | Run `47326986778` SUCCESS |
+| Independent CR | **PASS WITH NOTES**（N1–N3 CLEARED；N4–N6 OPEN／非阻擋） |
+| Formal UAT | **PASS**（16／0／0） |
+| V06／VP-005d | **PASS** |
+| 母 V05／VP-005 | **PENDING** |
+| 本輪變更 | **僅**驗收／任務文件；產品碼／Frozen 契約不變 |
+| Merge／Closeout | Merge **本輪授權**；Closeout **未授權** |
+
+---
+
+## T07 Formal Fixed-Market UAT（2026-12-04；私人證據；PR #10；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **UAT_COMPLETE_AWAITING_FA**（歷史；其後 Owner FA） |
+| Candidate | `3a9a875ae05028e6f6babdecfa4431b8180d7aa5` |
+| CI | Run `47326986778` SUCCESS |
+| Independent CR | PASS WITH NOTES；N1–N3 CLEARED；N4–N6 非阻擋（Owner 接受） |
+| UAT | **PASS** 16／0／0（FIXED_MARKET／SYNTHETIC／PRIVATE_FIXTURE／ENV） |
+| 證據 | 私人 `20261204_t07_formal_uat/UAT_REPORT_T07.md` |
+| 產品碼／Frozen | **未修改** |
+| V06／VP-005d／母 V05 | 其後 FA 登錄 PASS／PENDING |
+| 本輪未授權 | FA／Merge／Closeout（歷史） |
+
+---
+
+## T07 CR Golden N1–N3（2026-12-04；test-only；PR #10；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **N1_N2_N3_LOCAL**（歷史；其後 Formal UAT） |
 | Baseline Candidate | `8e86a118d38b1109acf9c6dfab2a0babd5ced28a` |
 | 範圍 | **僅** `tests/test_session_undo.py`＋本狀態；**未**改產品碼／Frozen |
 | N1 | 更名 ERROR 案＋真實 CONFLICT（`PIVOT_LOCKED`）＋NO_OP duplicate 不壓栈 |

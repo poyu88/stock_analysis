@@ -1,6 +1,6 @@
 # TASK_PLAN｜任務拆解與執行順序
 
-任務狀態為滾動更新：T01–T05 **CLOSED**；**T06-A CLOSED**（V05a／VP-005a PASS）；T06 母項仍 IN_PROGRESS；**T06-B CLOSED**（V05b／VP-005b PASS；PR #7 MERGED）；**T06-C CLOSED**（V05c／VP-005c PASS；PR #9 MERGED；Merge `ed8b414…`）；**T07 IMPLEMENTATION_LOCAL**（D03-T07／SPEC §6.4 Frozen；≠V06 PASS）；T08～T17 維持 NOT_STARTED（另授）。T01–T13 為核心交付所需工作；T14–T16 為原型功能延續。T17 為整合與驗收。每項任務只修改其授權範圍，前置任務未滿足則先報告，不自行擴張。
+任務狀態為滾動更新：T01–T05 **CLOSED**；**T06-A CLOSED**（V05a／VP-005a PASS）；T06 母項仍 IN_PROGRESS；**T06-B CLOSED**（V05b／VP-005b PASS；PR #7 MERGED）；**T06-C CLOSED**（V05c／VP-005c PASS；PR #9 MERGED；Merge `ed8b414…`）；**T07 FINAL_ACCEPTED**（V06／VP-005d PASS；Accepted Candidate `3a9a875…`；PR #10 Merge 本輪；Closeout 未授權）；T08～T17 維持 NOT_STARTED（另授）。T01–T13 為核心交付所需工作；T14–T16 為原型功能延續。T17 為整合與驗收。每項任務只修改其授權範圍，前置任務未滿足則先報告，不自行擴張。
 
 | ID | 工作 | 直接依賴 | 需求 | 優先 |
 |---|---|---|---|---|
@@ -9,11 +9,11 @@
 | T03 | 股價 provider 與驗證（PR #2 MERGED；T03 CLOSED） | T02 | FR-01 | P0 |
 | T04 | 固定窗高低點（PR #3 MERGED；T04 CLOSED） | T02 | FR-03 | P0 |
 | T05 | ZigZag 引擎（PR #5 MERGED；T05 CLOSED） | T02 | FR-04 | P0 |
-| T06 | 點位新增、刪除與補點（母項 IN_PROGRESS；A／B／C 子項 PASS；完整 V05 待 Undo／CSV） | T04,T05 | FR-05 | P0 |
+| T06 | 點位新增、刪除與補點（母項 IN_PROGRESS；A／B／C 子項 PASS；V06 PASS；完整 V05 待 V07／CSV） | T04,T05 | FR-05 | P0 |
 | T06-A | Core Pivot Editing（PR #6 MERGED；T06-A CLOSED；V05a PASS） | T04,T05 | FR-05 子集 | P0 |
 | T06-B | Smart Pivot Reconciliation（PR #7 MERGED；T06-B CLOSED；V05b PASS） | T06-A | FR-05 子集 | P0 |
 | T06-C | Exceptional Volatility & Same-Bar（PR #9 MERGED；T06-C CLOSED；V05c PASS） | T06-B | FR-05 子集 | P0 |
-| T07 | Session 與 undo（IMPLEMENTATION_LOCAL／SPEC §6.4；CR／UAT 另授） | T03,T06 | FR-06 | P0 |
+| T07 | Session 與 undo（FINAL_ACCEPTED；V06／VP-005d PASS；PR #10 Merge 本輪；Closeout 未授權） | T03,T06 | FR-06 | P0 |
 | T08 | K 線與點位圖 | T02 | FR-02/03/04 | P0 |
 | T09 | 點位 CSV | T02 | FR-07 | P0 |
 | T10 | 交易匯入與期初持倉 | T02 | FR-08 | P0 |

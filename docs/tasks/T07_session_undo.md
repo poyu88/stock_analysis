@@ -1,14 +1,18 @@
 # T07｜Session、Commit 與 Undo
 
-- 狀態：**IMPLEMENTATION_LOCAL**（D03-T07 Frozen 後本機實作／TDD；≠ V06 PASS）
+- 狀態：**FINAL_ACCEPTED**（Owner FA 2026-12-04；Merge 本輪；≠ Closeout CLOSED）
 - 對應需求：FR-06
 - 前置依賴：T03、T06-A／B／C（均 CLOSED；母 T06 仍 IN_PROGRESS）
-- 驗收矩陣：V06／VP-005d **PENDING**（母 V05／VP-005 待 V06＋V07）
-- 契約：SPEC §6.4（D03-T07 Frozen 2026-12-04）
+- 驗收矩陣：V06／VP-005d **PASS**；母 V05／VP-005 **PENDING**（待 V07）
+- Accepted Product Candidate：`3a9a875ae05028e6f6babdecfa4431b8180d7aa5`
+- Candidate CI：Run `47326986778` SUCCESS
+- Independent CR：PASS WITH NOTES（N1–N3 CLEARED；N4–N6 OPEN／非阻擋）
+- Formal UAT：PASS 16／0／0（私人 `20261204_t07_formal_uat`）
+- 契約：SPEC §6.4（D03-T07 Frozen 2026-12-04；契約本文未改）
 - Base master：`27e2e2dcd17048062ed390a3294e9f19db555a6d`（CI `47311051585` SUCCESS）
 - Freeze Commit：`f76b785cc7975f5b22067383b090efbb78f0fa49`
 - Branch：`feature/t07-session-undo`
-- 決策：D03 分項 D03-T07 已 Frozen；D05 與本任務相交部分（本機／記憶體／≤30／無 DB）已納入 §6.4；部署／跨工作階段／效能仍屬 D05 其餘項
+- 決策：D03 分項 D03-T07 已 Frozen 並經 FA；D05 與本任務相交部分（本機／記憶體／≤30／無 DB）已納入 §6.4；部署／跨工作階段／效能仍屬 D05 其餘項
 
 ## 契約摘要（不得削弱）
 
@@ -29,26 +33,25 @@ analysis-ready `MarketSnapshot`、committed `Session`、`EditCommand`（含 `UND
 
 `EditResult`；成功提交後之新 committed `Session`＋更新後 Undo Stack；失敗／取消保持舊 committed。
 
-## 實作範圍（另授後）
+## 實作範圍（已落地）
 
-- 正式 commit 薄層＋外置 Undo Stack
+- 正式 commit 薄層＋外置 Undo Stack（`src/app/editing/workspace.py`）
 - `UNDO`／`RESET`／`RECONFIGURE`／新 Session 工廠
 - 最小 `session_id` schema 演化
-- V06 合成 Golden（含 30 步邊界、連續 Undo、revision 防重用、跨 Session stale、RESET／RECONFIGURE 完整撤銷）
+- V06 合成 Golden＋固定行情 UAT
 
 ## 驗收條件
 
-V06／VP-005d：合成 Golden＋Independent CR＋固定行情 UAT（另授）。**不**因本 Freeze 宣告 PASS。母 V05／VP-005 仍待 V07／圖表同 revision。
+V06／VP-005d：**PASS**（Owner Final Acceptance 2026-12-04）。母 V05／VP-005 仍待 V07／圖表同 revision。
 
 ## 依賴及禁止事項
 
 - 不重開 T06-A／B／C；不改 T04／T05；不提前 T08／T09／T13 實作。
-- Frozen ≠ 實作授權；實作／TDD／Push／PR／Merge／UAT 各需另授。
-- 不宣告 V06 或母 V05／VP-005 PASS。
+- Closeout／集中 Temp 清理／下一產品任務：**未授權**。
+- 不宣告母 V05／VP-005 PASS。
 
 ## 品質及交接
 
-- 開工實作前重讀 AGENTS.md、PRD FR-06、SPEC §6.4、Workflow、TDD、Integrity、Pending。
-- TDD：RED → GREEN → REFACTOR → REGRESSION；不得虛構 RED。
-- 正式工具：locked ruff／format／mypy／pytest＋80% branch；各記 exit code。
-- Commit／Push／PR／Merge／Tag 各自授權；禁止 Force Push。
+- FA 證據：私人 `20261204_t07_formal_uat/OWNER_FINAL_ACCEPTANCE.md`；UAT／ICR 私人 Backup。
+- Merge：本輪授權 PR #10；Merge SHA／master CI 於合併後私人證據與 STOP 回報登錄。
+- Notes ICR-T07-N4～N6：OPEN／非阻擋（Owner 接受）。
