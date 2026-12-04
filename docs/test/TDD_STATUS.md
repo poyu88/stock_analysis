@@ -4,25 +4,40 @@
 
 ---
 
-## T07 Implementation／TDD（2026-12-04；Feature Branch）
+## T07 CR Golden N1–N3（2026-12-04；test-only；PR #10）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **IMPLEMENTATION_LOCAL**（≠ V06／VP-005d PASS） |
+| 任務狀態 | **N1_N2_N3_LOCAL**（ICR PASS WITH NOTES 後補強；≠ V06 PASS） |
+| Baseline Candidate | `8e86a118d38b1109acf9c6dfab2a0babd5ced28a` |
+| 範圍 | **僅** `tests/test_session_undo.py`＋本狀態；**未**改產品碼／Frozen |
+| N1 | 更名 ERROR 案＋真實 CONFLICT（`PIVOT_LOCKED`）＋NO_OP duplicate 不壓栈 |
+| N2 | Smart Fill／Tombstone／Lock／Demote／Pair REMOVE 整包 Undo |
+| N3 | 30 步淘汰鎖定最舊 snapshot revision／content 身分 |
+| N4～N6 | 維持 OPEN／非阻擋（本輪不處理） |
+| REGRESSION | ruff／format／mypy 0；pytest **272 passed**；cover **86.34%** |
+| V06／VP-005d／母 V05 | **PENDING** |
+| Push／PR | 本輪授權 Push 至 PR #10 |
+
+---
+
+## T07 Implementation／TDD（2026-12-04；Feature Branch；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（歷史；其後已 Push／CR） |
 | 契約 | SPEC §6.4（D03-T07 Frozen @ `f76b785…`） |
 | Base／Frozen | master `27e2e2d…`；Freeze `f76b785…` |
 | Branch | `feature/t07-session-undo` |
 | 實作 | `src/app/editing/workspace.py`；`Session.session_id`；候選 `history=()` |
-| 測試 | `tests/test_session_undo.py`（13 V06 合成案例） |
-| RED | 真實失敗：缺 API／`ZERO_AMPLITUDE` fixture 與 RESET reconcile；未削弱斷言 |
-| GREEN | commit／undo／reset／reconfigure／session 閘道最小實作 |
-| REFACTOR | 移除未用 series helper；RESET 直接純 AUTO；ruff／format |
-| REGRESSION | 見下表 |
-| V06／VP-005d | **PENDING**（本機合成 ≠ 正式 PASS；未授權 CR／UAT） |
+| 測試 | `tests/test_session_undo.py`（初版 13 案） |
+| Candidate | `8e86a118d38b1109acf9c6dfab2a0babd5ced28a` |
+| Feature CI | Run `47322270597` SUCCESS |
+| Independent CR | **PASS WITH NOTES**（N1–N3 本輪補強；N4–N6 OPEN） |
+| V06／VP-005d | **PENDING** |
 | 母 V05／VP-005 | **PENDING** |
-| Push／PR | **未授權** |
 
-### T07 REGRESSION 命令結果（2026-12-04）
+### T07 REGRESSION 命令結果（2026-12-04；初版實作）
 
 | 命令 | Exit |
 |---|---|
