@@ -2,6 +2,8 @@
 
 文件狀態：DRAFT；本次未執行原型、下載行情、啟動 Dash 或跑 pytest。唯一實際檢查為來源靜態閱讀及 Python compile 診斷，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
 
+**T08／T13 分責（2026-12-04；契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1）；V07 匯出工廠＝T09、畫面同 revision 下載＝T13-A；V14 單一 app／極點瀏覽器＝T13-A，交易／PnL UI＝T13-B。Frozen ≠ 已執行驗收 PASS。
+
 ## 1. 測試分層
 
 - Unit：純函式、資料契約、指標、點位、編輯、波段、交易、損益及 CSV。
@@ -14,7 +16,7 @@
 | 驗收 ID | 對應 | 案例與預期（待執行） |
 |---|---|---|
 | V01 | FR-01 | 指定有效股票與區間；實際行情日期/欄位/值對來源快照；錯誤股票與斷網時不改 committed snapshot |
-| V02 | FR-02 | K 線 OHLC 與快照同值、日期順序、週末無假 K 棒、縮放正常 |
+| V02 | FR-02／T08 | K 線 OHLC 與快照同值、日期順序、週末無假 K 棒；ZZ AUTO／Effective／LE 圖層可區分；AUTO／MANUAL／AUTO_FILL／PROVISIONAL 樣式可辨；點位價＝真實 OHLC（無偏移資料）；Click Customdata 欄位契約（SPEC §8.1）。**圖表工廠＠T08**；縮放／真實點擊＠T13-A |
 | V03 | FR-03 | 公式推導的短序列驗證左右 n 根、等高、尾端、同日雙點；未滿完整窗不確認；右不足可 PROVISIONAL（D02-T04） |
 | V04 | FR-04 | 已知人工轉折序列、恰好門檻、初始化索引、空集合、同日歧義與暫定末點 |
 | V05 | FR-05 | 母項：HIGH/LOW 取真實 High/Low；刪除後不復活；補點／衝突完整行為；**僅在 T06-A＋B＋C 整合後宣稱** |
@@ -22,14 +24,14 @@
 | V05b | FR-05／T06-B | 智慧補點／AUTO_FILL／統一 REMOVE／子波段／Operation Feedback（D03-T06-B／SPEC §6.2；**PASS**＠Owner Final Acceptance 2026-12-02；Candidate `11831aa…`） |
 | V05c | FR-05／T06-C | EV（C01–C04／C08）；C06 結構序；**禁**同棒 AUTO_FILL；Pair ADD；R2；死結案例（D03-T06-C／SPEC §6.3；**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `e4255b1…`） |
 | V06 | FR-06／T07 | D03-T07／SPEC §6.4：增刪／補點／RESET／RECONFIGURE 成功提交後 undo 一步，參數與點位整包同步；Pair 原子一步；空 stack／非法／CONFLICT／NO_OP／STALE／跨 Session 不提交；revision 單調遞增不重用；≤30 丟最舊；連續 Undo；RESET／RECONFIGURE 可完整撤銷（**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `3a9a875…`） |
-| V07 | FR-07 | CSV BOM、固定欄位、空表、排序、精確價格、與目前畫面有效集合/版本一致 |
+| V07 | FR-07／T09 | CSV BOM、固定欄位、空表、排序、精確價格、與 Effective／revision 一致（**匯出工廠＠T09**）；與畫面同 revision 之瀏覽器下載＠T13-A |
 | V08 | FR-08 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕 |
 | V09 | FR-09 | 平均成本、部分賣出、清倉、超賣、缺資料及精度；真實對帳需核准成本政策與權威基準 |
 | V10 | FR-09 | PnL trace 與 PnlSeries 逐列相等、正紅負綠、零線、缺值不畫成零、點位增刪不改損益 |
 | V11 | FR-10/11 | 波段數與有效點位對應、回檔分母為零、少於兩點、最新暫定標記真實狀態 |
 | V12 | FR-12 | MA/HV 預熱及交叉、指數缺值不 ffill、真實交易與策略訊號不同 |
 | V13 | FR-13 | 局部區間替換、無資料/重疊拒絕、原始 bar_idx、手動操作不被覆寫 |
-| V14 | NFR | import 無副作用、單一 app、lint/test、交易資訊不出現在 log、圖表標記 active query |
+| V14 | NFR／T13 | import 無副作用、**單一** `create_app`、lint/test、交易資訊不出現在 log、圖表標記 active query；瀏覽器點擊／捷鍵／焦點＠**T13-A**；交易／PnL UI＠**T13-B**；T13-A PASS ≠ 完整 V14／T17 PASS |
 
 ### T03 本輪執行紀錄（2026-11-29）
 

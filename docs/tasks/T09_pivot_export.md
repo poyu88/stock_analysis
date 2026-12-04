@@ -18,7 +18,7 @@ CSV bytes、檔名、revision；成功與錯誤採明確契約，保留可追溯
 CSV roundtrip 保留日期/類型/精度/來源/狀態；一筆亦能匯出；被刪點不在有效集合；資料版本一致。
 
 ## 依賴及禁止事項
-先核對前置任務實際證據與授權；不以波段 CSV 取代點位 CSV，不重新下載行情。
+先核對前置任務實際證據與授權；不以波段 CSV 取代點位 CSV，不重新下載行情。瀏覽器下載與畫面同 revision 之整合驗收屬 T13-A（V07 UI 子集）；本任務以匯出工廠／單元與整合為主。
 
 ## 品質及交接
 - 開工：讀 AGENTS.md、PRD、SPEC、Workflow、Coding Standards、TDD、Integrity、Pending 及相關任務；核對 repo、branch、HEAD、工作樹及 Owner 授權，不擴大範圍。

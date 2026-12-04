@@ -1,6 +1,6 @@
 # TASK_PLAN｜任務拆解與執行順序
 
-任務狀態為滾動更新：T01–T05 **CLOSED**；**T06-A CLOSED**（V05a／VP-005a PASS）；T06 母項仍 IN_PROGRESS；**T06-B CLOSED**（V05b／VP-005b PASS；PR #7 MERGED）；**T06-C CLOSED**（V05c／VP-005c PASS；PR #9 MERGED；Merge `ed8b414…`）；**T07 CLOSED**（V06／VP-005d PASS；PR #10 MERGED；Merge `8de6fcb…`）；T08～T17 維持 NOT_STARTED（另授）。T01–T13 為核心交付所需工作；T14–T16 為原型功能延續。T17 為整合與驗收。每項任務只修改其授權範圍，前置任務未滿足則先報告，不自行擴張。
+任務狀態為滾動更新：T01–T05 **CLOSED**；**T06-A CLOSED**（V05a／VP-005a PASS）；T06 母項仍 IN_PROGRESS；**T06-B CLOSED**（V05b／VP-005b PASS；PR #7 MERGED）；**T06-C CLOSED**（V05c／VP-005c PASS；PR #9 MERGED；Merge `ed8b414…`）；**T07 CLOSED**（V06／VP-005d PASS；PR #10 MERGED；Merge `8de6fcb…`）；**T08 契約 Frozen**（SPEC §8.1；實作另授）；T09～T17 維持 NOT_STARTED（另授）。T01–T13 為核心交付所需工作；T14–T16 為原型功能延續。T17 為整合與驗收。每項任務只修改其授權範圍，前置任務未滿足則先報告，不自行擴張。
 
 | ID | 工作 | 直接依賴 | 需求 | 優先 |
 |---|---|---|---|---|
@@ -14,28 +14,31 @@
 | T06-B | Smart Pivot Reconciliation（PR #7 MERGED；T06-B CLOSED；V05b PASS） | T06-A | FR-05 子集 | P0 |
 | T06-C | Exceptional Volatility & Same-Bar（PR #9 MERGED；T06-C CLOSED；V05c PASS） | T06-B | FR-05 子集 | P0 |
 | T07 | Session 與 undo（PR #10 MERGED；T07 CLOSED；V06／VP-005d PASS；Merge `8de6fcb…`） | T03,T06 | FR-06 | P0 |
-| T08 | K 線與點位圖 | T02 | FR-02/03/04 | P0 |
+| T08 | K 線與點位圖（契約 Frozen＠SPEC §8.1；實作另授） | T02 | FR-02/03/04 | P0 |
 | T09 | 點位 CSV | T02 | FR-07 | P0 |
 | T10 | 交易匯入與期初持倉 | T02 | FR-08 | P0 |
 | T11 | 未實現損益計算 | T10 | FR-09 | P0 |
 | T12 | 未實現損益圖 | T02 | FR-09 | P0 |
-| T13 | Dash UI 核心整合 | T07,T08,T09,T11,T12 | FR-01–09 | P0 |
+| T13 | Dash UI 核心整合（母項；分 T13-A／T13-B） | T13-A,T13-B | FR-01–09 | P0 |
+| T13-A | 正式極點編輯 GUI（單一 create_app 建立） | T07,T08,T09 | FR-01–07 子集 | P0 |
+| T13-B | 交易與損益整合（同一 create_app 擴充） | T13-A,T11,T12 | FR-08/09 | P0 |
 | T14 | 波段統計、CSV 及散佈圖 | T05,T06 | FR-10/11 | P1 |
 | T15 | 均線、HV、訊號及指數比較 | T03,T08 | FR-12 | P1 |
 | T16 | 混合 ZigZag | T05,T06,T07 | FR-13 | P1 |
-| T17 | 整合回歸、UAT 與交接 | T13；若納入 P1 則 T14–T16 | 全部 | P0/P1 |
+| T17 | 整合回歸、UAT 與交接 | T13-B；若納入 P1 則 T14–T16 | 全部 | P0/P1 |
 
 ## 交付階段（非品質聚合）
 
 - G0：T01/T02，專案與契約可檢查、來源保存、授權確認。
 - G1：T03/T04/T05/T08，行情與自動點位可獨立繪圖。固定窗、ZigZag 不可互相取代。
 - G2：T06/T07/T09，手動增刪、undo、點位匯出可追溯。
+- G2.5：T13-A，正式極點編輯 GUI（查價／K 線／編輯／Undo／CSV）；**不含**交易損益；可先於 G3 驗收。
 - G3：T10/T11/T12，交易資料與損益。D01/D04 未解除時僅可驗證毛額公式與拒絕路徑；正式損益驗收保持 PENDING。
-- G4：T13/T17，五項需求端到端整合；P1 可獨立排程並標示未交付。P0 與 P1 報告分開，不能用核心通過宣稱全原型已保留。
+- G4：T13-B／T17，交易／PnL 與五項需求端到端整合；P1 可獨立排程並標示未交付。P0 與 P1 報告分開，不能用核心通過宣稱全原型已保留。T13-A PASS ≠ 完整 T13／T17 PASS。
 
 ## 依賴與並行
 
-T02 後 T03/T04/T05/T08/T09/T10/T12 可並行；T06 必須等自動點位契約；T07 等行情與編輯；T11 等交易驗證。M08/M09 不依賴實際網路或演算法實作即可獨立開發，最終整合須驗證相同 revision。任務內容見 `tasks/`。每項完成應更新證據、狀態、未決事項與下一步，不自行宣稱 PASS。
+T02 後 T03/T04/T05/T08/T09/T10/T12 可並行；T06 必須等自動點位契約；T07 等行情與編輯；T11 等交易驗證。**T13-A** 等 T07＋T08＋T09，**不等** T10–T12。**T13-B** 等 T13-A＋T11＋T12。M08/M09 不依賴實際網路或演算法實作即可獨立開發，最終整合須驗證相同 revision。單一 `create_app()`／Application 架構維持；禁止第二套 UI 或第二編輯引擎。任務內容見 `tasks/`。每項完成應更新證據、狀態、未決事項與下一步，不自行宣稱 PASS。
 
 ## 工程流程
 每一任務依母版 Workflow/TDD；前置任務不自動授權。T17 不是 Overall gate；逐項記錄工具與驗收結果，CR、UAT、CI 分開。T14–T16 為 P1、Owner 授權後才做。

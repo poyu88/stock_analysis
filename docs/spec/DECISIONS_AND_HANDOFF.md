@@ -123,6 +123,23 @@
   - V06／VP-005d：**PASS**；母 V05／VP-005／VP-011：**PENDING**。
   - Temp：依 Backup Policy §7 方案 B 集中清理（見私人 CLEANUP_LOG）。
   - 本輪：僅結案文件；不改產品碼／Frozen／工程母版；不啟動下一產品任務。
+- **任務進度追加（2026-12-04；D08-T08 Contract Freeze＋T13 分階段）**：
+  - **T08**：**CONTRACT_FROZEN**（SPEC §8.1；Base `af1e29ce…`）。圖層＝ZZ AUTO／Effective／LE；樣式區分 AUTO／MANUAL／AUTO_FILL／PROVISIONAL；真實 OHLC；Click Customdata 最小欄位凍結。
+  - **TASK_PLAN**：新增 **T13-A**（依賴 T07／T08／T09）與 **T13-B**（依賴 T13-A／T11／T12）；T17 完整 P0 依賴 **T13-B**；維持單一 `create_app`。
+  - V02／V07／V14 責任分界已最小同步 VALIDATION_PLAN。
+  - 本輪：**僅**文件 Freeze；**不**改產品碼／`pyproject`／lock；**不**安裝 Plotly／Dash；**不**啟動 T08 實作或 T13／T10–T12／P1。
+
+### T08 Contract Freeze 交接（2026-12-04；追加）
+
+```text
+Task ID: T08
+Status: CONTRACT_FROZEN (docs-only; implementation NOT authorized)
+Base: af1e29ce9743a72cf45ebd4ae5868e814a08dfd0
+Contract: SPEC §8.1 D08-T08 (layers + click customdata)
+TASK_PLAN: T13-A (T07+T08+T09); T13-B (T13-A+T11+T12); T17 → T13-B
+V02/V07/V14: responsibility split recorded in VALIDATION_PLAN
+Next: Owner auth for T08 implementation + plotly lock; do not auto-start T13/T10–T12/P1
+```
 
 ### T07 Merge／Closeout 交接（2026-12-04；追加）
 
@@ -134,7 +151,7 @@ FA tip: 8fa336e… / CI 47330436613 SUCCESS
 Merge SHA: 8de6fcb… / master CI 47330528536 SUCCESS
 VP: VP-005d PASS; mother VP-005 PENDING; VP-011 PENDING
 Evidence: private 20261204_t07_formal_uat/ + 20261204_t07_independent_cr/
-Next: do not auto-start T08+; Owner GUI formal trial deferred
+Next: T08 contract frozen 2026-12-04; implementation still requires separate Owner auth
 ```
 
 ### T07 Owner Final Acceptance 交接（2026-12-04；歷史）

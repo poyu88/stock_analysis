@@ -44,9 +44,9 @@ Stock Analysis Application
 | M05 | 有效且交替的 ZigZag PivotSet | WaveTable | M01 | 價差、方向、K棒數、比例、空表 |
 | M06 | 交易 CSV、期初持倉、snapshot 日期 | TradeBatch、OpeningPosition、錯誤報告 | M01 | 股數、缺欄、日期、順序、重複與跨股票 |
 | M07 | snapshot、TradeBatch、OpeningPosition、CostPolicy | PnlSeries 或未可計算原因 | M01、M06 契約 | 部分賣出、清倉、超賣、期初缺漏、精度 |
-| M08 | snapshot、有效點位、Indicators/Waves/PnlSeries | Plotly Figure | M01（消費輸出契約） | trace 值、日期、顏色、空態、revision |
-| M09 | committed session、PivotSet/WaveTable | CSV bytes、檔名、metadata | M01（消費輸出契約） | 欄位、編碼、排序、畫面一致 |
-| M10 | UI event、session、各 service | Dash layout、view model、狀態／下載 | M01–M09 對應功能 | 事件序列、快捷鍵、股票切換、錯誤、下載 |
+| M08 | snapshot、有效點位、Indicators/Waves/PnlSeries | Plotly Figure | M01（消費輸出契約） | trace 值、日期、顏色、空態、revision；**T08／SPEC §8.1**：ZZ AUTO／Effective／LE 圖層、source／status 樣式、真實價、Click Customdata（不呼叫編輯引擎） |
+| M09 | committed session、PivotSet/WaveTable | CSV bytes、檔名、metadata | M01（消費輸出契約） | 欄位、編碼、排序、畫面一致；**T09／V07** 工廠；瀏覽器下載同 revision＠T13-A |
+| M10 | UI event、session、各 service | Dash layout、view model、狀態／下載 | M01–M09 對應功能 | 事件序列、快捷鍵、股票切換、錯誤、下載；**T13-A** 建立單一 `create_app` 極點路徑；**T13-B** 同 app 擴充交易／PnL |
 
 M05、M07、M08、M09 不必依賴實際下載器；以明確契約輸入即可測試，避免把網路連線作為核心測試前提。
 

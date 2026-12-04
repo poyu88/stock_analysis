@@ -4,6 +4,20 @@
 
 ---
 
+## T08 Contract Freeze（2026-12-04；docs-only）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CONTRACT_FROZEN**（≠ Implementation／V02 PASS） |
+| Base SHA | `af1e29ce9743a72cf45ebd4ae5868e814a08dfd0` |
+| 契約 | SPEC §8.1（圖層＋Click Customdata） |
+| TASK_PLAN | T13-A／T13-B 分階段；T17→T13-B |
+| RED／GREEN／REGRESSION | **未執行**（本輪僅文件；無產品碼／依賴變更） |
+| 禁止事項遵守 | 未改 `src/`／`pyproject.toml`／`uv.lock`；未安裝 Plotly／Dash；未啟動 T13／T10–T12／P1 |
+| 下一步 | Owner 另授 T08 實作＋plotly 依賴後才可 TDD |
+
+---
+
 ## T07 Merge／Closeout（2026-12-04；docs-only）
 
 | 項目 | 值 |

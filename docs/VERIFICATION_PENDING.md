@@ -17,7 +17,7 @@
 | VP-005c | V05c 震盪／同棒（T06-C） | D03-T06-C Frozen 後：實作＋合成 Golden＋Independent CR＋固定行情 UAT | **PASS** | Owner 2026-12-04 Final Acceptance＋Merge／Closeout；Accepted Candidate `e4255b1…`；Merge `ed8b414…`；master CI `47310230308` SUCCESS；ICR PASS WITH NOTES（N2 CLEARED）；UAT 16／0／1；T06-C **CLOSED**；≠母 VP-005 | 私人 `20261204_t06c_formal_uat`／`20261204_t06c_independent_cr`；PR #9；SPEC §6.3 | Notes N1／N3／N4／N5 OPEN／非阻擋 |
 | VP-005d | V06 Session／Undo（T07） | D03-T07／SPEC §6.4 Frozen 後：實作＋合成 Golden（含 30 步邊界、連續 Undo、revision 防重用、跨 Session stale、RESET／RECONFIGURE 完整撤銷）＋Independent CR＋固定行情 UAT | **PASS** | Owner 2026-12-04 Final Acceptance＋Merge／Closeout；Accepted Candidate `3a9a875…`；Merge `8de6fcb…`；master CI `47330528536` SUCCESS；ICR PASS WITH NOTES（N1–N3 CLEARED）；UAT 16／0／0；T07 **CLOSED**；≠母 VP-005 | SPEC §6.4；`T07_session_undo.md`；私人 `20261204_t07_formal_uat`／`20261204_t07_independent_cr`；PR #10 | Notes N4–N6 OPEN／非阻擋；≠母 VP-005 |
 | VP-006 | 交易與損益 V08–V10 | 成本口徑及可信真實交易對帳逐日一致 | PENDING | D01/D04 未決，缺交易及期初 | 原型範例非真實證據 | 取得核准成本法、資料與獨立對帳 |
-| VP-007 | UI 與部署 V14（UI 子項） | 真實瀏覽器操作與效能及隔離符合 | PENDING | 未啟動、D05 未決；T01 僅完成初始化子項 | T01 報告 K 節 | T13、核准部署/效能條件 |
+| VP-007 | UI 與部署 V14（UI 子項） | 真實瀏覽器操作與效能及隔離符合 | PENDING | 未啟動、D05 未決；T01 僅完成初始化子項；T13 已拆 T13-A／T13-B | T01 報告 K 節；TASK_PLAN；SPEC §8.1／§9 | T13-A（極點 GUI）→T13-B（交易／PnL）；核准部署/效能條件 |
 | VP-008 | P1 V11–V13 | Owner 確認發布範圍並完成適用驗證 | PENDING | D06：T14–T16 列後續 P1 | PRD | 授權後 T14–T16；若確定不適用附理由 |
 | VP-009 | （併入 VP-001b） | — | N/A | 與 VP-001b 合併，避免重複 | — | 使用 VP-001b |
 | VP-010 | Independent CR | 獨立 reviewer、真實 findings 與結論；無未關閉阻擋性 Finding | **PASS** | 完整 T01 Independent CR 已執行並經 Owner 接受；Verdict＝**PASS WITH NOTES**（CR 三態，勿寫入本欄） | `docs/test/INDEPENDENT_CR.md`（T01 Final）；歷史 Manifest `c26fd7…` | 後續變更另開 CR；遠端 CI 見 VP-001b |
