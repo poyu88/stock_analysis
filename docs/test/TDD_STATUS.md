@@ -4,17 +4,37 @@
 
 ---
 
-## T08 Contract Freeze（2026-12-04；docs-only）
+## T08 Implementation／TDD（2026-12-04；本機 Feature）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **CONTRACT_FROZEN**（≠ Implementation／V02 PASS） |
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（≠ V02 完整 PASS／ICR／UAT／Merge） |
+| Branch | `feature/t08-kline-visualization` |
 | Base SHA | `af1e29ce9743a72cf45ebd4ae5868e814a08dfd0` |
+| Contract Freeze docs | `d0b55f0d3aa862007ee0b362418e44c22bce3e4e` |
+| 契約 | SPEC §8.1 |
+| 依賴 | `plotly>=7.2.0`（已入 `pyproject.toml`／`uv.lock`）；**未**加 Dash |
+| RED | `ModuleNotFoundError: app.visualization`（`tests/test_kline_figure.py` collection） |
+| GREEN | `build_kline_figure`＋12 合成案例 PASS |
+| ruff check | exit **0** |
+| ruff format --check | exit **0** |
+| mypy | exit **0**（26 source files；plotly 精確 `ignore_missing_imports`） |
+| pytest | **284 passed**；branch coverage **86.83%**（≥80%） |
+| V02 | 圖表工廠合成子集本機覆蓋；**不**宣告完整 V02 PASS（瀏覽器＠T13-A） |
+| 下一步 | 待 Owner 授權後續 ICR／UAT／Push／PR；不自動啟動 T09／T13 |
+
+---
+
+## T08 Contract Freeze（2026-12-04；docs-only；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CONTRACT_FROZEN**（歷史；其後已 Implementation） |
+| Base SHA | `af1e29ce9743a72cf45ebd4ae5868e814a08dfd0` |
+| Docs Commit | `d0b55f0d3aa862007ee0b362418e44c22bce3e4e` |
 | 契約 | SPEC §8.1（圖層＋Click Customdata） |
 | TASK_PLAN | T13-A／T13-B 分階段；T17→T13-B |
-| RED／GREEN／REGRESSION | **未執行**（本輪僅文件；無產品碼／依賴變更） |
-| 禁止事項遵守 | 未改 `src/`／`pyproject.toml`／`uv.lock`；未安裝 Plotly／Dash；未啟動 T13／T10–T12／P1 |
-| 下一步 | Owner 另授 T08 實作＋plotly 依賴後才可 TDD |
+| RED／GREEN／REGRESSION | 當輪未執行（僅文件） |
 
 ---
 

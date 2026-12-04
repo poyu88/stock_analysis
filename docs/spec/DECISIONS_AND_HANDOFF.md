@@ -127,18 +127,35 @@
   - **T08**：**CONTRACT_FROZEN**（SPEC §8.1；Base `af1e29ce…`）。圖層＝ZZ AUTO／Effective／LE；樣式區分 AUTO／MANUAL／AUTO_FILL／PROVISIONAL；真實 OHLC；Click Customdata 最小欄位凍結。
   - **TASK_PLAN**：新增 **T13-A**（依賴 T07／T08／T09）與 **T13-B**（依賴 T13-A／T11／T12）；T17 完整 P0 依賴 **T13-B**；維持單一 `create_app`。
   - V02／V07／V14 責任分界已最小同步 VALIDATION_PLAN。
-  - 本輪：**僅**文件 Freeze；**不**改產品碼／`pyproject`／lock；**不**安裝 Plotly／Dash；**不**啟動 T08 實作或 T13／T10–T12／P1。
+  - 本輪（歷史）：**僅**文件 Freeze。
+- **任務進度追加（2026-12-04；T08 Implementation／TDD）**：
+  - **T08**：**IMPLEMENTATION_LOCAL**＠`feature/t08-kline-visualization`；Freeze docs `d0b55f0…`；`plotly>=7.2.0` 已入 lock。
+  - API：`build_kline_figure(..., *, auto_pivots=, reference_pivots=, click_context=)`；缺 context 不偽造 session／revision。
+  - 本機：ruff／format／mypy exit 0；pytest **284 passed**；cov **86.83%**。
+  - V02 完整／ICR／UAT／Merge：**PENDING**；未加 Dash；未啟動 T09／T13／T10–T12／P1。
 
-### T08 Contract Freeze 交接（2026-12-04；追加）
+### T08 Implementation 交接（2026-12-04；追加）
 
 ```text
 Task ID: T08
-Status: CONTRACT_FROZEN (docs-only; implementation NOT authorized)
+Status: IMPLEMENTATION_LOCAL
+Branch: feature/t08-kline-visualization
+Base: af1e29ce… / Freeze docs: d0b55f0…
+API: build_kline_figure(snapshot, pivots=(), indicators=None, *, auto_pivots, reference_pivots, click_context)
+Tests: tests/test_kline_figure.py (12); full suite 284 passed / cov 86.83%
+V02: factory synthetic covered; full V02 + browser = PENDING (T13-A)
+Next: Owner auth for ICR/UAT/Push/PR; do not auto-start T09/T13/T10–T12/P1
+```
+
+### T08 Contract Freeze 交接（2026-12-04；歷史）
+
+```text
+Task ID: T08
+Status: CONTRACT_FROZEN (historical; superseded by Implementation)
 Base: af1e29ce9743a72cf45ebd4ae5868e814a08dfd0
+Docs: d0b55f0d3aa862007ee0b362418e44c22bce3e4e
 Contract: SPEC §8.1 D08-T08 (layers + click customdata)
 TASK_PLAN: T13-A (T07+T08+T09); T13-B (T13-A+T11+T12); T17 → T13-B
-V02/V07/V14: responsibility split recorded in VALIDATION_PLAN
-Next: Owner auth for T08 implementation + plotly lock; do not auto-start T13/T10–T12/P1
 ```
 
 ### T07 Merge／Closeout 交接（2026-12-04；追加）
