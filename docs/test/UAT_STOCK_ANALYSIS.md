@@ -6,7 +6,7 @@
 | U1 | 股價／K線 V01–02 | PENDING | none |
 | U2 | 高低點 V03–04 | PENDING | none |
 | U3 | 手動增刪／Undo V05–06 | PENDING | none |
-| U4 | 高低點 CSV V07 | PENDING | 契約 Frozen＠SPEC §8.2（2026-12-05）；工廠驗收未執行；瀏覽器下載＠T13-A |
+| U4 | 高低點 CSV V07 | PENDING | T09 工廠 Formal UAT **PASS**（14／0／0；私人 `20261205_t09_formal_uat`）≠ 完整 V07；瀏覽器下載／同 revision＠T13-A |
 | U5 | 交易及未實現損益 V08–10 | PENDING | none |
 | U6 | P1 V11–13（依核准範圍） | PENDING | none |
 | U7 | 整合與安全 V14 | PENDING | none |

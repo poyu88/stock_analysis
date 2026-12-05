@@ -24,7 +24,7 @@
 | V05b | FR-05／T06-B | 智慧補點／AUTO_FILL／統一 REMOVE／子波段／Operation Feedback（D03-T06-B／SPEC §6.2；**PASS**＠Owner Final Acceptance 2026-12-02；Candidate `11831aa…`） |
 | V05c | FR-05／T06-C | EV（C01–C04／C08）；C06 結構序；**禁**同棒 AUTO_FILL；Pair ADD；R2；死結案例（D03-T06-C／SPEC §6.3；**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `e4255b1…`） |
 | V06 | FR-06／T07 | D03-T07／SPEC §6.4：增刪／補點／RESET／RECONFIGURE 成功提交後 undo 一步，參數與點位整包同步；Pair 原子一步；空 stack／非法／CONFLICT／NO_OP／STALE／跨 Session 不提交；revision 單調遞增不重用；≤30 丟最舊；連續 Undo；RESET／RECONFIGURE 可完整撤銷（**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `3a9a875…`） |
-| V07 | FR-07／T09 | SPEC §8.2：BOM、固定 15 欄、空表標頭、**保留 Effective 結構序（禁 series/date/type 重排）**、同棒雙極兩種合法序必要覆蓋、price round-trip／threshold `f` 比例、檔名 `{safe_ticker}_pivots_r{revision}.csv`、僅完整 ZZ Effective（無 AUTO／LE／tombstone／事件）、不受縮放／圖例影響（**匯出工廠＠T09**；契約 Frozen ≠ PASS）；與畫面同 revision 之瀏覽器下載＠T13-A |
+| V07 | FR-07／T09 | SPEC §8.2：BOM、固定 15 欄、空表標頭、**保留 Effective 結構序**、同棒雙極兩序、price round-trip／threshold `f`、檔名、僅完整 ZZ Effective（**匯出工廠 Formal UAT PASS**＠Owner FA／Closeout 2026-12-05；Candidate `3a10b83…`；Merge `bc33502…`；14／0／0；T09 **CLOSED**）；**完整 V07／瀏覽器下載仍 PENDING＠T13-A**；≠ 母 VP-005 PASS |
 | V08 | FR-08 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕 |
 | V09 | FR-09 | 平均成本、部分賣出、清倉、超賣、缺資料及精度；真實對帳需核准成本政策與權威基準 |
 | V10 | FR-09 | PnL trace 與 PnlSeries 逐列相等、正紅負綠、零線、缺值不畫成零、點位增刪不改損益 |
@@ -245,12 +245,19 @@
 - Owner GUI 正式驗收：留待正式 GUI；本輪不製臨時互動工具。
 - Closeout tip：見本 Commit 完成後之 master tip（私人 MERGE_CLOSEOUT；不預填自指 SHA）。
 
-### T09 D08-T09 Contract Freeze（2026-12-05；docs-only）
+### T09 D08-T09 Contract Freeze（2026-12-05；docs-only；歷史）
 
-- 狀態：**CONTRACT_FROZEN**（SPEC §8.2）；Base `972fdda…`。
-- Owner 裁示：保留 Effective 結構序（覆蓋舊 series/date/type）；僅完整 ZZ Effective；檔名／ExportResult／精度／空表成功；同棒雙極兩序＝必要測試；不受縮放／圖例影響。
-- V07 工廠＠T09；瀏覽器同 revision 下載＠T13-A。
-- Frozen ≠ Implementation／V07 PASS；本輪未跑產品測試。
+- 狀態：**CONTRACT_FROZEN**（歷史；其後已實作／UAT／FA／Merge／Closeout）。
+- Owner 裁示：保留 Effective 結構序；僅完整 ZZ Effective；檔名／ExportResult／精度；同棒雙極兩序必要。
+
+### T09 Owner Final Acceptance／Merge／Closeout（2026-12-05；追加）
+
+- 狀態：**CLOSED**。
+- Accepted Candidate：`3a10b834…`；Merge SHA：`bc33502…`；PR #12 MERGED。
+- Candidate CI：`47462771512` SUCCESS；master Merge CI：`47464890368` SUCCESS。
+- ICR：**PASS WITH NOTES**（N1 ACCEPTED；N2 CLEARED＠Closeout；N3 ACCEPTED／≠ auto-assert 已修復）。
+- Formal UAT：**PASS** 14／0／0（FIXED_MARKET＋分級合成）。
+- V07 工廠子集：**PASS**；完整 V07／母 VP-005／VP-011／完整 V02／VP-003：**PENDING**；瀏覽器下載＠T13-A。
 
 ### 測試與固定行情產物品質指引（跨任務；非新門檻）
 

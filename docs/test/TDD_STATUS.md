@@ -4,11 +4,28 @@
 
 ---
 
-## T09 Implementation／TDD（2026-12-05；本機 Feature）
+## T09 Merge／Closeout（2026-12-05；docs-only）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **IMPLEMENTATION_LOCAL** |
+| 任務狀態 | **CLOSED** |
+| Accepted Product Candidate | `3a10b834d729e1dce16d19f22e1a723f6be5547b` |
+| Merge SHA | `bc3350228d58d68e382e721c2f4a8113bfdc88d9` |
+| master CI（Merge） | Run `47464890368` SUCCESS |
+| Independent CR | **PASS WITH NOTES**（N1 **ACCEPTED**；N2 **CLEARED**；N3 **ACCEPTED**／不宣稱 auto-assert 已修復） |
+| Formal UAT | **PASS**（14／0／0） |
+| 完整 V07／母 V05／VP-005／完整 V02／VP-003／VP-011 | **PENDING** |
+| 瀏覽器下載／同 revision | **PENDING＠T13-A** |
+| 本輪變更 | **僅**結案文件；產品碼／測試／Frozen 契約不變 |
+| Closeout tip | 見本 Commit 完成後之 master tip（報告／私人 MERGE_CLOSEOUT；不預填自指 SHA） |
+
+---
+
+## T09 Implementation／TDD（2026-12-05；本機 Feature；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（歷史；其後 Push／ICR／UAT／FA／Merge／Closeout） |
 | Branch | `feature/t09-pivot-export` |
 | Base SHA | `972fdda15258bbce4f72dad975074d8823260e70` |
 | Contract Freeze docs | `1f2060490a44f4bfa600ec5b6c07741f23c585e2` |
