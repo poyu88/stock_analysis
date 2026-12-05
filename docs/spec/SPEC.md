@@ -59,7 +59,7 @@ validate_trades(rows, snapshot, opening) -> TradeBatch
 calculate_unrealized(snapshot, trade_batch, opening, policy) -> PnlSeries
 build_kline_figure(snapshot, pivots, indicators=None) -> Figure
 build_pnl_figure(snapshot, pnl) -> Figure
-export_pivots_csv(committed_session) -> ExportResult
+export_pivots_csv(committed_session) -> ExportResult  # 契約見 §8.2（D08-T09 Frozen）
 ```
 
 失敗回傳結構化錯誤（code、message、affected rows、是否可重試）；不以全零或空白假裝成功。舊 committed session 在查詢失敗時保留，畫面顯示載入失敗及目前股票；只以 active_query 標記圖表與匯出。
@@ -291,7 +291,7 @@ Owner 核准 T07（FR-06／V06）。**D03-T07＝Frozen**。不以原型 Dash 為
 
 K 線使用 Plotly，交易日 category 軸；可顯示兩種自動點位、編輯序列、買賣訊號或真實交易（樣式區分）。PnL 使用共享日期的下方圖、零線、紅正綠負；不得將 missing 填成 0。波段圖/表共用同一 WaveTable；暫定星號僅由 status 決定。回檔/反彈分母為前一段絕對價差，為零時 null；下跌幅度保留有號數值並明確軸標，與原型一致。
 
-點位 CSV 固定欄序：`ticker,snapshot_id,revision,series_id,method,date,bar_idx,type,price,source,status,confirmed_at_date,window,threshold,algorithm_version`。有效點位按 series/date/type 排序；不包含刪除點，操作事件另外保留於 session。輸出 UTF-8 BOM、ISO 日期、數值非格式化字串、空值空欄；檔名用 active ticker 安全字元及 revision。匯出按目前編輯序列／選定有效序列，顯示範圍，避免圖例隱藏造成誤解。波段 CSV 另有獨立欄位，不混用。
+點位 CSV 固定欄序：`ticker,snapshot_id,revision,series_id,method,date,bar_idx,type,price,source,status,confirmed_at_date,window,threshold,algorithm_version`。**列序／匯出範圍／檔名／ExportResult／精度**以 §8.2（D08-T09 Frozen）為準。歷史草案「按 series/date/type 排序」「選定有效序列／顯示範圍／圖例隱藏」由 §8.2 **Authorized Evolution 明確覆蓋**，不再作為 P0 契約。波段 CSV 另有獨立欄位，不混用（T14）。
 
 ### 8.1 D08-T08 K 線圖層與 Click Customdata（**Frozen** 2026-12-04）
 
@@ -336,8 +336,8 @@ Owner 核准 T08（FR-02 圖層／點擊識別子集）如下。**D08-T08＝Froz
 #### 8.1.3 驗收責任分界
 
 - **T08／V02（圖表工廠）**：合成 snapshot／PivotSet 下 OHLC 與點位價一致、無假休市棒、圖層可區分、customdata 欄位契約、空態；**不**要求真實瀏覽器。
-- **T09／V07**：CSV 與 Effective／revision 一致（單元／整合）。
-- **T13-A／V14（UI 子集）**：真實瀏覽器點擊、H/L/D/Z、縮放保留、焦點與捷鍵；圖／表／CSV 同 revision。
+- **T09／V07**：CSV 與 Effective／revision 一致（單元／整合；契約見 §8.2）。
+- **T13-A／V14（UI 子集）**：真實瀏覽器點擊、H/L/D/Z、縮放保留、焦點與捷鍵；圖／表／CSV 同 revision 下載。
 - **T13-B**：交易匯入與 PnL view；點位編輯不改損益。
 
 #### 8.1.4 實作邊界（Frozen；實作另授）
@@ -345,6 +345,68 @@ Owner 核准 T08（FR-02 圖層／點擊識別子集）如下。**D08-T08＝Froz
 - 落點建議：`src/app/visualization/kline.py`（M08）；依賴 Plotly 須另授 `pyproject`／`uv.lock`。
 - Frozen ≠ Implementation／TDD／V02 PASS／依賴安裝授權。
 - 不重開 T06／T07；不提前 T13／T10–T12／P1 實作。
+
+### 8.2 D08-T09 點位 CSV 匯出（**Frozen** 2026-12-05）
+
+Owner 核准 T09（FR-07／V07 工廠子集）如下。**D08-T09＝Frozen**。不以原型 Dash 波段 CSV 為唯一 Oracle。公開介面維持 §3 之 `export_pivots_csv(committed_session) -> ExportResult`。匯出工廠**不得**呼叫 `detect_*`／`apply_edit`／Commit／Undo；不重新下載行情。瀏覽器下載與畫面同 revision 整合屬 **T13-A**；波段 CSV 屬 **T14**。不重開 T06／T07／T08。
+
+對 §8 歷史草案「有效點位按 series/date/type 排序」及「選定有效序列／顯示範圍／避免圖例隱藏」之 **Authorized Evolution**（本節 Frozen 後生效）：
+
+#### 8.2.1 匯出範圍與列序
+
+1. **資料來源**：Application 提供之當前 **committed** `Session`；工廠只讀、不新增 Commit 驗證框架。
+2. **P0 僅匯出完整 ZZ Effective**：列集合＝`session.effective_pivots` 之完整有序序列。**不**另匯出原始 `auto_pivots`、LE、Tombstone 或 `edit_events`。
+3. **列序**：忠實保留 committed `effective_pivots` 之**既有結構序**（含 T06-C C06 同棒雙極兩種合法序）；**禁止**重新排序、禁止以 T04 `(bar_idx, HIGH before LOW)` 或舊「series/date/type」規則派生新序。
+4. **刪除點**：已 tombstone／不在 Effective 者不得出現於 CSV；事件歷史仍只留在 Session。
+5. **可見範圍**：匯出**不受**圖表縮放、圖例隱藏或 UI 可見篩選影響；該類篩選**不納入** P0。
+
+#### 8.2.2 欄位、編碼與精度
+
+1. **固定 15 欄**（順序不可改）：`ticker,snapshot_id,revision,series_id,method,date,bar_idx,type,price,source,status,confirmed_at_date,window,threshold,algorithm_version`。
+2. **注入欄**：`revision`＝`session.revision`；`method`＝`session.config.method` 之字串值；其餘列值取自各 `Pivot`（`window`／`threshold` 可空）。
+3. **編碼**：UTF-8 **BOM**；日期 ISO `YYYY-MM-DD`；空值＝空欄；空 Effective 仍成功輸出**僅標頭**（`row_count=0`）。
+4. **數值**：
+   - `price`（及同屬 float 之點位價欄）：採**可 round-trip** 字串表示；**不做**展示用四捨五入或千分位。
+   - `threshold`（Decimal）：沿用既有 `domain_to_json` 之 **`format(..., "f")`**；保留**內部比例**（例如 `0.05`＝5%），不得改寫成百分數字面。
+5. **CSV 內 `ticker`**：寫入真實 ticker；**不**因檔名安全化而改寫內容。
+
+#### 8.2.3 檔名
+
+1. 模板：`{safe_ticker}_pivots_r{revision}.csv`。
+2. `safe_ticker`：以 `session.active_query.ticker` 為來源；僅保留 ASCII 英數、`.`、`-`、`_`；其餘字元替換為 `_`；結果須為安全 basename（不得含路徑分隔）。
+3. `revision`：整數，與 `ExportResult.revision`／Session 一致。
+
+#### 8.2.4 ExportResult（最小不可變）
+
+| 欄位 | 型別語意 | 說明 |
+|---|---|---|
+| `csv_bytes` | `bytes` | 含 UTF-8 BOM 之完整 CSV |
+| `filename` | `str` | §8.2.3 檔名 |
+| `session_id` | `str` | 來源 Session |
+| `revision` | `int` | 來源 committed revision |
+| `row_count` | `int` | 資料列數（不含標頭；空表＝0） |
+
+1. 非法／非契約輸入：沿用既有 `DomainError`（或等價結構化錯誤）；不以空 CSV 假裝成功掩蓋非法輸入。
+2. 合法空 Effective：成功回傳標頭＋上列表位（`row_count=0`）。
+
+#### 8.2.5 必要測試（契約；非可選）
+
+- BOM、固定 15 欄、空表標頭、單列匯出。
+- 列序＝Effective 結構序；**同棒雙極兩種合法結構序**（前錨 HIGH→LOW,HIGH；前錨 LOW→HIGH,LOW）均須覆蓋。
+- Tombstone／已刪點不出現；`source`／`status`／日期／精度 round-trip；`revision`／`session_id`／檔名與 Session 一致。
+- 不因「圖例隱藏／縮放」參數改變列集合（P0 無此參數）。
+
+#### 8.2.6 驗收責任分界
+
+- **T09／V07（匯出工廠）**：合成／固定行情 committed Session 下單元與整合證明 §8.2；**不**要求真實瀏覽器下載。
+- **T13-A**：瀏覽器觸發下載；圖／表／CSV **同 revision**。
+- **T14**：波段 CSV（不得與點位 CSV 混欄）。
+
+#### 8.2.7 實作邊界（Frozen；實作另授）
+
+- 落點建議：`src/app/exporting/pivots_csv.py`（M09）；優先 stdlib `csv`；**不**新增第三方依賴。
+- Frozen ≠ Implementation／TDD／V07 PASS。
+- 不重開 T06～T08；不提前 T13-A／T10–T12／T14／P1。
 
 ## 9. 整合與安全
 

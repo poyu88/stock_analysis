@@ -6,7 +6,7 @@
 |---|---|---|
 | D01 | 原型移動平均成本毛額模式；不含手續費、稅及股利；未指定 FIFO | 使用者核准成本法、費稅、精度及會計口徑；正式 PnL UAT PENDING |
 | D02 | **局部極值子集已核准（2026-11-30，D02-T04-1～8）**（同上）。**ZigZag 子集已核准（2026-11-30，D02-T05-1～9）**：Decimal 門檻比較；NEUTRAL／UP／DOWN；分離 high_idx／low_idx；嚴格同價不移動；已定方向 S1 極值優先；中立態雙向／起始極值歧義暫緩；CONFIRMED 確認日＝成立棒日期；末端 PROVISIONAL；P0 不擴 Pivot ambiguity 欄；`detect_zigzag(snapshot, config)`／`zigzag-v1`；空／未建方向→空 PivotSet。細節見 SPEC §5.2 | T04／T05 各依核准子集；不以原型為唯一 Oracle |
-| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准並落地（CLOSED／PR #6）**：見 SPEC §6.1。**分項 D03-T06-B 已核准並落地（CLOSED／PR #7）**：見 SPEC §6.2。**分項 D03-T06-C 已核准並落地（CLOSED／PR #9；Merge `ed8b414…`；V05c／VP-005c PASS）**：見 SPEC §6.3。**分項 D03-T07 已核准並落地（CLOSED／PR #10；Merge `8de6fcb…`；V06／VP-005d PASS）**：見 SPEC §6.4。母 V05 待 V07 | 完整母 V05 待 T09／V07 |
+| D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准並落地（CLOSED／PR #6）**：見 SPEC §6.1。**分項 D03-T06-B 已核准並落地（CLOSED／PR #7）**：見 SPEC §6.2。**分項 D03-T06-C 已核准並落地（CLOSED／PR #9；Merge `ed8b414…`；V05c／VP-005c PASS）**：見 SPEC §6.3。**分項 D03-T07 已核准並落地（CLOSED／PR #10；Merge `8de6fcb…`；V06／VP-005d PASS）**：見 SPEC §6.4。**點位 CSV 契約 D08-T09 Frozen（2026-12-05；SPEC §8.2；實作另授）**。母 V05 待 V07 工廠驗收 | 完整母 V05 待 T09 實作／V07；Freeze ≠ PASS |
 | D04 | 交易 CSV 統一契約；完整歷史或明示期初；無正式對帳資料 | 提供真實交易/期初、同日順序、公司行動及可信對帳資料；不得自行假設零期初 |
 | D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB。**與 T07 相交子集已納入 D03-T07／SPEC §6.4**：本機記憶體 Undo≤30、無 DB、無 Redo | 部署、跨工作階段保存、效能門檻仍待確認；若整合 trading_report 須另授權；≠ V06 阻擋 |
 | D06 | P1 原型功能保留追蹤，可在核心驗收後逐步交付 | 確認 P1 是否為首版發布必要項；不得以 P0 PASS 代替 P1 驗收 |
@@ -141,6 +141,42 @@
   - N2／N3 **CLEARED**；N1 ACCEPTED；N4／N5／UAT-14 OPEN／PENDING＠T13-A。
   - 完整 V02／VP-003／母 V05／VP-005／VP-011：**PENDING**；未啟動 T09／T13。
   - Temp：依 Backup Policy §7 方案 B 集中清理（見私人 CLEANUP_LOG）。
+- **任務進度追加（2026-12-05；D08-T09 Contract Freeze）**：
+  - **T09**：**CONTRACT_FROZEN**（SPEC §8.2；Base `972fdda…`；docs `1f20604…`）。
+  - 列序＝保留 committed Effective 結構序（覆蓋舊 series/date/type）；僅完整 ZZ Effective；檔名／ExportResult／精度已裁；同棒雙極兩序＝必要測試。
+  - V07 工廠＠T09、瀏覽器下載同 revision＠T13-A 分責維持。
+  - 歷史：僅文件 Freeze。
+- **任務進度追加（2026-12-05；T09 Implementation／TDD）**：
+  - **T09**：**IMPLEMENTATION_LOCAL**＠`feature/t09-pivot-export`。
+  - API：`export_pivots_csv`／`ExportResult`；stdlib `csv`；無新依賴。
+  - 本機：ruff／format／mypy exit 0；pytest **293 passed**；cov **87.08%**。
+  - **不** Push／PR／ICR／UAT／Merge；**不**宣告 V07／母 VP-005 PASS；不啟動 T13-A。
+
+### T09 Implementation 交接（2026-12-05；追加）
+
+```text
+Task ID: T09
+Status: IMPLEMENTATION_LOCAL
+Branch: feature/t09-pivot-export
+Base: 972fdda15258bbce4f72dad975074d8823260e70
+Freeze docs: 1f2060490a44f4bfa600ec5b6c07741f23c585e2
+API: export_pivots_csv(committed_session) -> ExportResult
+Path: src/app/exporting/pivots_csv.py
+Tests: tests/test_pivots_csv.py (9); full suite 293 passed / cov 87.08%
+V07: factory subset covered locally; full V07 / browser @ T13-A PENDING
+Mother VP-005: PENDING
+Next: Owner auth for Push/PR; do not auto-start T13-A
+```
+
+### T09 Contract Freeze 交接（2026-12-05；歷史）
+
+```text
+Task ID: T09
+Status: CONTRACT_FROZEN (historical; superseded by Implementation)
+Base: 972fdda15258bbce4f72dad975074d8823260e70
+Docs: 1f2060490a44f4bfa600ec5b6c07741f23c585e2
+Contract: SPEC §8.2 D08-T09 (pivots CSV factory)
+```
 
 ### T08 Merge／Closeout 交接（2026-12-04；追加）
 
