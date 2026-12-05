@@ -158,21 +158,30 @@
   - Temp：依 Backup Policy §7 方案 B 集中清理（見私人 CLEANUP_LOG）。
   - 本輪：僅結案文件；不改產品碼／測試／Frozen。
 
-### T13-A Final Contract Freeze 交接（2026-12-05；追加）
+### T13-A-1 Implementation 交接（2026-12-05；追加）
+
+```text
+Task ID: T13-A-1
+Status: IMPLEMENTATION_LOCAL (AWAITING A-1 IMPLEMENTATION REVIEW)
+Branch: feature/t13a1-core-gui
+Base: 700b914573a59ff3209865b3179d8e78009d131f
+Freeze docs: 71ac0b0…
+Deps: dash>=4.5.2 locked; import app still no dash
+Entry: uv run --locked python -m app.ui  → http://127.0.0.1:8055/
+pytest: 318 passed / cov ~80.6%; ruff/mypy exit 0
+Dev browser: HTTP 200 smoke (≠ formal UAT/ICR)
+Not done: A-2 Persistence; A-3 V07-UI formal; Push/PR
+Mother T06/VP-005/VP-011: PENDING
+Next: Owner A-1 Implementation Review; no Push/PR/A-2 without auth
+```
+
+### T13-A Final Contract Freeze 交接（2026-12-05；追加；歷史）
 
 ```text
 Task ID: T13-A
-Status: CONTRACT_FROZEN (AWAITING OWNER IMPLEMENTATION AUTHORIZATION)
+Status: CONTRACT_FROZEN (historical; A-1 Implementation started)
 Base: 700b914573a59ff3209865b3179d8e78009d131f
-Advisories: Preflight PASS WITH NOTES; Partial PASS WITH NOTES (absorbed)
 Frozen: SPEC §9.1 D09-T13A; SPEC §9.2 D05-T13A (incl. R1/R2/R4/R5/P1–P4)
-Phases: T13-A-1 Core GUI (+ CSV download feature; Dash install/lock on A-1 impl auth)
-         T13-A-2 Persistence (V06p/VP-005e)
-         T13-A-3 Integration (formal V07-UI same-revision)
-Mother T06: still IN_PROGRESS; mother VP-005/VP-011 PENDING (do not declare PASS)
-Blocking contract gaps: none
-This round: docs only; no code; no dash install; no uv.lock; no Commit/Push/PR
-Next: Owner Implementation Authorization for T13-A-1 (then A-2/A-3 as authorized)
 ```
 
 - **任務進度追加（2026-12-05；T13-A Final Contract Freeze；docs-only）**：

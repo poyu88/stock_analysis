@@ -4,19 +4,33 @@
 
 ---
 
-## T13-A Final Contract Freeze（2026-12-05；docs-only）
+## T13-A-1 Core GUI Implementation（2026-12-05；本機 Feature）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **CONTRACT_FROZEN**（AWAITING OWNER IMPLEMENTATION AUTHORIZATION） |
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（AWAITING A-1 IMPLEMENTATION REVIEW） |
+| Branch | `feature/t13a1-core-gui` |
+| Base／Freeze docs | `700b914…`／Freeze Commit `71ac0b0…` |
+| 依賴 | `dash>=4.5.2` 已 lock（僅 GUI 框架；companion 隨 dash 解析） |
+| RED | 模式／N4／N5／controller／create_app 測試先寫後綠 |
+| GREEN | `app.application.*`＋`app.ui.create_app`／callbacks／layout；`python -m app.ui` |
+| ruff check | exit **0** |
+| ruff format --check | exit **0** |
+| mypy | exit **0** |
+| pytest | **318 passed**；branch coverage **≥80%**（本輪約 80.58%） |
+| 瀏覽器開發驗證 | `http://127.0.0.1:8055/` HTTP 200；layout markers 可見（**≠** 正式 UAT／ICR） |
+| A-2／A-3／正式 UAT／ICR | **未執行** |
+| 母 T06／VP-005／VP-011 | **PENDING**（不宣告 PASS） |
+
+---
+
+## T13-A Final Contract Freeze（2026-12-05；docs-only；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CONTRACT_FROZEN**（歷史；其後 A-1 Implementation） |
 | Base SHA | `700b914573a59ff3209865b3179d8e78009d131f` |
-| Advisories | Preflight／Partial PASS WITH NOTES（已吸收） |
-| 契約 | SPEC §9.1 D09-T13A **Frozen**；§9.2 D05-T13A **Frozen**（含 R1／R2／R4／R5／P1–P4） |
-| 契約阻擋缺口 | **無** |
-| 實作／dash 安裝／uv.lock | **未執行**；Dash 框架已核准；安裝／lock 待 A-1 Implementation 授權 |
-| pytest／ruff／mypy（本輪） | **N/A**（docs-only；未改產品碼） |
-| 子階段 | A-1 Core（含 CSV 下載功能）；A-2 Persistence；A-3 正式 V07-UI |
-| 下一步 | Owner 授權 T13-A-1 Implementation（含 dash lock） |
+| 契約 | SPEC §9.1／§9.2 Final |
 
 ---
 
