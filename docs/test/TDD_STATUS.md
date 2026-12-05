@@ -4,6 +4,22 @@
 
 ---
 
+## T09 Contract Freeze（2026-12-05；docs-only）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CONTRACT_FROZEN** |
+| Base SHA | `972fdda15258bbce4f72dad975074d8823260e70` |
+| 契約 | SPEC §8.2（D08-T09；點位 CSV 工廠） |
+| 公開 API | `export_pivots_csv(committed_session) -> ExportResult` |
+| 列序 | 保留 `effective_pivots` 結構序；覆蓋舊 series/date/type |
+| 必要測試 | 同棒雙極兩種合法結構序（非可選） |
+| V07／實作 | **未執行**（Frozen ≠ PASS／Implementation） |
+| RED／GREEN／REGRESSION | 當輪未執行（僅文件） |
+| 產品碼／依賴 | **未變更** |
+
+---
+
 ## T08 Merge／Closeout（2026-12-04；docs-only）
 
 | 項目 | 值 |

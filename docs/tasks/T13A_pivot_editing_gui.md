@@ -2,10 +2,10 @@
 
 - 狀態：NOT_STARTED
 - 對應需求：FR-01–07 子集（查價、K 線、自動／有效點位、編輯、Undo、點位 CSV）
-- 前置依賴：T07（CLOSED）、T08（CLOSED）、T09（實作另授）
+- 前置依賴：T07（CLOSED）、T08（CLOSED）、T09（**CONTRACT_FROZEN**＠SPEC §8.2；實作另授）
 - 母任務：T13｜Dash 核心功能整合
-- 驗收矩陣：V01–V07；V14（UI／單一 app 子集）；≠ V08–V10；含完整 V02 瀏覽器子集
-- 契約：SPEC §6.1–§6.4（引擎已 CLOSED）、§8.1（圖層／customdata）、§9（單一 create_app）
+- 驗收矩陣：V01–V07；V14（UI／單一 app 子集）；≠ V08–V10；含完整 V02 瀏覽器子集；V07 瀏覽器下載子集
+- 契約：SPEC §6.1–§6.4（引擎已 CLOSED）、§8.1（圖層／customdata）、§8.2（點位 CSV 工廠 Frozen；本任務負責下載／同 revision）、§9（單一 create_app）
 
 ## 自 T08 正式移交（OPEN／PENDING；不阻 T08 CLOSED）
 
