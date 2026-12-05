@@ -142,26 +142,40 @@
   - 完整 V02／VP-003／母 V05／VP-005／VP-011：**PENDING**；未啟動 T09／T13。
   - Temp：依 Backup Policy §7 方案 B 集中清理（見私人 CLEANUP_LOG）。
 - **任務進度追加（2026-12-05；D08-T09 Contract Freeze）**：
-  - **T09**：**CONTRACT_FROZEN**（SPEC §8.2；Base `972fdda…`）。
+  - **T09**：**CONTRACT_FROZEN**（SPEC §8.2；Base `972fdda…`；docs `1f20604…`）。
   - 列序＝保留 committed Effective 結構序（覆蓋舊 series/date/type）；僅完整 ZZ Effective；檔名／ExportResult／精度已裁；同棒雙極兩序＝必要測試。
   - V07 工廠＠T09、瀏覽器下載同 revision＠T13-A 分責維持。
-  - 本輪：**僅**文件 Freeze；不改產品碼；不啟動 Implementation／T13-A。
+  - 歷史：僅文件 Freeze。
+- **任務進度追加（2026-12-05；T09 Implementation／TDD）**：
+  - **T09**：**IMPLEMENTATION_LOCAL**＠`feature/t09-pivot-export`。
+  - API：`export_pivots_csv`／`ExportResult`；stdlib `csv`；無新依賴。
+  - 本機：ruff／format／mypy exit 0；pytest **293 passed**；cov **87.08%**。
+  - **不** Push／PR／ICR／UAT／Merge；**不**宣告 V07／母 VP-005 PASS；不啟動 T13-A。
 
-### T09 Contract Freeze 交接（2026-12-05；追加）
+### T09 Implementation 交接（2026-12-05；追加）
 
 ```text
 Task ID: T09
-Status: CONTRACT_FROZEN
+Status: IMPLEMENTATION_LOCAL
+Branch: feature/t09-pivot-export
 Base: 972fdda15258bbce4f72dad975074d8823260e70
-Contract: SPEC §8.2 D08-T09 (pivots CSV factory)
+Freeze docs: 1f2060490a44f4bfa600ec5b6c07741f23c585e2
 API: export_pivots_csv(committed_session) -> ExportResult
-ExportResult: csv_bytes, filename, session_id, revision, row_count
-Filename: {safe_ticker}_pivots_r{revision}.csv
-Order: preserve effective_pivots structural order (no re-sort)
-Scope: full ZZ Effective only; no AUTO/LE/tombstone/events; no viewport filter
-V07 factory @ T09; browser download same revision @ T13-A
-Frozen ≠ Implementation / V07 PASS
-Next: Owner auth required for Implementation; do not auto-start T13-A
+Path: src/app/exporting/pivots_csv.py
+Tests: tests/test_pivots_csv.py (9); full suite 293 passed / cov 87.08%
+V07: factory subset covered locally; full V07 / browser @ T13-A PENDING
+Mother VP-005: PENDING
+Next: Owner auth for Push/PR; do not auto-start T13-A
+```
+
+### T09 Contract Freeze 交接（2026-12-05；歷史）
+
+```text
+Task ID: T09
+Status: CONTRACT_FROZEN (historical; superseded by Implementation)
+Base: 972fdda15258bbce4f72dad975074d8823260e70
+Docs: 1f2060490a44f4bfa600ec5b6c07741f23c585e2
+Contract: SPEC §8.2 D08-T09 (pivots CSV factory)
 ```
 
 ### T08 Merge／Closeout 交接（2026-12-04；追加）

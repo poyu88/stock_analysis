@@ -4,6 +4,27 @@
 
 ---
 
+## T09 Implementation／TDD（2026-12-05；本機 Feature）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL** |
+| Branch | `feature/t09-pivot-export` |
+| Base SHA | `972fdda15258bbce4f72dad975074d8823260e70` |
+| Contract Freeze docs | `1f2060490a44f4bfa600ec5b6c07741f23c585e2` |
+| 契約 | SPEC §8.2 |
+| 依賴 | **無**新增；stdlib `csv` |
+| RED | `ModuleNotFoundError: No module named 'app.exporting'`（`tests/test_pivots_csv.py` collection） |
+| GREEN | `export_pivots_csv`＋9 合成案例 PASS |
+| ruff check | exit **0** |
+| ruff format --check | exit **0** |
+| mypy | exit **0**（28 source files） |
+| pytest | **293 passed**；branch coverage **87.08%**（≥80%） |
+| V07 | 工廠合成子集本機覆蓋；**不**宣告完整 V07 PASS（瀏覽器下載＠T13-A） |
+| 母 VP-005 | **PENDING** |
+
+---
+
 ## T09 Contract Freeze（2026-12-05；docs-only）
 
 | 項目 | 值 |
