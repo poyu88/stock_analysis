@@ -272,8 +272,10 @@ Owner 核准 T07（FR-06／V06）。**D03-T07＝Frozen**。不以原型 Dash 為
 #### 6.4.8 實作邊界（Frozen；實作另授）
 
 - 落點建議：`src/app/editing/` 或薄 Session 服務＋既有 `Session`／`EditResult`；最小增加 `session_id`；Undo Stack 外置。
-- P0：本機單使用者、記憶體；不建 DB；不做 Redo；不做跨工作階段持久（P2／D05 其餘項另裁）。
+- P0（T07 範圍）：本機單使用者、記憶體；不建 DB；不做 Redo。
+- **Authorized Evolution（D05-T13A；2026-12-05）**：跨工作階段 Session Persistence（關閉瀏覽器／Python 後恢復 committed＋完整 Undo≤30）納入 **T13-A** 正式交付，契約見 **§9.2**。不重開 T07；不另建第二套 Session／Undo 引擎；不以點位 CSV 充完整 Session 備份。部署／效能門檻等 D05 其餘項仍另裁。
 - Frozen ≠ Implementation／TDD／V06 PASS／母 V05／VP-005 PASS；各需另授。
+- **澄清（對齊 §6.4.5／§6.4.6）**：`RECONFIGURE`＝**同一** `session_id` 內提交一步（可 Undo，不清空 stack）；**僅**換股／換區間／重新載入行情並確認後才建立新 `session_id`＋空 Undo Stack。GUI／Application **不得**以「新 Session」實作 RECONFIGURE。
 
 ## 7. 未實現損益引擎
 
@@ -337,7 +339,7 @@ Owner 核准 T08（FR-02 圖層／點擊識別子集）如下。**D08-T08＝Froz
 
 - **T08／V02（圖表工廠）**：合成 snapshot／PivotSet 下 OHLC 與點位價一致、無假休市棒、圖層可區分、customdata 欄位契約、空態；**不**要求真實瀏覽器。
 - **T09／V07**：CSV 與 Effective／revision 一致（單元／整合；契約見 §8.2）。
-- **T13-A／V14（UI 子集）**：真實瀏覽器點擊、H/L/D/Z、縮放保留、焦點與捷鍵；圖／表／CSV 同 revision 下載。
+- **T13-A／V14（UI 子集）**：真實瀏覽器點擊、工具模式／捷鍵（§9.1）、縮放保留、焦點；圖／表／CSV 同 revision 下載（A-3）；Session Persistence（§9.2／A-2）。
 - **T13-B**：交易匯入與 PnL view；點位編輯不改損益。
 
 #### 8.1.4 實作邊界（Frozen；實作另授）
@@ -411,6 +413,93 @@ Owner 核准 T09（FR-07／V07 工廠子集）如下。**D08-T09＝Frozen**。�
 ## 9. 整合與安全
 
 單一 Dash layout / callback registration（**T13-A 建立**；T13-B 於同一 `create_app()` 擴充交易／PnL，**禁止**第二套 app／第二編輯引擎）。Application service 集中提交 session，render 僅讀 committed state。可將 `dcc.Store` 用作單使用者 session 容器，但所有輸入重新驗證，不信任 client state 作正式金融紀錄。捷鍵避免輸入框、contenteditable、修飾鍵衝突；不預設公開 server 或 debug。測試採注入 provider，實際行情與實際對帳另列 UAT。新增檔案前檢查 repo/治理；不得操作正式 DB。
+
+### 9.1 D09-T13A 極點 GUI 操作契約（**Frozen** 2026-12-05）
+
+Owner 於 T13-A Final Contract Freeze 核准下列操作契約。**D09-T13A＝Frozen**。**≠** Implementation／A-1 開工授權／`uv.lock` 已更新／V14 PASS。不修改 §6.1–§6.3 T06 核心編輯語意；不重開 T06／T07／T08／T09。實作對象＝**T13-A**（非 T13-B）。母 T06 仍 **IN_PROGRESS**（子項 CLOSED；母整合待 A-3 V07-UI／同 revision）。
+
+#### 9.1.1 工具模式
+
+1. **持續工具模式**：進入某編輯模式後，成功、`NO_OP` 或一般 `CONFLICT` **不**自動退出該模式。
+2. **模式切換**僅由使用者快捷鍵／模式列／Esc（關閉 Modal 或回 NAVIGATE 等已定義行為）觸發。
+3. **ADD HIGH／ADD LOW**：模式已明確指定型別；點 K 棒後**禁止**再次詢問 HIGH／LOW。
+4. **Explicit Pair ADD**：維持 §6.3 明確指定及確認契約（不得以單點 ADD 暗轉）。
+5. **`RECONFIGURE`**：對齊 §6.4.5——同一 `session_id`、可 Undo；**禁止**為 RECONFIGURE 建立新 Session 或清空 Undo Stack。
+6. **拖曳模式與編輯模式分離（R2）**：`PAN`／`ZOOM` 為獨立拖曳／縮放狀態；切換 `F` **不**退出當前編輯模式記憶；進行拖曳或框選縮放時**不得**誤觸編輯提交。
+7. **版面（R5）**：最小**單頁**正式 GUI；**圖表優先**、點位表輔助；非契約性版面細節（色碼密度、間距等）由實作決定，UAT 須證明圖層／狀態可辨。
+
+#### 9.1.2 快捷鍵
+
+| 鍵 | 行為 |
+|---|---|
+| `A` | 循環：`ADD HIGH` → `ADD LOW` → `NAVIGATE` →（回到 `ADD HIGH`） |
+| `D` | 切換：`REMOVE` ↔ `NAVIGATE`（持續工具模式）。由 **ADD** 模式可**直接**切入 `REMOVE`（R1） |
+| `Ctrl+Z` | Undo（對齊 FR-06；正式 GUI 以此為準） |
+| `F` | 切換：`PAN` ↔ `ZOOM`（R2；與編輯模式分離，見 §9.1.1 項 6） |
+
+設計原則：左手操作便利；避免常用鍵分散；輸入框／contenteditable／純修飾鍵衝突時不觸發編輯捷鍵。
+
+#### 9.1.3 選取與同棒雙極（承接 ICR-T08-N4／N5）
+
+1. **圖層身分（N4）**：編輯提交須驗證點擊來自可編輯圖層語意（Effective 主路徑）；不得只依 `series_id` 或任意 `target=pivot` customdata 直接提交。AUTO／LE overlay 點擊不得冒充 Effective 提交。
+2. **同棒雙極（N5）**：對既有點位操作，**能精確辨識**目標時直接選取；**真正存在歧義**時才要求使用者選擇。**禁止**以圖形垂直偏移／jitter 寫入價格資料解決歧義。
+3. 價仍自 `MarketSnapshot` 依 date／type 讀取（§8.1.2）。
+4. Modal／提交須重驗 `session_id`／`revision`；不符 → `STALE_REVISION`／`SESSION_MISMATCH`，不改狀態。
+
+#### 9.1.4 GUI 框架與依賴（R4）
+
+1. **正式核准 Dash** 作為 T13-A GUI 框架。
+2. **安裝及 `uv.lock` 更新**留待 **T13-A-1** 實作授權時執行；本 Freeze **不**等同已安裝或已 lock。
+3. **不**連帶授權其他非必要第三方依賴；僅在 A-1 授權範圍內為使 Dash 可解之最小必要 companion 得另列證據。
+4. 維持 `import app` 無副作用、不預設載入 Dash／不啟動 server（NFR-01／§9 前文）。
+
+#### 9.1.5 實作邊界（Frozen；實作另授）
+
+- 落點：`src/app/ui/`（layout／callbacks／assets）＋ Application 配線；單一 `create_app()`。
+- **T13-A-1** 須具備點位 CSV **下載功能**（呼叫 §8.2 工廠）；**正式 V07-UI／同 revision 整合驗收**＠**T13-A-3**。
+- Frozen ≠ A-1／A-2／A-3 Implementation PASS／母 V05／VP-005／VP-011 PASS。
+
+### 9.2 D05-T13A Session Persistence（**Frozen** 2026-12-05）
+
+Owner 核准納入 **T13-A** 正式交付（**T13-A-2** 實作／驗收；**不**延至 T13-B）。**D05-T13A＝Frozen**。**≠** Implementation PASS。
+
+#### 9.2.1 產品要求
+
+1. 關閉瀏覽器與／或 Python 行程後重新啟動，可恢復**上次完整編輯結果**。
+2. 必須保存**完整**既有 Undo 歷史，維持最多 **30** 步（對齊 §6.4）。
+3. Checkpoint 須能還原：原始分析用 `MarketSnapshot`（或等價可重載之完整 bars＋snapshot 身分欄位）、`AnalysisConfig`、完整 **committed** `Session`（含 events／tombstones／locks／fill_eligibility／effective／auto／revision／`session_id`／query 等）、以及**外置 Undo Stack** 全部快照。
+4. 恢復後仍須符合既有 Session／Revision／Undo 契約（§6.4）：含 `expected_revision`／`session_id` 閘道、單調 revision、RECONFIGURE／RESET／換股語意不變。
+5. **禁止**：重開 T07 改寫記憶體 Undo 引擎；建立第二套 Session／Undo 引擎；以點位 CSV（§8.2）作為完整 Session 備份；引入 DB／多檔分散真相來源。
+
+#### 9.2.2 最小設計約束
+
+1. **單一本機 Checkpoint**：單一 canonical 檔（加原子寫入用暫時檔）；不建 DB。
+2. **原子寫入**：寫入暫存 → fsync（若平台允許）→ replace／rename 覆蓋 canonical；讀取端不得看見半寫入內容。
+3. **格式版本**：檔頭含 `format_version`／寫入時間／`session_id`／`revision`／應用契約版本標記；不相容版本不得靜默載入。
+4. **完整 Undo**：序列化外置 Undo Stack（每筆＝§6.4 歷史快照；`history=()`；禁止巢狀 stack）。
+5. **安全恢復**：載入時驗證結構／必要欄位／stack 邊界≤30；失敗則拒絕載入並保留原檔供檢查，提示後允許開始新分析，**不**崩潰、**不**部分套用（P4）。
+6. **權威**：執行期仍以記憶體 `SessionWorkspace` 為權威；Checkpoint 為跨行程恢復用。Application 負責序列化／反序列化；不在 M08／M09 內實作。
+7. 路徑由本機設定／約定相對專案或 user-data 決定；**不得**把私人絕對路徑硬編碼進通用文件或程式預設字串（對齊 Backup Policy）。
+
+#### 9.2.3 操作策略（P1–P4；Frozen）
+
+| ID | 裁示 |
+|---|---|
+| **P1** | **所有**成功且**實質變更**的 committed 狀態均自動暫存，**包含建立新 Session**。Modal 取消／無實質變更之 `NO_OP`／拒絕提交**不**寫入。 |
+| **P2** | 啟動時**自動恢復**完整 Session、原始 Snapshot、Revision 及最多 30 步 Undo 歷史；**不**重新分析、**不**新增 Undo 步；編輯模式回到 **NAVIGATE**；狀態列須可辨識已恢復。 |
+| **P3** | 暫存失敗時保留**記憶體狀態**及**最後有效 Checkpoint**；明確顯示**未儲存**狀態；提供**重新儲存**入口；重試**不**增加 Revision 或 Undo。 |
+| **P4** | 損毀或不相容 Checkpoint：**不**載入、**不**部分恢復；保留原檔供檢查；提示後允許開始新分析。 |
+
+#### 9.2.4 驗收責任
+
+- 單元／整合（V06p／VP-005e＠T13-A-2）：Checkpoint round-trip；新 Session 亦暫存；RECONFIGURE／RESET 後 Undo 與 Persistence 一致；寫入失敗／重試不增 revision；損毀／不相容拒絕。
+- 真實瀏覽器／行程：編輯 → 關瀏覽器與 Python → 重啟 → 自動恢復且模式＝NAVIGATE。
+- N4／N5／UAT-14＠T13-A-1；CSV 下載功能＠A-1；正式 V07-UI／同 revision＠T13-A-3。
+
+#### 9.2.5 實作邊界（Frozen；實作另授）
+
+- 落點建議：Application 層 Checkpoint 服務；重用 §6.4 `SessionWorkspace`。
+- Frozen ≠ A-2 Implementation PASS。
 
 ## 10. 工程環境及驗證矩陣
 - [PRD](../prd/PRD.md) 管產品範圍；本 SPEC 管契約；[MODULE_DECOMPOSITION](MODULE_DECOMPOSITION.md) 管模組責任；[VALIDATION_PLAN](../test/VALIDATION_PLAN.md) 管 V01–V14 計畫；不得複製第二份規格。

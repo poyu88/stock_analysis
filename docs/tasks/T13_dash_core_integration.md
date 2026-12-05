@@ -10,7 +10,7 @@
 
 | ID | 名稱 | 範圍 | 直接依賴 | 驗收重心 | 狀態 |
 |---|---|---|---|---|---|
-| T13-A | 正式極點編輯 GUI | 查價、K 線、H/L/D/Z、門檻、點位表／CSV、編輯 Modal、Undo／RESET | T07,T08,T09 | V01–V07／V14（UI 子集） | NOT_STARTED（見 `T13A_pivot_editing_gui.md`） |
+| T13-A | 正式極點編輯 GUI | 查價、K 線、工具模式／捷鍵、門檻、點位表／CSV 下載、編輯 Modal、Undo／RESET、**Session Persistence**；分 A-1／A-2／A-3 | T07,T08,T09 | V01–V07／V14（UI 子集）＋V06p／§9.2 | **CONTRACT_FROZEN**（見 `T13A_pivot_editing_gui.md`；≠ Implementation） |
 | T13-B | 交易與損益整合 | 同一 app 擴充交易匯入與 PnL view | T13-A,T11,T12 | V08–V10／V14（其餘） | NOT_STARTED（見 `T13B_trading_pnl_integration.md`） |
 
 ## 輸入格式

@@ -4,6 +4,32 @@
 
 ---
 
+## T13-A Final Contract Freeze（2026-12-05；docs-only）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CONTRACT_FROZEN**（AWAITING OWNER IMPLEMENTATION AUTHORIZATION） |
+| Base SHA | `700b914573a59ff3209865b3179d8e78009d131f` |
+| Advisories | Preflight／Partial PASS WITH NOTES（已吸收） |
+| 契約 | SPEC §9.1 D09-T13A **Frozen**；§9.2 D05-T13A **Frozen**（含 R1／R2／R4／R5／P1–P4） |
+| 契約阻擋缺口 | **無** |
+| 實作／dash 安裝／uv.lock | **未執行**；Dash 框架已核准；安裝／lock 待 A-1 Implementation 授權 |
+| pytest／ruff／mypy（本輪） | **N/A**（docs-only；未改產品碼） |
+| 子階段 | A-1 Core（含 CSV 下載功能）；A-2 Persistence；A-3 正式 V07-UI |
+| 下一步 | Owner 授權 T13-A-1 Implementation（含 dash lock） |
+
+---
+
+## T13-A Partial Contract Freeze（2026-12-05；docs-only；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CONTRACT_PARTIAL**（歷史；已由 Final Freeze 取代） |
+| Base SHA | `700b914573a59ff3209865b3179d8e78009d131f` |
+| 其時 OPEN | R1／R2／R4／R5、P1–P4 |
+
+---
+
 ## T09 Merge／Closeout（2026-12-05；docs-only）
 
 | 項目 | 值 |

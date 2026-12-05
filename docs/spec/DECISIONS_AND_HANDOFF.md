@@ -8,7 +8,7 @@
 | D02 | **局部極值子集已核准（2026-11-30，D02-T04-1～8）**（同上）。**ZigZag 子集已核准（2026-11-30，D02-T05-1～9）**：Decimal 門檻比較；NEUTRAL／UP／DOWN；分離 high_idx／low_idx；嚴格同價不移動；已定方向 S1 極值優先；中立態雙向／起始極值歧義暫緩；CONFIRMED 確認日＝成立棒日期；末端 PROVISIONAL；P0 不擴 Pivot ambiguity 欄；`detect_zigzag(snapshot, config)`／`zigzag-v1`；空／未建方向→空 PivotSet。細節見 SPEC §5.2 | T04／T05 各依核准子集；不以原型為唯一 Oracle |
 | D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准並落地（CLOSED／PR #6）**：見 SPEC §6.1。**分項 D03-T06-B 已核准並落地（CLOSED／PR #7）**：見 SPEC §6.2。**分項 D03-T06-C 已核准並落地（CLOSED／PR #9；Merge `ed8b414…`；V05c／VP-005c PASS）**：見 SPEC §6.3。**分項 D03-T07 已核准並落地（CLOSED／PR #10；Merge `8de6fcb…`；V06／VP-005d PASS）**：見 SPEC §6.4。**點位 CSV D08-T09 已落地（CLOSED／PR #12；Merge `bc33502…`；工廠 UAT PASS；SPEC §8.2）**。母 V05／完整 V07 待 T13-A 下載／同 revision | 完整母 V05／VP-005 待 T13-A；工廠 PASS ≠ 母項 PASS |
 | D04 | 交易 CSV 統一契約；完整歷史或明示期初；無正式對帳資料 | 提供真實交易/期初、同日順序、公司行動及可信對帳資料；不得自行假設零期初 |
-| D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB。**與 T07 相交子集已納入 D03-T07／SPEC §6.4**：本機記憶體 Undo≤30、無 DB、無 Redo | 部署、跨工作階段保存、效能門檻仍待確認；若整合 trading_report 須另授權；≠ V06 阻擋 |
+| D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB。**與 T07 相交子集已納入 D03-T07／SPEC §6.4**：本機記憶體 Undo≤30、無 DB、無 Redo。**D05-T13A＝Frozen（2026-12-05 Final）**：跨工作階段 Persistence 納入 T13-A-2；單 Checkpoint；P1–P4 操作策略見 SPEC §9.2.3；**不**延至 T13-B；不重開 T07；不以 CSV 充 Session 備份。**Dash 框架（R4）已核准**；安裝／lock 待 T13-A-1 實作授權 | 部署、效能門檻、多端同步等其餘項仍待確認；若整合 trading_report 須另授權；≠ V06 阻擋；≠ T13-A Implementation PASS |
 | D06 | P1 原型功能保留追蹤，可在核心驗收後逐步交付 | 確認 P1 是否為首版發布必要項；不得以 P0 PASS 代替 P1 驗收 |
 | D07 | **已核准（2026-11-29）**：P0 僅 yfinance；市場 `.TW/.TWO/^TWII`；`period=6mo/1y/2y/3y`；`interval=1d`；`auto_adjust=False`；`adjustment_mode=raw`；`exchange_tz=Asia/Taipei`；`start/end` 暫不納入正式查詢介面 | 真實 Provider 行為與真實行情 UAT 仍需另行授權與證據 |
 | D08 | **已核准（2026-11-29）**：有效交易 K 棒序列原則；分析不以日曆日連續計算；經可信來源確認之非交易日不得形成有效 Bars；`bar_idx` 僅對有效 Bars 編號；排除須可追溯；analysis 入口強制可信 Calendar；Owner Acceptance PASS WITH NOTES（Notes A–D 見 SPEC §13） | F1 Findings Resolution **RESOLVED**（Owner 2026-11-30；Historical FAIL 保留）；VP-028 長期日曆維運 PENDING；Volume 對帳 VP-027 PENDING |
@@ -157,6 +157,43 @@
   - 完整 V07／母 V05／VP-005／完整 V02／VP-003／VP-011：**PENDING**；瀏覽器下載／同 revision→**T13-A**。
   - Temp：依 Backup Policy §7 方案 B 集中清理（見私人 CLEANUP_LOG）。
   - 本輪：僅結案文件；不改產品碼／測試／Frozen。
+
+### T13-A Final Contract Freeze 交接（2026-12-05；追加）
+
+```text
+Task ID: T13-A
+Status: CONTRACT_FROZEN (AWAITING OWNER IMPLEMENTATION AUTHORIZATION)
+Base: 700b914573a59ff3209865b3179d8e78009d131f
+Advisories: Preflight PASS WITH NOTES; Partial PASS WITH NOTES (absorbed)
+Frozen: SPEC §9.1 D09-T13A; SPEC §9.2 D05-T13A (incl. R1/R2/R4/R5/P1–P4)
+Phases: T13-A-1 Core GUI (+ CSV download feature; Dash install/lock on A-1 impl auth)
+         T13-A-2 Persistence (V06p/VP-005e)
+         T13-A-3 Integration (formal V07-UI same-revision)
+Mother T06: still IN_PROGRESS; mother VP-005/VP-011 PENDING (do not declare PASS)
+Blocking contract gaps: none
+This round: docs only; no code; no dash install; no uv.lock; no Commit/Push/PR
+Next: Owner Implementation Authorization for T13-A-1 (then A-2/A-3 as authorized)
+```
+
+- **任務進度追加（2026-12-05；T13-A Final Contract Freeze；docs-only）**：
+  - Owner 核准 R1／R2／P1–P4／R4／R5；全部寫入 SPEC §9.1／§9.2。
+  - 狀態：**CONTRACT_FROZEN**；**不**授權 Implementation；Dash 安裝／lock 待 A-1 實作授權。
+  - 母 T06 維持 **IN_PROGRESS**；不提前 VP-005／VP-011 PASS。
+
+### T13-A Contract Freeze（Partial）交接（2026-12-05；歷史）
+
+```text
+Task ID: T13-A
+Status: CONTRACT_PARTIAL (historical; superseded by Final Freeze)
+Base: 700b914573a59ff3209865b3179d8e78009d131f
+Preflight Advisory: PASS WITH NOTES (absorbed)
+Frozen subset: SPEC §9.1.1–§9.1.3 GUI ops; SPEC §9.2.1–§9.2.2 Persistence requirements
+Open at time: R1/R2/R4/R5; P1–P4
+Next: Owner Contract Review → Final Freeze
+```
+
+- **任務進度追加（2026-12-05；T13-A Partial Contract Freeze；docs-only；歷史）**：
+  - 其後由 Final Freeze 承接；本塊保留作歷史。
 
 ### T09 Merge／Closeout 交接（2026-12-05；追加）
 

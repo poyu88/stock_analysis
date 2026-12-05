@@ -2,13 +2,13 @@
 
 文件狀態：DRAFT；本次未執行原型、下載行情、啟動 Dash 或跑 pytest。唯一實際檢查為來源靜態閱讀及 Python compile 診斷，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
 
-**T08／T09／T13 分責（契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1；CLOSED）；V07 匯出工廠＝T09（SPEC §8.2 **Frozen** 2026-12-05）、畫面同 revision 下載＝T13-A；V14 單一 app／極點瀏覽器＝T13-A，交易／PnL UI＝T13-B。Frozen ≠ 已執行驗收 PASS。
+**T08／T09／T13 分責（契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1；CLOSED）；V07 匯出工廠＝T09（SPEC §8.2 **Frozen** 2026-12-05）；CSV **下載功能**＝**T13-A-1**；**正式 V07-UI／同 revision 整合驗收**＝**T13-A-3**；V14 極點瀏覽器＝**T13-A-1**，交易／PnL UI＝T13-B；Session Persistence＝**T13-A-2**（SPEC §9.2 **Frozen**）。T13-A＝**CONTRACT_FROZEN**（§9.1／§9.2 Final；≠ 已執行驗收 PASS／≠ Implementation）。母 T06 仍 **IN_PROGRESS**。
 
 ## 1. 測試分層
 
 - Unit：純函式、資料契約、指標、點位、編輯、波段、交易、損益及 CSV。
 - Integration：provider 替身、session revision、圖/表/匯出同源、交易與點位分離；不依賴網路。
-- UI：實際瀏覽器點 K 棒、H/L/D/Z、縮放、輸入框焦點、刷新及下載。
+- UI：實際瀏覽器點 K 棒、工具模式／捷鍵（SPEC §9.1）、縮放、輸入框焦點、刷新及下載；跨重啟 Persistence（§9.2）。
 - UAT：使用經授權、固定來源的行情快照與實際交易/期初部位，比對原始資料及獨立計算。真實資料未提供時維持 PENDING。測試替身及公式推導的人工案例只屬 unit 層，不能當真實成交或對帳證據。
 
 ## 2. 驗收矩陣
@@ -23,15 +23,16 @@
 | V05a | FR-05／T06-A | 核心 ADD／REMOVE；真實價；tombstone 禁復活；需補點／同棒異型／價向非法 → CONFLICT；LE 唯讀；revision／command_id；無部分成功（D03-T06-A） |
 | V05b | FR-05／T06-B | 智慧補點／AUTO_FILL／統一 REMOVE／子波段／Operation Feedback（D03-T06-B／SPEC §6.2；**PASS**＠Owner Final Acceptance 2026-12-02；Candidate `11831aa…`） |
 | V05c | FR-05／T06-C | EV（C01–C04／C08）；C06 結構序；**禁**同棒 AUTO_FILL；Pair ADD；R2；死結案例（D03-T06-C／SPEC §6.3；**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `e4255b1…`） |
-| V06 | FR-06／T07 | D03-T07／SPEC §6.4：增刪／補點／RESET／RECONFIGURE 成功提交後 undo 一步，參數與點位整包同步；Pair 原子一步；空 stack／非法／CONFLICT／NO_OP／STALE／跨 Session 不提交；revision 單調遞增不重用；≤30 丟最舊；連續 Undo；RESET／RECONFIGURE 可完整撤銷（**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `3a9a875…`） |
-| V07 | FR-07／T09 | SPEC §8.2：BOM、固定 15 欄、空表標頭、**保留 Effective 結構序**、同棒雙極兩序、price round-trip／threshold `f`、檔名、僅完整 ZZ Effective（**匯出工廠 Formal UAT PASS**＠Owner FA／Closeout 2026-12-05；Candidate `3a10b83…`；Merge `bc33502…`；14／0／0；T09 **CLOSED**）；**完整 V07／瀏覽器下載仍 PENDING＠T13-A**；≠ 母 VP-005 PASS |
+| V06 | FR-06／T07 | D03-T07／SPEC §6.4：增刪／補點／RESET／RECONFIGURE 成功提交後 undo 一步，參數與點位整包同步；Pair 原子一步；空 stack／非法／CONFLICT／NO_OP／STALE／跨 Session 不提交；revision 單調遞增不重用；≤30 丟最舊；連續 Undo；RESET／RECONFIGURE 可完整撤銷（**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `3a9a875…`）。**澄清**：RECONFIGURE＝同 `session_id` 一步提交，**非**新 Session |
+| V06p | FR-06／T13-A-2 | D05-T13A／SPEC §9.2 **Frozen**：Checkpoint round-trip（committed＋Undo≤30＋snapshot＋config）；含**新 Session** 暫存（P1）；啟動自動恢復且模式＝NAVIGATE、不重分析／不增 Undo（P2）；寫入失敗保留記憶體＋最後有效 Checkpoint、可重存且不增 revision／Undo（P3）；損毀／不相容不載入、不部分恢復（P4）；RECONFIGURE／RESET 後 Undo 與 Persistence 一致；**不以 CSV 充 Session 備份**；**PENDING**（實作另授） |
+| V07 | FR-07／T09 | SPEC §8.2：BOM、固定 15 欄、空表標頭、**保留 Effective 結構序**、同棒雙極兩序、price round-trip／threshold `f`、檔名、僅完整 ZZ Effective（**匯出工廠 Formal UAT PASS**＠Owner FA／Closeout 2026-12-05；Candidate `3a10b83…`；Merge `bc33502…`；14／0／0；T09 **CLOSED**）；**完整 V07／瀏覽器下載仍 PENDING＠T13-A-3**；≠ 母 VP-005 PASS |
 | V08 | FR-08 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕 |
 | V09 | FR-09 | 平均成本、部分賣出、清倉、超賣、缺資料及精度；真實對帳需核准成本政策與權威基準 |
 | V10 | FR-09 | PnL trace 與 PnlSeries 逐列相等、正紅負綠、零線、缺值不畫成零、點位增刪不改損益 |
 | V11 | FR-10/11 | 波段數與有效點位對應、回檔分母為零、少於兩點、最新暫定標記真實狀態 |
 | V12 | FR-12 | MA/HV 預熱及交叉、指數缺值不 ffill、真實交易與策略訊號不同 |
 | V13 | FR-13 | 局部區間替換、無資料/重疊拒絕、原始 bar_idx、手動操作不被覆寫 |
-| V14 | NFR／T13 | import 無副作用、**單一** `create_app`、lint/test、交易資訊不出現在 log、圖表標記 active query；瀏覽器點擊／捷鍵／焦點＠**T13-A**；交易／PnL UI＠**T13-B**；T13-A PASS ≠ 完整 V14／T17 PASS |
+| V14 | NFR／T13 | import 無副作用、**單一** `create_app`、lint/test、交易資訊不出現在 log、圖表標記 active query；瀏覽器點擊／捷鍵／焦點／持續工具模式＠**T13-A-1**（§9.1）；Persistence＠**T13-A-2**；交易／PnL UI＠**T13-B**；T13-A PASS ≠ 完整 V14／T17 PASS |
 
 ### T03 本輪執行紀錄（2026-11-29）
 
@@ -244,6 +245,20 @@
 - V06／VP-005d：**PASS**；母 V05／VP-005：**PENDING**。
 - Owner GUI 正式驗收：留待正式 GUI；本輪不製臨時互動工具。
 - Closeout tip：見本 Commit 完成後之 master tip（私人 MERGE_CLOSEOUT；不預填自指 SHA）。
+
+### T13-A Final Contract Freeze（2026-12-05；docs-only；追加）
+
+- 狀態：**CONTRACT_FROZEN**（**AWAITING OWNER IMPLEMENTATION AUTHORIZATION**）；**≠** Implementation。
+- Base：`700b914…`；Preflight／Partial Advisory PASS WITH NOTES（已吸收）。
+- Frozen：SPEC §9.1（含 R1／R2／R4／R5）；§9.2（含 P1–P4）。
+- 子階段：A-1＝Core＋CSV 下載功能＋UAT-14／N4／N5（Dash 安裝／lock 於 A-1 實作授權時）；A-2＝V06p／VP-005e；A-3＝正式 V07-UI 同 revision。
+- 契約阻擋缺口：**無**。
+- 本輪：**僅**文件；未安裝 dash、未改 `uv.lock`、未跑實作 TDD。
+
+### T13-A Partial Contract Freeze（2026-12-05；docs-only；歷史）
+
+- 狀態：**CONTRACT_PARTIAL**（歷史；已由 Final Freeze 取代）。
+- 其時仍 OPEN：R1／R2／R4／R5、P1–P4。
 
 ### T09 D08-T09 Contract Freeze（2026-12-05；docs-only；歷史）
 
