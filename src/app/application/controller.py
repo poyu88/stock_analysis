@@ -151,6 +151,42 @@ class AnalysisController:
     def _cmd_id(self, prefix: str) -> str:
         return f"{prefix}-{uuid.uuid4().hex[:12]}"
 
+    def _committed_identity(self) -> dict[str, Any]:
+        """Snapshot session_id/revision for Modal confirm binding."""
+        assert self.workspace is not None
+        return {
+            "session_id": self.workspace.committed.session_id,
+            "revision": self.workspace.committed.revision,
+        }
+
+    def _modal_identity_stale(self, modal: PendingModal) -> bool:
+        """True when Modal payload identity is missing or no longer current."""
+        if self.workspace is None:
+            return True
+        sid = modal.payload.get("session_id")
+        rev = modal.payload.get("revision")
+        if sid is None or rev is None:
+            return True
+        try:
+            rev_i = int(rev)
+        except (TypeError, ValueError):
+            return True
+        return (
+            str(sid) != self.workspace.committed.session_id
+            or rev_i != self.workspace.committed.revision
+        )
+
+    def _block_if_modal_open(self) -> bool:
+        """Reject background committed mutations while a Modal awaits confirm."""
+        if self.pending_modal is None:
+            return False
+        self.feedback = ControllerFeedback(
+            "NO_OP",
+            "MODAL_BLOCKS_MUTATION",
+            "請先完成或取消確認視窗後再操作。",
+        )
+        return True
+
     def load_market(
         self,
         *,
@@ -166,6 +202,8 @@ class AnalysisController:
         Returns:
             True when a new session was opened; False when blocked pending confirm.
         """
+        if self.pending_modal is not None and not confirm_discard and self._block_if_modal_open():
+            return False
         if (
             self.workspace is not None
             and gui_session_state(self.workspace).has_user_edits
@@ -372,6 +410,9 @@ class AnalysisController:
         """
         if self.workspace is None or self.snapshot is None:
             return None
+        if self.pending_modal is not None:
+            self._block_if_modal_open()
+            return None
         if self.edit_mode is EditMode.NAVIGATE:
             return None
 
@@ -389,6 +430,7 @@ class AnalysisController:
                 title="選擇極點",
                 body="同一交易棒有多個極點，請選一個後按確認；取消則不做變更。",
                 payload={
+                    **self._committed_identity(),
                     "candidates": [
                         {
                             "pivot_id": p.pivot_id,
@@ -397,7 +439,7 @@ class AnalysisController:
                             "price": p.price,
                         }
                         for p in resolution.candidates
-                    ]
+                    ],
                 },
             )
             return resolution
@@ -499,6 +541,7 @@ class AnalysisController:
                     allow_fill_keys=keys,
                 ),
                 payload={
+                    **self._committed_identity(),
                     "date": day.isoformat(),
                     "type": pivot_type.value,
                     "allow_fill_keys": list(keys),
@@ -566,6 +609,13 @@ class AnalysisController:
                 "已取消，狀態未變更。",
             )
             return
+        if self._modal_identity_stale(modal):
+            self.feedback = ControllerFeedback(
+                "ERROR",
+                "STALE_REVISION",
+                "畫面資料已過期，請重新操作。",
+            )
+            return
         day = date.fromisoformat(str(modal.payload["date"]))
         pivot_type = PivotType(str(modal.payload["type"]))
         keys = _blocked_fill_keys(tuple(str(k) for k in modal.payload.get("allow_fill_keys", ())))
@@ -622,8 +672,18 @@ class AnalysisController:
 
     def select_ambiguous_pivot(self, pivot_id: str) -> None:
         """Resolve N5 ambiguity then continue current edit mode."""
+        modal = self.pending_modal
         self.pending_modal = None
         if self.workspace is None:
+            return
+        if modal is None or modal.kind != "ambiguous_pivot":
+            return
+        if self._modal_identity_stale(modal):
+            self.feedback = ControllerFeedback(
+                "ERROR",
+                "STALE_REVISION",
+                "畫面資料已過期，請重新操作。",
+            )
             return
         match = next(
             (p for p in self.workspace.committed.effective_pivots if p.pivot_id == pivot_id),
@@ -637,10 +697,19 @@ class AnalysisController:
         elif self.edit_mode in {EditMode.ADD_HIGH, EditMode.ADD_LOW}:
             pivot_type = PivotType.HIGH if self.edit_mode is EditMode.ADD_HIGH else PivotType.LOW
             self._apply_add(match.date, pivot_type)
+        elif self.edit_mode is EditMode.LOCK_TOGGLE:
+            locked = pivot_is_locked(
+                self.workspace.committed,
+                match,
+                series_id=self._series_id(),
+            )
+            self.lock_unlock(match.pivot_id, lock=not locked)
 
     def undo(self) -> None:
         """Apply UNDO on the committed workspace."""
         if self.workspace is None:
+            return
+        if self._block_if_modal_open():
             return
         command = make_session_command(
             command_id=self._cmd_id("undo"),
@@ -660,6 +729,8 @@ class AnalysisController:
         """RESET to pure AUTO defaults (same session)."""
         if self.workspace is None or self.snapshot is None:
             return
+        if self._block_if_modal_open():
+            return
         command = make_session_command(
             command_id=self._cmd_id("reset"),
             revision=self.workspace.committed.revision,
@@ -678,6 +749,8 @@ class AnalysisController:
     def request_reconfigure(self, threshold: Decimal) -> bool:
         """Ask for confirm when edits exist; otherwise reconfigure immediately."""
         if self.workspace is None:
+            return False
+        if self._block_if_modal_open():
             return False
         if gui_session_state(self.workspace).has_user_edits:
             self.pending_modal = PendingModal(
@@ -720,6 +793,9 @@ class AnalysisController:
     def lock_unlock(self, pivot_id: str, *, lock: bool) -> None:
         """LOCK or UNLOCK an effective pivot."""
         if self.workspace is None or self.snapshot is None:
+            return
+        # Ambiguous/modal confirm paths clear pending_modal before calling here.
+        if self.pending_modal is not None and self._block_if_modal_open():
             return
         command = EditCommand(
             command_id=self._cmd_id("lock"),

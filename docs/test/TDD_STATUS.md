@@ -4,17 +4,33 @@
 
 ---
 
-## T13-A-1 Candidate／PR／CI（2026-12-07）
+## T13-A-1 ICR Findings Correction（2026-12-07）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **READY_FOR_INDEPENDENT_CR** 條件準備中（**AWAITING OWNER CI REVIEW**；≠ Formal UAT／ICR／A-1 PASS） |
+| 任務狀態 | **AWAITING OWNER CORRECTION REVIEW**（≠ Formal UAT／A-1 PASS／Merge） |
+| Branch／PR | `feature/t13a1-core-gui`／[#13](https://github.com/poyu88/stock_analysis/pull/13) |
+| ICR Reviewed Candidate | `77b9dcc07f86f23810b72f0b135f6cb266e90886`（PASS WITH NOTES） |
+| Disposition | N3／N4／N2 **FIXED**；N1／N5／N6／N7 **ACCEPTED**（Formal UAT／optional） |
+| RED→GREEN | `tests/test_t13a_icr_n3_n4.py` |
+| ruff／format／mypy | exit **0** |
+| pytest | **368 passed**；branch coverage **80.32%** |
+| Correction Candidate／CI | Push 後更新本表 |
+| Formal UAT／FA／Merge／A-2 | **未執行** |
+
+---
+
+## T13-A-1 Candidate／PR／CI（2026-12-07；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（後續 ICR PASS WITH NOTES＠`77b9dcc…`） |
 | Branch／PR | `feature/t13a1-core-gui`／[#13](https://github.com/poyu88/stock_analysis/pull/13) |
 | Candidate SHA | `77b9dcc07f86f23810b72f0b135f6cb266e90886` |
 | Reviewed CI | Run [`47828327459`](https://github.com/poyu88/stock_analysis/actions/runs/47828327459) **SUCCESS**（ruff／mypy／pytest pass；headSha=Candidate） |
 | 報告 | `docs/tasks/T13A1_IMPLEMENTATION_REPORT.md` |
 | 本機工具（歷史） | ruff／format／mypy exit 0；pytest 359 passed；cov 80.05% |
-| Independent CR／Formal UAT／FA／Merge | **未執行** |
+| Independent CR／Formal UAT／FA／Merge | ICR 已執行（見 Correction 節）；UAT／FA／Merge **未執行** |
 | A-2／母 T06／VP-005／VP-011 | **未執行／不宣告 PASS** |
 
 ---

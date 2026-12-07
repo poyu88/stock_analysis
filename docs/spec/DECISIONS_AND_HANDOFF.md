@@ -158,20 +158,28 @@
   - Temp：依 Backup Policy §7 方案 B 集中清理（見私人 CLEANUP_LOG）。
   - 本輪：僅結案文件；不改產品碼／測試／Frozen。
 
-### T13-A-1 Candidate／PR／CI（2026-12-07；追加）
+### T13-A-1 ICR Findings Correction（2026-12-07；追加）
 
 ```text
 Task ID: T13-A-1
-Status: AWAITING OWNER CI REVIEW (Candidate pushed; CI SUCCESS)
-Branch: feature/t13a1-core-gui
+Status: AWAITING OWNER CORRECTION REVIEW
+PR: https://github.com/poyu88/stock_analysis/pull/13
+ICR: PASS WITH NOTES @ 77b9dcc… (private 20261207_t13a1_independent_cr)
+Fixed: N3 Modal gate+STALE identity; N4 LOCK_TOGGLE×N5 continue; N2 report sync
+Accepted Notes (no code): N1/N5/N6/N7 → Formal UAT / optional later
+Correction Candidate/CI: see latest TDD_STATUS after Push
+≠ Formal UAT / FA / Merge / A-1 PASS / A-2
+Next: Owner Correction Review → Independent Delta Review
+```
+
+### T13-A-1 Candidate／PR／CI（2026-12-07；歷史）
+
+```text
+Task ID: T13-A-1
+Status: AWAITING OWNER CI REVIEW (historical; ICR later PASS WITH NOTES @ 77b9dcc…)
 Candidate SHA: 77b9dcc07f86f23810b72f0b135f6cb266e90886
 PR: https://github.com/poyu88/stock_analysis/pull/13
 CI: https://github.com/poyu88/stock_analysis/actions/runs/47828327459 SUCCESS
-     (ruff / mypy / pytest pass; headSha=Candidate)
-Report: docs/tasks/T13A1_IMPLEMENTATION_REPORT.md
-ICR readiness: Candidate + green CI available; ICR NOT started
-≠ Formal UAT / Independent CR / A-1 PASS / Merge / A-2
-Next: Owner CI Review → authorize Independent CR and/or Formal UAT
 ```
 
 ### T13-A-1 Implementation Completion（2026-12-07；歷史）

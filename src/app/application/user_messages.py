@@ -83,6 +83,7 @@ def feedback_text_zh(
         "LAYER_NOT_EDITABLE": "此圖層無法用於目前操作，請改點 K 線、LE 參考、ZZ AUTO 或有效極點。",
         "SESSION_MISMATCH": "工作階段已變更，請重新載入後再操作。",
         "STALE_REVISION": "畫面資料已過期，請重新操作。",
+        "MODAL_BLOCKS_MUTATION": "請先完成或取消確認視窗後再操作。",
         "REMOVE_REQUIRES_PIVOT": "刪除模式請點擊 ZZ 有效極點。",
         "LOCK_REQUIRES_PIVOT": "鎖定切換請點擊 ZZ 有效極點。",
         "TOMBSTONE_BLOCKS_FILL": (
