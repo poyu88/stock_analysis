@@ -1,12 +1,13 @@
 # T13-A｜正式極點編輯 GUI
 
-- 狀態：**IMPLEMENTATION_LOCAL**（A-1 Candidate Commit／PR／CI 進行中；Owner ACCEPT Implementation；**≠** A-1 PASS／正式 UAT／ICR）
+- 狀態：**IN_PROGRESS**（**T13-A-1 CLOSED**＠FA ACCEPT WITH NOTES／Merge；A-2／A-3 **NOT_STARTED**；≠ 母 T13-A／T06／VP PASS）
 - 對應需求：FR-01–07 子集（查價、K 線、自動／有效點位、編輯、Undo、點位 CSV）＋ **D05-T13A Session Persistence**
 - 前置依賴：T07（CLOSED）、T08（CLOSED）、T09（**CLOSED**；工廠＠SPEC §8.2）
 - 母任務：T13｜Dash 核心功能整合
 - 驗收矩陣：見下方子階段；總覽 V01–V07、V14（UI／單一 app 子集）、V06p；≠ V08–V10
 - 契約：SPEC §6.1–§6.4（引擎 CLOSED；**不重開**）、§8.1、§8.2、**§9.1（D09-T13A Frozen）**、**§9.2（D05-T13A Frozen）**
 - Base（Freeze 文件輪）：`700b914573a59ff3209865b3179d8e78009d131f`
+- Accepted A-1 Candidate：`b675bf2ae750ade5cfc97b9ac2cb20780cf98467`
 - Preflight Advisory：PASS WITH NOTES（已吸收）
 - Contract Partial Advisory：PASS WITH NOTES（已吸收；八項 OD 已 Freeze）
 
@@ -14,9 +15,9 @@
 
 | 子階段 | 名稱 | 範圍 | 驗收重心 | 狀態 |
 |---|---|---|---|---|
-| **T13-A-1** | Core GUI | `create_app`、查價、K 線、§9.1 全快捷鍵／模式、Modal、編輯主路徑、Undo／RESET／RECONFIGURE（同 session）、點位表、**CSV 下載功能**、N4／N5、UAT-14；Dash 已 lock | V01–V06 瀏覽器子集；V02 完整瀏覽器；V14 UI 極點；下載功能可用（≠ 正式 V07-UI 結案） | **IMPLEMENTATION_LOCAL**（Owner ACCEPT；Candidate／CI；正式 UAT／ICR 另授；≠ A-1 PASS） |
-| **T13-A-2** | Session Persistence | 單一本機 Checkpoint、原子寫入、format_version、完整 Undo≤30、P1–P4 | V06p／VP-005e；跨重啟／損毀／不相容／寫入失敗 | NOT_STARTED |
-| **T13-A-3** | 最終整合 | **正式 V07-UI**（圖／表／CSV **同 revision** 一致性）；Core＋Persistence 回歸；母 V05／VP-005 條件彙整 | 完整 V07 UI；母整合敘述；≠ 母 T13／T17 PASS | NOT_STARTED |
+| **T13-A-1** | Core GUI | `create_app`、查價、K 線、§9.1 全快捷鍵／模式、Modal、編輯主路徑、Undo／RESET／RECONFIGURE（同 session）、點位表、**CSV 下載功能**、N4／N5、UAT-14；Dash 已 lock | V01–V06 瀏覽器子集；V02 完整瀏覽器；V14 UI 極點；下載功能可用（≠ 正式 V07-UI 結案） | **CLOSED**（FA **ACCEPT WITH NOTES**；UAT **PASS WITH NOTES**；N2／N3／N4／D1 CLEARED；STALE Note） |
+| **T13-A-2** | Session Persistence | 單一本機 Checkpoint、原子寫入、format_version、完整 Undo≤30、P1–P4 | V06p／VP-005e；跨重啟／損毀／不相容／寫入失敗 | NOT_STARTED（**不**於本 Closeout 開始） |
+| **T13-A-3** | 最終整合 | **正式 V07-UI**（圖／表／CSV **同 revision** 一致性）；Core＋Persistence 回歸；母 V05／VP-005 條件彙整 | 完整 V07 UI；母整合敘述；≠ 母 T13／T17 PASS | NOT_STARTED（正式責任**保留**） |
 
 T13-A PASS 須 A-1＋A-2＋A-3 條件滿足（各子項證據可分列）。T13-A PASS ≠ 母 T13／T17 PASS。**不**延後 Persistence 至 T13-B。
 
@@ -41,13 +42,13 @@ T13-A PASS 須 A-1＋A-2＋A-3 條件滿足（各子項證據可分列）。T13-
 - CSV **下載功能**可觸發並產出工廠契約檔（正式同 revision 整合結案＠A-3）。
 - 缺交易仍可查價與編點；不宣稱 FR-08／09、母 T06／VP-005／VP-011、母 T13／T17 PASS。
 
-## 自 T08 正式移交（OPEN／PENDING；不阻 T08 CLOSED）
+## 自 T08 正式移交（A-1 已履行；不阻 T08 CLOSED）
 
 | ID | 狀態 | 要求 |
 |---|---|---|
-| ICR-T08-N4 | OPEN／非阻擋→T13-A-1 | §9.1.3 圖層身分驗證 |
-| ICR-T08-N5 | OPEN／非阻擋→T13-A-1 | §9.1.3 同棒雙極選取 |
-| UAT-14 | PENDING＠T13-A-1 | 真實瀏覽器點擊／縮放保留（NFR-07） |
+| ICR-T08-N4 | **FULFILLED＠T13-A-1**（N4／Formal UAT PASS） | §9.1.3 圖層身分驗證 |
+| ICR-T08-N5 | **FULFILLED＠T13-A-1**（N5／Formal UAT PASS） | §9.1.3 同棒雙極選取 |
+| UAT-14 | **PASS＠T13-A-1**（一般＋編輯模式 R2） | 真實瀏覽器點擊／縮放保留（NFR-07） |
 
 ## 自 T09 正式移交（OPEN／PENDING；不阻 T09 CLOSED）
 

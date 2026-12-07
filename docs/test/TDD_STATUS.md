@@ -4,11 +4,42 @@
 
 ---
 
-## T13-A-1 D1 Minimal Correction（2026-12-07）
+## T13-A-1 Final Acceptance／Merge／Closeout（2026-12-07）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **AWAITING OWNER D1 CORRECTION REVIEW**（≠ Formal UAT 完成／A-1／Merge） |
+| 任務狀態 | **CLOSED**（僅 T13-A-1；≠ 母 T13-A／T06／VP PASS） |
+| Final Acceptance | **ACCEPT WITH NOTES**（Owner 2026-12-07） |
+| Formal UAT | **PASS WITH NOTES**（15 PASS＋1 ACCEPT WITH NOTE＝STALE） |
+| Accepted Product Candidate | `b675bf2ae750ade5cfc97b9ac2cb20780cf98467` |
+| Docs tip（Merge 前） | `13a1a6817f63d56645987d23a5007699e6fa9f9d` |
+| Candidate／Docs CI | [`47834452006`](https://github.com/poyu88/stock_analysis/actions/runs/47834452006)／[`47834676698`](https://github.com/poyu88/stock_analysis/actions/runs/47834676698) **SUCCESS** |
+| PR | [#13](https://github.com/poyu88/stock_analysis/pull/13) |
+| Findings | N2／N3／N4／D1 **CLEARED**；N1／N5／N7 **ACCEPTED**；N6 已履行；STALE Note 保留 |
+| Merge SHA | **Merge 後回填** |
+| master CI | **Merge 後回填** |
+| Closeout tip | **Closeout Commit 後回填**（不預填自指 SHA） |
+| 仍 PENDING | A-2；A-3（V07-UI 同 revision）；母 T06／VP-005／VP-011；母 T13／T17 |
+| 本輪產品碼 | **未修改** |
+
+---
+
+## T13-A-1 Formal UAT Completion（2026-12-07；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（其後 Owner FA ACCEPT WITH NOTES → Merge／Closeout） |
+| Candidate（產品） | `b675bf2ae750ade5cfc97b9ac2cb20780cf98467` |
+| Formal UAT Verdict | **PASS WITH NOTES** |
+| Final Acceptance readiness | **READY WITH NOTES**（已接受） |
+
+---
+
+## T13-A-1 D1 Minimal Correction（2026-12-07；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（Owner 已接受 D1 Delta → Formal UAT 恢復） |
 | Branch／PR | `feature/t13a1-core-gui`／[#13](https://github.com/poyu88/stock_analysis/pull/13) |
 | Base Candidate | `52618d0295aa64db44d74ad33cda373418e2946f` |
 | RED | `test_d1_*` 3 失敗（`pair_add` 覆寫 `fill_permission`） |
@@ -16,22 +47,19 @@
 | ruff／format／mypy | exit **0** |
 | pytest | **371 passed**；branch coverage **80.34%** |
 | D1 Candidate | `b675bf2ae750ade5cfc97b9ac2cb20780cf98467` |
-| D1 CI | Run [`47834452006`](https://github.com/poyu88/stock_analysis/actions/runs/47834452006) **SUCCESS**（headSha=D1 Candidate） |
-| N2／N3／N4 | **維持 CLEARED**（僅 D1 範圍） |
-| Formal UAT | 劇本保留於 `20261207_t13a1_formal_uat/`；基準改為 D1 修正後 Candidate；**未**重開整套 UAT |
+| D1 CI | Run [`47834452006`](https://github.com/poyu88/stock_analysis/actions/runs/47834452006) **SUCCESS** |
+| N2／N3／N4 | **CLEARED**（維持） |
 | FA／Merge／A-2 | **未授權** |
 
 ---
 
-## T13-A-1 Formal UAT（2026-12-07；暫停於 D1 修正）
+## T13-A-1 Formal UAT（2026-12-07；歷史暫停）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **PAUSED**（Owner 拒絕 D1 ACCEPT WITH NOTE → D1 修正後待限定 Delta／續 UAT） |
-| Branch／PR | `feature/t13a1-core-gui`／[#13](https://github.com/poyu88/stock_analysis/pull/13) |
+| 任務狀態 | **歷史 PAUSED**（其後 D1 修正＋Delta；見上方 Resume 節） |
 | 原 UAT 基準 Candidate | `52618d0295aa64db44d74ad33cda373418e2946f` |
-| Formal UAT 報告 | 私人 `20261207_t13a1_formal_uat/UAT_REPORT_T13A1.md`（劇本保留；D1 預期已更新） |
-| Owner 判定／FA／Merge／A-2 | **PENDING／未授權** |
+| Formal UAT 報告 | 私人 `20261207_t13a1_formal_uat/UAT_REPORT_T13A1.md` |
 
 ---
 
