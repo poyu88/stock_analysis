@@ -10,7 +10,8 @@
 |---|---|
 | 任務狀態 | **AWAITING OWNER A-2 CI REVIEW**（本輪授權 Commit／Push／PR／CI） |
 | Base master | `5422b7081d3a4e47c7599ba621ad4018def09e01` |
-| Candidate SHA | *(Push 後回填)* |
+| Candidate SHA | `1999d059c2fd43f76068af107098007f3ad1ee37` |
+| PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
 | 契約 | SPEC §9.2＋§9.2.4 OD-A2 **Frozen**；§6.4 不重開 |
 | Yahoo 處置 | **僅尾端**不完整 OHLC 剔除；中段 NaN 仍交 normalize 拒收（見 Implementation Report §1） |
 | 報告 | `docs/tasks/T13A2_IMPLEMENTATION_REPORT.md`；私人 `20261207_t13a2_implementation/` |

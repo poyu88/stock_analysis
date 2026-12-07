@@ -5,8 +5,9 @@
 | 日期 | 2026-12-08 |
 | Base master | `5422b7081d3a4e47c7599ba621ad4018def09e01` |
 | 契約 | SPEC §9.2＋§9.2.4 OD-A2-01～06 **Frozen** |
-| Candidate SHA | *(Push 後回填)* |
-| PR／CI | *(建立後回填)* |
+| Candidate SHA | `1999d059c2fd43f76068af107098007f3ad1ee37` |
+| PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
+| CI | *(執行中／見下回填)* |
 | Formal UAT | **未執行**（未授權） |
 | Independent CR／FA／Merge | **未執行**（未授權） |
 | A-3／T13-B | **未展開** |
