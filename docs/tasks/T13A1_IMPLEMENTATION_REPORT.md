@@ -22,7 +22,9 @@
 | Delta N2–N4／D1 | N2／N3／N4／D1 **CLEARED** |
 | Formal UAT | **PASS WITH NOTES** |
 | Final Acceptance | **ACCEPT WITH NOTES** |
-| Merge／Closeout SHA | 見 `docs/test/TDD_STATUS.md` Closeout 節（合併後回填） |
+| Merge SHA | `7ab28b1bcff6576a648c100baedc5ad8a6f4173b` |
+| master CI（Merge） | https://github.com/poyu88/stock_analysis/actions/runs/47857958702 **SUCCESS** |
+| Closeout tip | 見 `docs/test/TDD_STATUS.md`／本輪 docs-only Closeout Commit |
 
 ---
 

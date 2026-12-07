@@ -16,11 +16,12 @@
 | Candidate／Docs CI | [`47834452006`](https://github.com/poyu88/stock_analysis/actions/runs/47834452006)／[`47834676698`](https://github.com/poyu88/stock_analysis/actions/runs/47834676698) **SUCCESS** |
 | PR | [#13](https://github.com/poyu88/stock_analysis/pull/13) |
 | Findings | N2／N3／N4／D1 **CLEARED**；N1／N5／N7 **ACCEPTED**；N6 已履行；STALE Note 保留 |
-| Merge SHA | **Merge 後回填** |
-| master CI | **Merge 後回填** |
-| Closeout tip | **Closeout Commit 後回填**（不預填自指 SHA） |
+| Merge SHA | `7ab28b1bcff6576a648c100baedc5ad8a6f4173b` |
+| master CI（Merge） | Run [`47857958702`](https://github.com/poyu88/stock_analysis/actions/runs/47857958702) **SUCCESS**（headSha＝Merge） |
+| FA docs tip（PR head） | `86640d5c35878718d93e18efb0fd7e88db639de6`／CI [`47857788778`](https://github.com/poyu88/stock_analysis/actions/runs/47857788778) SUCCESS |
+| Closeout tip | 見本 Closeout Commit 完成後之 master tip（不預填自指 SHA） |
 | 仍 PENDING | A-2；A-3（V07-UI 同 revision）；母 T06／VP-005／VP-011；母 T13／T17 |
-| 本輪產品碼 | **未修改** |
+| 本輪 Closeout 產品碼 | **未修改** |
 
 ---
 

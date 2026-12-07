@@ -2,7 +2,7 @@
 
 文件狀態：DRAFT；本次未執行原型、下載行情、啟動 Dash 或跑 pytest。唯一實際檢查為來源靜態閱讀及 Python compile 診斷，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
 
-**T08／T09／T13 分責（契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1；CLOSED）；V07 匯出工廠＝T09（SPEC §8.2 **Frozen** 2026-12-05）；CSV **下載功能**＝**T13-A-1**；**正式 V07-UI／同 revision 整合驗收**＝**T13-A-3**；V14 極點瀏覽器＝**T13-A-1**，交易／PnL UI＝T13-B；Session Persistence＝**T13-A-2**（SPEC §9.2 **Frozen**）。T13-A＝**CONTRACT_FROZEN**（§9.1／§9.2 Final；≠ 已執行驗收 PASS／≠ Implementation）。母 T06 仍 **IN_PROGRESS**。
+**T08／T09／T13 分責（契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1；CLOSED）；V07 匯出工廠＝T09（SPEC §8.2 **Frozen** 2026-12-05）；CSV **下載功能**＝**T13-A-1**（**CLOSED**＠FA 2026-12-07；≠ 正式 V07-UI）；**正式 V07-UI／同 revision 整合驗收**＝**T13-A-3**；V14 極點瀏覽器 Core＝**T13-A-1 CLOSED**，交易／PnL UI＝T13-B；Session Persistence＝**T13-A-2**（SPEC §9.2 **Frozen**；NOT_STARTED）。T13-A＝A-1 CLOSED＋A-2／A-3 未完（≠ 母 T13-A／T06／VP PASS）。母 T06 仍 **IN_PROGRESS**。
 
 ## 1. 測試分層
 
@@ -16,7 +16,7 @@
 | 驗收 ID | 對應 | 案例與預期（待執行） |
 |---|---|---|
 | V01 | FR-01 | 指定有效股票與區間；實際行情日期/欄位/值對來源快照；錯誤股票與斷網時不改 committed snapshot |
-| V02 | FR-02／T08 | K 線 OHLC 與快照同值、日期順序、週末無假 K 棒；ZZ AUTO／Effective／LE 圖層可區分；AUTO／MANUAL／AUTO_FILL／PROVISIONAL 樣式可辨；點位價＝真實 OHLC（無偏移資料）；Click Customdata 欄位契約（SPEC §8.1）。**圖表工廠 Formal UAT PASS**＠Owner FA／Closeout 2026-12-04（Candidate `4d161397…`；Merge `fcf198b…`；17／0／1；T08 **CLOSED**）；**完整 V02／瀏覽器仍 PENDING＠T13-A**（UAT-14）；≠ VP-003 PASS |
+| V02 | FR-02／T08 | K 線 OHLC 與快照同值、日期順序、週末無假 K 棒；ZZ AUTO／Effective／LE 圖層可區分；AUTO／MANUAL／AUTO_FILL／PROVISIONAL 樣式可辨；點位價＝真實 OHLC（無偏移資料）；Click Customdata 欄位契約（SPEC §8.1）。**圖表工廠 Formal UAT PASS**＠Owner FA／Closeout 2026-12-04（Candidate `4d161397…`；Merge `fcf198b…`；17／0／1；T08 **CLOSED**）；**UAT-14 瀏覽器＠T13-A-1 PASS**（Candidate `b675bf2…`；Merge `7ab28b1…`）；完整 V02／VP-003 敘述仍依母整合；≠ 自動 VP-003 PASS |
 | V03 | FR-03 | 公式推導的短序列驗證左右 n 根、等高、尾端、同日雙點；未滿完整窗不確認；右不足可 PROVISIONAL（D02-T04） |
 | V04 | FR-04 | 已知人工轉折序列、恰好門檻、初始化索引、空集合、同日歧義與暫定末點 |
 | V05 | FR-05 | 母項：HIGH/LOW 取真實 High/Low；刪除後不復活；補點／衝突完整行為；**僅在 T06-A＋B＋C 整合後宣稱** |
@@ -246,14 +246,20 @@
 - Owner GUI 正式驗收：留待正式 GUI；本輪不製臨時互動工具。
 - Closeout tip：見本 Commit 完成後之 master tip（私人 MERGE_CLOSEOUT；不預填自指 SHA）。
 
-### T13-A Final Contract Freeze（2026-12-05；docs-only；追加）
+### T13-A-1 Owner FA／Merge／Closeout（2026-12-07；追加）
 
-- 狀態：**CONTRACT_FROZEN**（**AWAITING OWNER IMPLEMENTATION AUTHORIZATION**）；**≠** Implementation。
+- 狀態：**T13-A-1 CLOSED**（≠ 母 T13-A／T06／VP／A-2／A-3 PASS）。
+- Accepted Candidate：`b675bf2…`；Merge SHA：`7ab28b1…`；PR #13 MERGED；master Merge CI `47857958702` SUCCESS。
+- Formal UAT：**PASS WITH NOTES**；FA：**ACCEPT WITH NOTES**；N2／N3／N4／D1 CLEARED；N1／N5／N7 ACCEPTED；STALE Note（非 OWNER_LIVE）。
+- CSV 下載功能＠A-1：**PASS**；正式 V07-UI 同 revision：**PENDING＠A-3**。
+- A-2／A-3：**NOT_STARTED**（本 Closeout **不**開始）。
+
+### T13-A Final Contract Freeze（2026-12-05；docs-only；歷史）
+
+- 狀態：**CONTRACT_FROZEN**（歷史；其後 A-1 已實作／UAT／FA／Merge／Closeout）。
 - Base：`700b914…`；Preflight／Partial Advisory PASS WITH NOTES（已吸收）。
 - Frozen：SPEC §9.1（含 R1／R2／R4／R5）；§9.2（含 P1–P4）。
-- 子階段：A-1＝Core＋CSV 下載功能＋UAT-14／N4／N5（Dash 安裝／lock 於 A-1 實作授權時）；A-2＝V06p／VP-005e；A-3＝正式 V07-UI 同 revision。
-- 契約阻擋缺口：**無**。
-- 本輪：**僅**文件；未安裝 dash、未改 `uv.lock`、未跑實作 TDD。
+- 子階段：A-1＝Core＋CSV 下載功能＋UAT-14／N4／N5；A-2＝V06p／VP-005e；A-3＝正式 V07-UI 同 revision。
 
 ### T13-A Partial Contract Freeze（2026-12-05；docs-only；歷史）
 
