@@ -4,11 +4,26 @@
 
 ---
 
-## T13-A-1 Implementation Completion／Browser Verification（2026-12-07）
+## T13-A-1 Candidate／PR／CI（2026-12-07）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **IMPLEMENTATION_LOCAL**（**AWAITING OWNER IMPLEMENTATION REVIEW**；≠ Formal UAT／ICR／A-1 PASS） |
+| 任務狀態 | **READY_FOR_INDEPENDENT_CR** 條件準備中（**AWAITING OWNER CI REVIEW**；≠ Formal UAT／ICR／A-1 PASS） |
+| Branch／PR | `feature/t13a1-core-gui`／[#13](https://github.com/poyu88/stock_analysis/pull/13) |
+| Candidate SHA | `77b9dcc07f86f23810b72f0b135f6cb266e90886` |
+| Reviewed CI | Run [`47828327459`](https://github.com/poyu88/stock_analysis/actions/runs/47828327459) **SUCCESS**（ruff／mypy／pytest pass；headSha=Candidate） |
+| 報告 | `docs/tasks/T13A1_IMPLEMENTATION_REPORT.md` |
+| 本機工具（歷史） | ruff／format／mypy exit 0；pytest 359 passed；cov 80.05% |
+| Independent CR／Formal UAT／FA／Merge | **未執行** |
+| A-2／母 T06／VP-005／VP-011 | **未執行／不宣告 PASS** |
+
+---
+
+## T13-A-1 Implementation Completion／Browser Verification（2026-12-07；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（已併入 Candidate／CI；歷史） |
 | 報告 | `docs/tasks/T13A1_IMPLEMENTATION_REPORT.md` |
 | ruff／format／mypy | exit **0** |
 | pytest | **359 passed**；branch coverage **80.05%** |
@@ -16,7 +31,7 @@
 | R2 瀏覽器 | PAN／ZOOM 下 Pointer 拖曳設 suppress 不提交；兩模式正常單擊仍可開 Modal／編輯 |
 | Y 軸瀏覽器 | 縮放／平移／重設更新可視高低與 yrange；Revision／Undo 不變 |
 | 繁中 | 可見 UI／Modal／feedback 無引擎碼外洩（抽樣） |
-| Commit | **NOT_COMMITTED** |
+| Commit（當時） | 後續 Candidate `77b9dcc…` |
 | A-2／正式 UAT／ICR／母項 | **未執行／不宣告 PASS** |
 
 ---

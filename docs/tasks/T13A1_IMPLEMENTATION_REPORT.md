@@ -15,8 +15,10 @@
 | HEAD（已提交） | `e1b30c215bd1a3f4ad4dbf51684296f0b4887eaa` |
 | Base | `700b914573a59ff3209865b3179d8e78009d131f` |
 | Standards | 1.2.0-template |
-| Working tree | **有未提交變更**（Contract Delta／Modal／Y AutoScale／測試／文件） |
-| Commit／Push／PR | **未授權；未執行** |
+| Candidate SHA | `77b9dcc07f86f23810b72f0b135f6cb266e90886` |
+| PR | https://github.com/poyu88/stock_analysis/pull/13 |
+| CI | https://github.com/poyu88/stock_analysis/actions/runs/47828327459 **SUCCESS**（headSha=Candidate） |
+| Commit／Push／PR／CI | **已執行**（Owner 授權）；≠ Merge／ICR／Formal UAT |
 
 未提交重點（保護中，禁止 reset／checkout 丟棄）：
 
@@ -161,8 +163,9 @@ Session 例：`sess-ade31191b71846af`
 
 ## 8. STOP
 
-**STOP — AWAITING OWNER IMPLEMENTATION REVIEW**
+**STOP — AWAITING OWNER CI REVIEW**
 
-- 不 Commit／Push／PR  
+- Candidate／Push／PR／CI 已完成（見 §1）  
+- 不自行 Independent CR／Formal UAT／FA／Merge／Closeout  
 - 不宣告 A-1／母 T06／VP PASS  
 - 不進入 A-2  
