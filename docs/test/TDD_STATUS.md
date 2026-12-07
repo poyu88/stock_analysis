@@ -19,7 +19,7 @@
 | Merge SHA | `7ab28b1bcff6576a648c100baedc5ad8a6f4173b` |
 | master CI（Merge） | Run [`47857958702`](https://github.com/poyu88/stock_analysis/actions/runs/47857958702) **SUCCESS**（headSha＝Merge） |
 | FA docs tip（PR head） | `86640d5c35878718d93e18efb0fd7e88db639de6`／CI [`47857788778`](https://github.com/poyu88/stock_analysis/actions/runs/47857788778) SUCCESS |
-| Closeout tip | 見本 Closeout Commit 完成後之 master tip（不預填自指 SHA） |
+| Closeout tip | `a01075facf5e2d192b419d49d5871a5bed52bd50`（docs-only Closeout；master CI `47858182481` SUCCESS；私人 MERGE_CLOSEOUT） |
 | 仍 PENDING | A-2；A-3（V07-UI 同 revision）；母 T06／VP-005／VP-011；母 T13／T17 |
 | 本輪 Closeout 產品碼 | **未修改** |
 
