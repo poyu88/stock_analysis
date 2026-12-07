@@ -167,7 +167,8 @@ PR: https://github.com/poyu88/stock_analysis/pull/13
 ICR: PASS WITH NOTES @ 77b9dcc… (private 20261207_t13a1_independent_cr)
 Fixed: N3 Modal gate+STALE identity; N4 LOCK_TOGGLE×N5 continue; N2 report sync
 Accepted Notes (no code): N1/N5/N6/N7 → Formal UAT / optional later
-Correction Candidate/CI: see latest TDD_STATUS after Push
+Correction Candidate: 52618d0295aa64db44d74ad33cda373418e2946f
+Correction CI: https://github.com/poyu88/stock_analysis/actions/runs/47831211495 SUCCESS
 ≠ Formal UAT / FA / Merge / A-1 PASS / A-2
 Next: Owner Correction Review → Independent Delta Review
 ```

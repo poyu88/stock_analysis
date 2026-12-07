@@ -18,7 +18,8 @@
 | ICR Docs tip（歷史） | `b1970a15846959f8b84e52422f3e47e143c45e79` |
 | PR | https://github.com/poyu88/stock_analysis/pull/13 |
 | ICR Verdict | **PASS WITH NOTES**（私人 `20261207_t13a1_independent_cr/CR_REPORT_T13A1.md`） |
-| Correction Candidate | （Push 後填入；本檔隨 Correction Commit 更新） |
+| Correction Candidate | `52618d0295aa64db44d74ad33cda373418e2946f` |
+| Correction CI | https://github.com/poyu88/stock_analysis/actions/runs/47831211495 **SUCCESS**（headSha=Correction Candidate） |
 | 私人證據 | `_private_backups/stock_analysis/20261207_t13a1_independent_cr/`；本機 `tmp/ui_review/`（**不**入庫） |
 
 > 歷史段落：Implementation Completion 時曾短暫並存「未提交／CI PENDING」與後續 Candidate 敘述（ICR-T13A1-N2）。**以本節現況摘要為準**；下方歷史驗證敘述標明 historical。

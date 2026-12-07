@@ -15,7 +15,8 @@
 | RED→GREEN | `tests/test_t13a_icr_n3_n4.py` |
 | ruff／format／mypy | exit **0** |
 | pytest | **368 passed**；branch coverage **80.32%** |
-| Correction Candidate／CI | Push 後更新本表 |
+| Correction Candidate | `52618d0295aa64db44d74ad33cda373418e2946f` |
+| Correction CI | Run [`47831211495`](https://github.com/poyu88/stock_analysis/actions/runs/47831211495) **SUCCESS**（ruff／mypy／pytest；headSha=Correction） |
 | Formal UAT／FA／Merge／A-2 | **未執行** |
 
 ---
