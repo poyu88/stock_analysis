@@ -41,6 +41,9 @@ Thumbs.db
 Desktop.ini
 .DS_Store
 
+# 本機暫存／瀏覽器開發證據（私人；不納入 Repository）
+tmp/
+
 # 原型參考（唯讀副本；不納入正式套件／Coverage；預設不提交原始碼內容）
 input/reference/**
 !input/reference/.gitkeep

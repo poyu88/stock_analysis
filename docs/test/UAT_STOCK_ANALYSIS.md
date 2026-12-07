@@ -5,10 +5,11 @@
 |---|---|---|---|
 | U1 | 股價／K線 V01–02 | PENDING | none |
 | U2 | 高低點 V03–04 | PENDING | none |
-| U3 | 手動增刪／Undo V05–06 | PENDING | none |
-| U4 | 高低點 CSV V07 | PENDING | T09 工廠 Formal UAT **PASS**（14／0／0；私人 `20261205_t09_formal_uat`）≠ 完整 V07；瀏覽器下載／同 revision＠T13-A |
+| U3 | 手動增刪／Undo V05–06 | PENDING | 引擎子集＠T07 PASS ≠ GUI；瀏覽器＠T13-A-1 |
+| U3b | Session Persistence V06p | PENDING | SPEC §9.2；跨重啟／Undo／損毀＠T13-A-2 |
+| U4 | 高低點 CSV V07 | PENDING | T09 工廠 Formal UAT **PASS**（14／0／0；私人 `20261205_t09_formal_uat`）≠ 完整 V07；下載功能＠T13-A-1；正式同 revision＠T13-A-3 |
 | U5 | 交易及未實現損益 V08–10 | PENDING | none |
 | U6 | P1 V11–13（依核准範圍） | PENDING | none |
-| U7 | 整合與安全 V14 | PENDING | none |
+| U7 | 整合與安全 V14 | PENDING | 極點 GUI／捷鍵＠T13-A-1；Persistence＠T13-A-2；交易／PnL＠T13-B |
 
 業務裁決尚未作成；裁決條件由 Owner 核准，不是工程 Overall 聚合器。真實交易資料、期初、成本法及獨立對帳未提供。

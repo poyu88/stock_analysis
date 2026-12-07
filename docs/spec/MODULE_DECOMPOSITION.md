@@ -46,7 +46,7 @@ Stock Analysis Application
 | M07 | snapshot、TradeBatch、OpeningPosition、CostPolicy | PnlSeries 或未可計算原因 | M01、M06 契約 | 部分賣出、清倉、超賣、期初缺漏、精度 |
 | M08 | snapshot、有效點位、Indicators/Waves/PnlSeries | Plotly Figure | M01（消費輸出契約） | trace 值、日期、顏色、空態、revision；**T08／SPEC §8.1**：ZZ AUTO／Effective／LE 圖層、source／status 樣式、真實價、Click Customdata（不呼叫編輯引擎） |
 | M09 | committed Session（ZZ Effective） | `ExportResult`（csv_bytes／filename／session_id／revision／row_count） | M01（消費輸出契約） | 固定 15 欄、BOM、結構序保留（禁重排）、空表標頭；**T09／SPEC §8.2／V07** 工廠；波段 CSV＠T14；瀏覽器下載同 revision＠T13-A |
-| M10 | UI event、session、各 service | Dash layout、view model、狀態／下載 | M01–M09 對應功能 | 事件序列、快捷鍵、股票切換、錯誤、下載；**T13-A** 建立單一 `create_app` 極點路徑；**T13-B** 同 app 擴充交易／PnL |
+| M10 | UI event、session、各 service | Dash layout、view model、狀態／下載；**Checkpoint**（D05-T13A／SPEC §9.2） | M01–M09 對應功能 | 事件序列、快捷鍵（§9.1）、股票切換、錯誤、下載；**T13-A** 建立單一 `create_app` 極點路徑（A-1 Core／A-2 Persistence／A-3 整合）；**T13-B** 同 app 擴充交易／PnL；Persistence 由 Application 協調、重用 M04／§6.4 workspace，不第二引擎、不以 CSV 充 Session 備份 |
 
 M05、M07、M08、M09 不必依賴實際下載器；以明確契約輸入即可測試，避免把網路連線作為核心測試前提。
 

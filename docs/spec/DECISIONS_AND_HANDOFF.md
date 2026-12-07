@@ -8,7 +8,7 @@
 | D02 | **局部極值子集已核准（2026-11-30，D02-T04-1～8）**（同上）。**ZigZag 子集已核准（2026-11-30，D02-T05-1～9）**：Decimal 門檻比較；NEUTRAL／UP／DOWN；分離 high_idx／low_idx；嚴格同價不移動；已定方向 S1 極值優先；中立態雙向／起始極值歧義暫緩；CONFIRMED 確認日＝成立棒日期；末端 PROVISIONAL；P0 不擴 Pivot ambiguity 欄；`detect_zigzag(snapshot, config)`／`zigzag-v1`；空／未建方向→空 PivotSet。細節見 SPEC §5.2 | T04／T05 各依核准子集；不以原型為唯一 Oracle |
 | D03 | 人工點優先、tombstone、防止重算丟失，衝突拒絕、undo 整個狀態。**分項 D03-T06-A 已核准並落地（CLOSED／PR #6）**：見 SPEC §6.1。**分項 D03-T06-B 已核准並落地（CLOSED／PR #7）**：見 SPEC §6.2。**分項 D03-T06-C 已核准並落地（CLOSED／PR #9；Merge `ed8b414…`；V05c／VP-005c PASS）**：見 SPEC §6.3。**分項 D03-T07 已核准並落地（CLOSED／PR #10；Merge `8de6fcb…`；V06／VP-005d PASS）**：見 SPEC §6.4。**點位 CSV D08-T09 已落地（CLOSED／PR #12；Merge `bc33502…`；工廠 UAT PASS；SPEC §8.2）**。母 V05／完整 V07 待 T13-A 下載／同 revision | 完整母 V05／VP-005 待 T13-A；工廠 PASS ≠ 母項 PASS |
 | D04 | 交易 CSV 統一契約；完整歷史或明示期初；無正式對帳資料 | 提供真實交易/期初、同日順序、公司行動及可信對帳資料；不得自行假設零期初 |
-| D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB。**與 T07 相交子集已納入 D03-T07／SPEC §6.4**：本機記憶體 Undo≤30、無 DB、無 Redo | 部署、跨工作階段保存、效能門檻仍待確認；若整合 trading_report 須另授權；≠ V06 阻擋 |
+| D05 | 單使用者本機 Dash；session 保存、30 步 undo；不建 DB。**與 T07 相交子集已納入 D03-T07／SPEC §6.4**：本機記憶體 Undo≤30、無 DB、無 Redo。**D05-T13A＝Frozen（2026-12-05 Final）**：跨工作階段 Persistence 納入 T13-A-2；單 Checkpoint；P1–P4 操作策略見 SPEC §9.2.3；**不**延至 T13-B；不重開 T07；不以 CSV 充 Session 備份。**Dash 框架（R4）已核准**；安裝／lock 待 T13-A-1 實作授權 | 部署、效能門檻、多端同步等其餘項仍待確認；若整合 trading_report 須另授權；≠ V06 阻擋；≠ T13-A Implementation PASS |
 | D06 | P1 原型功能保留追蹤，可在核心驗收後逐步交付 | 確認 P1 是否為首版發布必要項；不得以 P0 PASS 代替 P1 驗收 |
 | D07 | **已核准（2026-11-29）**：P0 僅 yfinance；市場 `.TW/.TWO/^TWII`；`period=6mo/1y/2y/3y`；`interval=1d`；`auto_adjust=False`；`adjustment_mode=raw`；`exchange_tz=Asia/Taipei`；`start/end` 暫不納入正式查詢介面 | 真實 Provider 行為與真實行情 UAT 仍需另行授權與證據 |
 | D08 | **已核准（2026-11-29）**：有效交易 K 棒序列原則；分析不以日曆日連續計算；經可信來源確認之非交易日不得形成有效 Bars；`bar_idx` 僅對有效 Bars 編號；排除須可追溯；analysis 入口強制可信 Calendar；Owner Acceptance PASS WITH NOTES（Notes A–D 見 SPEC §13） | F1 Findings Resolution **RESOLVED**（Owner 2026-11-30；Historical FAIL 保留）；VP-028 長期日曆維運 PENDING；Volume 對帳 VP-027 PENDING |
@@ -157,6 +157,99 @@
   - 完整 V07／母 V05／VP-005／完整 V02／VP-003／VP-011：**PENDING**；瀏覽器下載／同 revision→**T13-A**。
   - Temp：依 Backup Policy §7 方案 B 集中清理（見私人 CLEANUP_LOG）。
   - 本輪：僅結案文件；不改產品碼／測試／Frozen。
+
+### T13-A-1 ICR Findings Correction（2026-12-07；追加）
+
+```text
+Task ID: T13-A-1
+Status: AWAITING OWNER CORRECTION REVIEW
+PR: https://github.com/poyu88/stock_analysis/pull/13
+ICR: PASS WITH NOTES @ 77b9dcc… (private 20261207_t13a1_independent_cr)
+Fixed: N3 Modal gate+STALE identity; N4 LOCK_TOGGLE×N5 continue; N2 report sync
+Accepted Notes (no code): N1/N5/N6/N7 → Formal UAT / optional later
+Correction Candidate: 52618d0295aa64db44d74ad33cda373418e2946f
+Correction CI: https://github.com/poyu88/stock_analysis/actions/runs/47831211495 SUCCESS
+≠ Formal UAT / FA / Merge / A-1 PASS / A-2
+Next: Owner Correction Review → Independent Delta Review
+```
+
+### T13-A-1 Candidate／PR／CI（2026-12-07；歷史）
+
+```text
+Task ID: T13-A-1
+Status: AWAITING OWNER CI REVIEW (historical; ICR later PASS WITH NOTES @ 77b9dcc…)
+Candidate SHA: 77b9dcc07f86f23810b72f0b135f6cb266e90886
+PR: https://github.com/poyu88/stock_analysis/pull/13
+CI: https://github.com/poyu88/stock_analysis/actions/runs/47828327459 SUCCESS
+```
+
+### T13-A-1 Implementation Completion（2026-12-07；歷史）
+
+```text
+Task ID: T13-A-1
+Status: IMPLEMENTATION_LOCAL (AWAITING OWNER IMPLEMENTATION REVIEW) [historical]
+Report: docs/tasks/T13A1_IMPLEMENTATION_REPORT.md
+```
+
+### T13-A-1 Checkpoint Resume（2026-12-07；歷史）
+
+```text
+Task ID: T13-A-1
+Status: IMPLEMENTATION_LOCAL (IN_PROGRESS — OWNER GUI REVIEW) [historical]
+Branch: feature/t13a1-core-gui @ e1b30c2 + uncommitted Modal/Contract-Delta/Y-autoscale
+```
+
+### T13-A-1 Implementation 交接（2026-12-05；追加）
+
+```text
+Task ID: T13-A-1
+Status: IMPLEMENTATION_LOCAL (AWAITING A-1 IMPLEMENTATION REVIEW)
+Branch: feature/t13a1-core-gui
+Base: 700b914573a59ff3209865b3179d8e78009d131f
+Freeze docs: 71ac0b0…
+Deps: dash>=4.5.2 locked; import app still no dash
+Entry: uv run --locked python -m app.ui  → http://127.0.0.1:8055/
+pytest: 318 passed / cov ~80.6%; ruff/mypy exit 0
+Dev browser: HTTP 200 smoke (≠ formal UAT/ICR)
+Not done: A-2 Persistence; A-3 V07-UI formal; Push/PR
+Mother T06/VP-005/VP-011: PENDING
+Next: Owner A-1 Implementation Review; no Push/PR/A-2 without auth
+```
+
+- **A-1 GUI 追記（2026-12-05；N4／LE；非獨立 Remediation）**：
+  - **根因（Owner 證據：ADD HIGH 點 LE → `LAYER_NOT_EDITABLE`）**：`resolve_graph_click` 將 `le_reference` 一律視為不可編輯**序列目標**（§9.1.3 N4）。此與編輯模式為 ADD_HIGH／ADD_LOW **無關**（非 ADD LOW 誤解）。
+  - **Owner 裁示（2026-12-05；已寫入 SPEC §9.1）**：N4 ADD 可由 OHLC／LE／AUTO／Effective 辨識交易棒；`S`＝`LOCK_TOGGLE`；R2 單擊在 PAN／ZOOM 下仍可編輯。Application 統一 BAR 解析；不改 T06／T07。
+  - **A-1 Modal／Commit 追記（2026-12-05）**：Fill Permission 改中央 Modal；`TOMBSTONE_BLOCKS_FILL` 須回傳確切 blocked keys 供原子確認；正式 GUI 使用者可見文案一律繁中（工程碼僅留 Log）。
+  - **A-1 Y 軸追記（2026-12-07）**：可視區間 OHLC 最高／最低標示＋Y AutoScale；視圖功能不增 Revision／Undo。
+
+### T13-A Final Contract Freeze 交接（2026-12-05；追加；歷史）
+
+```text
+Task ID: T13-A
+Status: CONTRACT_FROZEN (historical; A-1 Implementation started)
+Base: 700b914573a59ff3209865b3179d8e78009d131f
+Frozen: SPEC §9.1 D09-T13A; SPEC §9.2 D05-T13A (incl. R1/R2/R4/R5/P1–P4)
+```
+
+- **任務進度追加（2026-12-05；T13-A Final Contract Freeze；docs-only）**：
+  - Owner 核准 R1／R2／P1–P4／R4／R5；全部寫入 SPEC §9.1／§9.2。
+  - 狀態：**CONTRACT_FROZEN**；**不**授權 Implementation；Dash 安裝／lock 待 A-1 實作授權。
+  - 母 T06 維持 **IN_PROGRESS**；不提前 VP-005／VP-011 PASS。
+
+### T13-A Contract Freeze（Partial）交接（2026-12-05；歷史）
+
+```text
+Task ID: T13-A
+Status: CONTRACT_PARTIAL (historical; superseded by Final Freeze)
+Base: 700b914573a59ff3209865b3179d8e78009d131f
+Preflight Advisory: PASS WITH NOTES (absorbed)
+Frozen subset: SPEC §9.1.1–§9.1.3 GUI ops; SPEC §9.2.1–§9.2.2 Persistence requirements
+Open at time: R1/R2/R4/R5; P1–P4
+Next: Owner Contract Review → Final Freeze
+```
+
+- **任務進度追加（2026-12-05；T13-A Partial Contract Freeze；docs-only；歷史）**：
+  - 其後由 Final Freeze 承接；本塊保留作歷史。
 
 ### T09 Merge／Closeout 交接（2026-12-05；追加）
 

@@ -19,7 +19,7 @@
 | FR-03 | P0 | 局部高低點：左右各 n 根**有效交易 K 棒**，比較 High/Low；預設選項 5/10/20/60 | 點位含 type、日期、原始價、window、確認狀態；未有右側 n 根不得稱已確認；各 window 可獨立顯示；視窗長度不以日曆日差計算 |
 | FR-04 | P0 | ZigZag：依反轉門檻標記高低點，預設 5%，可調 0.5–30%，常用 2/5/10% | 點位價格對應原始 High/Low；最後暫定點可辨識，確認日與點位日區分；演算法不將未來資料當成即時已知 |
 | FR-05 | P0 | 對 **ZigZag 主序列** 新增 HIGH/LOW、刪除有效點位；支援 H/L/D（UI 點擊屬後續任務）；Local Extrema 僅參考 | HIGH 取當日 High，LOW 取 Low；刪除後不再顯示或匯出為有效點；不改動 OHLC；無效日期及無目標不修改資料；需智慧補點／同棒異型等進階行為見 T06-B／C |
-| FR-06 | P0 | 復原與衝突處理：Z/Ctrl+Z、最多 30 步（原型設定）；狀態一致 | 完整復原一次成功操作（設定、增刪、補點等），手動點不被無聲覆蓋；重新載入／重設前告知將丟失哪些修改 |
+| FR-06 | P0 | 復原與衝突處理：Ctrl+Z（正式 GUI）、最多 30 步；狀態一致；**T13-A** 另含跨重啟 Session Persistence（SPEC §9.2） | 完整復原一次成功操作（設定、增刪、補點等），手動點不被無聲覆蓋；重新載入／重設前告知將丟失哪些修改；關閉程式後可恢復 committed＋Undo 歷史（單一本機 Checkpoint） |
 | FR-07 | P0 | 點位 CSV，另提供波段 CSV（FR-10） | UTF-8 BOM、固定欄位、穩定排序；檔內股票、資料版本與畫面一致；空表亦輸出標頭；匯出真實價格而非圖上偏移價 |
 | FR-08 | P0 | 交易紀錄匯入與期初持倉確認：股數以股為單位，保留成交價與同日順序 | 缺交易、期初狀態、同日排序或資料錯誤時，明確阻擋正式損益；不得使用範例交易自動代入 |
 | FR-09 | P0 | 逐日未實現損益及圖形：收盤市值減未平倉成本；原型移動平均成本作建議基準 | 依已核准的成本政策逐日重算；清倉後損益為 0；超賣報錯，不截斷為零；資料缺漏顯示不可計算，不用零代替；正紅負綠並有零線 |
@@ -42,11 +42,11 @@
 
 ## 4. 範圍邊界
 
-- P0 聚焦台股現貨、單一股票、日線、長倉、TWD、單一工作階段；^TWII 只用作基準指數，不是可下單資產。
+- P0 聚焦台股現貨、單一股票、日線、長倉、TWD；^TWII 只用作基準指數，不是可下單資產。
 - P0 不提供自動下單、即時串流、放空、期貨、融資融券、稅務報表、多帳戶合併或正式 DB migration。
 - 局部極值與 ZigZag 是兩種獨立分析序列。**主輔架構（D03-T06-A／R1 方案 B，2026-12-01）**：ZigZag＝主波段分析與人工編輯序列；Local Extrema＝唯讀輔助參考（可疊圖；採納候選＝對 ZigZag 主序列的明確 ADD，價仍取真實 High/Low）。不合併兩套 AUTO、不建兩套編輯引擎。歷史草案「手動編輯針對選定序列」在主編輯範圍內改為針對 ZigZag 主序列；不改自動訊號原始集合或交易紀錄。
 - 手續費、交易稅、股利、除權息／分割、成本法、交易匯入映射仍待確認；毛額示範結果須標示估算，正式對帳不得通過。詳細待決策見 SPEC 所引用的 DECISIONS_AND_HANDOFF。
-- 跨瀏覽器／跨工作階段保存、XLSX、券商 API、trading_report 整合列 P2；本版不自行指定正式資料庫。
+- **Authorized Evolution（D05-T13A；2026-12-05）**：本機單使用者**跨工作階段 Session Persistence**（關閉瀏覽器／Python 後恢復上次完整編輯結果與 Undo≤30）納入 **T13-A／G2.5** 正式範圍；契約見 SPEC §9.2。仍**不**建正式 DB；不以點位 CSV 充完整 Session 備份。跨瀏覽器多端同步、XLSX、券商 API、trading_report 整合仍列 P2。
 
 ## 5. 治理與核准
-本 PRD 是產品需求唯一權威。D07（T03/M02：P0 yfinance、台股 `.TW/.TWO/^TWII`、`period=6mo/1y/2y/3y`、`interval=1d`、`auto_adjust=False`、`adjustment_mode=raw`、`exchange_tz=Asia/Taipei`）已於 2026-11-29 由 Owner 核准。**D08（有效交易 K 棒序列）** 已於 2026-11-29 由 Owner 核准：技術分析／波段／均線等均以有效交易 K 棒為基礎，不以日曆日連續計算；經可信來源確認的非交易日不得形成有效 K 棒。D01、D04 等仍待核准。依 [Workflow](../DEVELOPMENT_WORKFLOW.md)、[TDD](../test/TDD.md)、[Integrity](../AGENT_INTEGRITY.md) 執行。產品規格草案不是實作授權。
+本 PRD 是產品需求唯一權威。D07（T03/M02：P0 yfinance、台股 `.TW/.TWO/^TWII`、`period=6mo/1y/2y/3y`、`interval=1d`、`auto_adjust=False`、`adjustment_mode=raw`、`exchange_tz=Asia/Taipei`）已於 2026-11-29 由 Owner 核准。**D08（有效交易 K 棒序列）** 已於 2026-11-29 由 Owner 核准：技術分析／波段／均線等均以有效交易 K 棒為基礎，不以日曆日連續計算；經可信來源確認的非交易日不得形成有效 K 棒。**D05-T13A（本機 Session Persistence）** 已於 2026-12-05 核准納入 T13-A（見 SPEC §9.2）；D05 其餘（部署／效能等）與 D01、D04 等仍待核准。依 [Workflow](../DEVELOPMENT_WORKFLOW.md)、[TDD](../test/TDD.md)、[Integrity](../AGENT_INTEGRITY.md) 執行。產品規格草案不是實作授權。

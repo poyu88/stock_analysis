@@ -1,6 +1,6 @@
 # T06｜手動增刪及智慧補點
 
-- 狀態：**IN_PROGRESS**（增量拆分；T06-A／T06-B／T06-C **CLOSED**；T07 V06 **PASS**；T09 工廠 UAT **PASS**／**CLOSED**；完整母 V05／完整 V07 待 T13-A 下載／同 revision）
+- 狀態：**IN_PROGRESS**（增量拆分；T06-A／T06-B／T06-C **CLOSED**；T07 V06 **PASS**；T09 工廠 UAT **PASS**／**CLOSED**；完整母 V05／完整 V07 待 **T13-A-3** 下載／同 revision；母項**尚未** CLOSED）
 - 對應需求：FR-05
 - 前置依賴：T04,T05（CLOSED）
 - 驗收矩陣：V05（母項 **PENDING**）；子項 V05a **PASS**；V05b **PASS**；V05c **PASS**；相鄰 V06 **PASS**
