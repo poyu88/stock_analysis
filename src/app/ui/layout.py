@@ -82,6 +82,12 @@ def build_layout() -> html.Div:
                     html.Button("重設", id="reset-btn", n_clicks=0),
                     html.Button("重新分析", id="reconfigure-btn", n_clicks=0),
                     html.Button("匯出 CSV", id="export-btn", n_clicks=0),
+                    html.Button(
+                        "重新儲存",
+                        id="resave-btn",
+                        n_clicks=0,
+                        title="寫入失敗時重試儲存暫存（不增加修訂／復原）",
+                    ),
                     dcc.Download(id="csv-download"),
                 ],
             ),

@@ -2,7 +2,7 @@
 
 文件狀態：DRAFT；本次未執行原型、下載行情、啟動 Dash 或跑 pytest。唯一實際檢查為來源靜態閱讀及 Python compile 診斷，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
 
-**T08／T09／T13 分責（契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1；CLOSED）；V07 匯出工廠＝T09（SPEC §8.2 **Frozen** 2026-12-05）；CSV **下載功能**＝**T13-A-1**（**CLOSED**＠FA 2026-12-07；≠ 正式 V07-UI）；**正式 V07-UI／同 revision 整合驗收**＝**T13-A-3**；V14 極點瀏覽器 Core＝**T13-A-1 CLOSED**，交易／PnL UI＝T13-B；Session Persistence＝**T13-A-2**（SPEC §9.2 **Frozen**；NOT_STARTED）。T13-A＝A-1 CLOSED＋A-2／A-3 未完（≠ 母 T13-A／T06／VP PASS）。母 T06 仍 **IN_PROGRESS**。
+**T08／T09／T13 分責（契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1；CLOSED）；V07 匯出工廠＝T09（SPEC §8.2 **Frozen** 2026-12-05）；CSV **下載功能**＝**T13-A-1**（**CLOSED**＠FA 2026-12-07；≠ 正式 V07-UI）；**正式 V07-UI／同 revision 整合驗收**＝**T13-A-3**；V14 極點瀏覽器 Core＝**T13-A-1 CLOSED**，交易／PnL UI＝T13-B；Session Persistence＝**T13-A-2**（SPEC §9.2／OD-A2 **Frozen**；**IMPLEMENTATION／AWAITING OWNER REVIEW**；≠ Formal UAT）。T13-A＝A-1 CLOSED＋A-2 待審＋A-3 未完（≠ 母 T13-A／T06／VP PASS）。母 T06 仍 **IN_PROGRESS**。
 
 ## 1. 測試分層
 
@@ -24,7 +24,7 @@
 | V05b | FR-05／T06-B | 智慧補點／AUTO_FILL／統一 REMOVE／子波段／Operation Feedback（D03-T06-B／SPEC §6.2；**PASS**＠Owner Final Acceptance 2026-12-02；Candidate `11831aa…`） |
 | V05c | FR-05／T06-C | EV（C01–C04／C08）；C06 結構序；**禁**同棒 AUTO_FILL；Pair ADD；R2；死結案例（D03-T06-C／SPEC §6.3；**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `e4255b1…`） |
 | V06 | FR-06／T07 | D03-T07／SPEC §6.4：增刪／補點／RESET／RECONFIGURE 成功提交後 undo 一步，參數與點位整包同步；Pair 原子一步；空 stack／非法／CONFLICT／NO_OP／STALE／跨 Session 不提交；revision 單調遞增不重用；≤30 丟最舊；連續 Undo；RESET／RECONFIGURE 可完整撤銷（**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `3a9a875…`）。**澄清**：RECONFIGURE＝同 `session_id` 一步提交，**非**新 Session |
-| V06p | FR-06／T13-A-2 | D05-T13A／SPEC §9.2 **Frozen**：Checkpoint round-trip（committed＋Undo≤30＋snapshot＋config）；含**新 Session** 暫存（P1）；啟動自動恢復且模式＝NAVIGATE、不重分析／不增 Undo（P2）；寫入失敗保留記憶體＋最後有效 Checkpoint、可重存且不增 revision／Undo（P3）；損毀／不相容不載入、不部分恢復（P4）；RECONFIGURE／RESET 後 Undo 與 Persistence 一致；**不以 CSV 充 Session 備份**；**PENDING**（實作另授） |
+| V06p | FR-06／T13-A-2 | D05-T13A／SPEC §9.2／OD-A2 **Frozen**：Checkpoint round-trip（committed＋Undo≤30＋snapshot＋config）；含**新 Session** 暫存（P1）；啟動自動恢復且模式＝NAVIGATE、不重分析／不增 Undo（P2）；寫入失敗保留記憶體＋最後有效 Checkpoint、可重存且不增 revision／Undo（P3）；損毀／不相容不載入、不部分恢復（P4）；**不以 CSV 充 Session 備份**；本機單元／整合 **PASS**＠Implementation（`test_t13a2_checkpoint.py`）；跨重啟 Formal UAT／VP-005e **PENDING** |
 | V07 | FR-07／T09 | SPEC §8.2：BOM、固定 15 欄、空表標頭、**保留 Effective 結構序**、同棒雙極兩序、price round-trip／threshold `f`、檔名、僅完整 ZZ Effective（**匯出工廠 Formal UAT PASS**＠Owner FA／Closeout 2026-12-05；Candidate `3a10b83…`；Merge `bc33502…`；14／0／0；T09 **CLOSED**）；**完整 V07／瀏覽器下載仍 PENDING＠T13-A-3**；≠ 母 VP-005 PASS |
 | V08 | FR-08 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕 |
 | V09 | FR-09 | 平均成本、部分賣出、清倉、超賣、缺資料及精度；真實對帳需核准成本政策與權威基準 |

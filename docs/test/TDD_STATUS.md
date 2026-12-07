@@ -4,6 +4,50 @@
 
 ---
 
+## T13-A-2 Implementation／CI（2026-12-08）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **AWAITING OWNER A-2 CI REVIEW**（本輪授權 Commit／Push／PR／CI） |
+| Base master | `5422b7081d3a4e47c7599ba621ad4018def09e01` |
+| Candidate SHA | *(Push 後回填)* |
+| 契約 | SPEC §9.2＋§9.2.4 OD-A2 **Frozen**；§6.4 不重開 |
+| Yahoo 處置 | **僅尾端**不完整 OHLC 剔除；中段 NaN 仍交 normalize 拒收（見 Implementation Report §1） |
+| 報告 | `docs/tasks/T13A2_IMPLEMENTATION_REPORT.md`；私人 `20261207_t13a2_implementation/` |
+| Formal UAT／ICR／FA／Merge／A-3 | **未執行／未展開** |
+
+### RED → GREEN（摘要）
+
+| 階段 | 證據 |
+|---|---|
+| RED | `tests/test_t13a2_checkpoint.py` 對尚未存在之 Checkpoint API／P1–P4 行為 |
+| GREEN | `checkpoint.py`＋Controller／UI；含 30 步 Undo round-trip |
+| Yahoo | `_drop_trailing_incomplete_ohlc_rows`＋`test_yahoo_adapter_drops_only_trailing_incomplete_ohlc_rows` |
+
+### REGRESSION（本機成熟工具；各記 exit code）
+
+| 工具 | 指令 | Exit | 四態 |
+|---|---|---|---|
+| Ruff lint | `uv run --locked ruff check .` | 0 | PASS |
+| Ruff format | `uv run --locked ruff format --check .` | 0 | PASS |
+| Mypy | `uv run --locked mypy` | 0 | PASS |
+| Pytest | `uv run --locked pytest -q` | 0 | PASS（**388 passed**；branch coverage **80.45%** ≥80%） |
+
+遠端 CI／Independent CR／Formal UAT＝**PENDING**。
+
+---
+
+## T13-A-2 Preflight／Contract Review（2026-12-07）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CLOSED**（Owner 接受；OD 已 Freeze＠Implementation） |
+| 承接 master | `5422b7081d3a4e47c7599ba621ad4018def09e01` |
+| master CI | Run [`47858327786`](https://github.com/poyu88/stock_analysis/actions/runs/47858327786) **SUCCESS** |
+| 報告 | 私人 `20261207_t13a2_preflight_contract/PREFLIGHT_CONTRACT_REVIEW_T13A2.md` |
+
+---
+
 ## T13-A-1 Final Acceptance／Merge／Closeout（2026-12-07）
 
 | 項目 | 值 |

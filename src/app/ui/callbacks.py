@@ -72,13 +72,15 @@ def _threshold_ratio(percent_value: float | int | None) -> Decimal:
 
 def _state_text(controller: AnalysisController) -> str:
     gui = controller.gui_state()
+    persist = controller.persistence_status_zh()
+    persist_part = f" | 暫存={persist}" if persist else ""
     if gui is None:
-        return "工作階段=— 修訂=— 復原深度=— 可復原=— 有編輯=—"
+        return f"工作階段=— 修訂=— 復原深度=— 可復原=— 有編輯=—{persist_part}"
     net = f" | 網路={controller.network_error}" if controller.network_error else ""
     return (
         f"工作階段={gui.session_id} 修訂={gui.revision} "
         f"復原深度={gui.undo_depth} 可復原={gui.can_undo} "
-        f"有編輯={gui.has_user_edits}{net}"
+        f"有編輯={gui.has_user_edits}{net}{persist_part}"
     )
 
 
@@ -372,6 +374,7 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
         Input("reset-btn", "n_clicks"),
         Input("reconfigure-btn", "n_clicks"),
         Input("export-btn", "n_clicks"),
+        Input("resave-btn", "n_clicks"),
         Input("lock-btn", "n_clicks"),
         Input("unlock-btn", "n_clicks"),
         Input("pair-add-btn", "n_clicks"),
@@ -398,6 +401,7 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
         _reset: int,
         _reconf: int,
         _export: int,
+        _resave: int,
         _lock: int,
         _unlock: int,
         _pair: int,
@@ -428,6 +432,18 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
                 threshold=_threshold_ratio(threshold_pct),
                 le_window=int(le_window or 5),
             )
+        elif triggered == "resave-btn":
+            ok = controller.retry_save()
+            if ok:
+                controller.feedback.status = "SUCCESS"
+                controller.feedback.code = "CHECKPOINT_SAVED"
+                controller.feedback.message = "暫存已重新儲存。"
+            elif controller.workspace is not None:
+                controller.feedback.status = "ERROR"
+                controller.feedback.code = "CHECKPOINT_SAVE_FAILED"
+                controller.feedback.message = (
+                    "暫存寫入失敗，記憶體狀態已保留；請稍後再按「重新儲存」。"
+                )
         elif triggered == "undo-btn" or (
             triggered == "hotkey-store"
             and isinstance(hotkey, dict)

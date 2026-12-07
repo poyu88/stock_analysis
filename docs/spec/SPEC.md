@@ -491,21 +491,35 @@ Owner 核准納入 **T13-A** 正式交付（**T13-A-2** 實作／驗收；**不*
 
 | ID | 裁示 |
 |---|---|
-| **P1** | **所有**成功且**實質變更**的 committed 狀態均自動暫存，**包含建立新 Session**。Modal 取消／無實質變更之 `NO_OP`／拒絕提交**不**寫入。 |
-| **P2** | 啟動時**自動恢復**完整 Session、原始 Snapshot、Revision 及最多 30 步 Undo 歷史；**不**重新分析、**不**新增 Undo 步；編輯模式回到 **NAVIGATE**；狀態列須可辨識已恢復。 |
-| **P3** | 暫存失敗時保留**記憶體狀態**及**最後有效 Checkpoint**；明確顯示**未儲存**狀態；提供**重新儲存**入口；重試**不**增加 Revision 或 Undo。 |
-| **P4** | 損毀或不相容 Checkpoint：**不**載入、**不**部分恢復；保留原檔供檢查；提示後允許開始新分析。 |
+| **P1** | **所有**成功且**實質變更**的 committed 狀態均自動暫存，**包含建立新 Session**。Modal 取消／無實質變更之 `NO_OP`／拒絕提交**不**寫入。僅沿用既有 Commit lifecycle 成功路徑觸發；**禁止**以較舊 revision／過期狀態覆寫磁碟上較新的有效 Checkpoint。 |
+| **P2** | 啟動時**自動恢復**完整 Session、原始 Snapshot、Session ID、Revision、分析及編輯狀態、以及既有最多 30 步 Undo 與其歷史依賴；**不**重新分析、**不**新增 Undo 步；編輯模式回到 **NAVIGATE**；狀態列須可辨識已恢復。 |
+| **P3** | 暫存失敗時**不**回滾記憶體 committed、**不**破壞最後有效 Checkpoint；明確顯示**未儲存**；提供**重新儲存**（重存**最新** committed）；重試**不**增加 Revision 或 Undo。 |
+| **P4** | 損毀或不相容 Checkpoint：**不**載入、**不**部分恢復；保留原檔供檢查。若之後寫入新的有效 Checkpoint，寫入前須**完整保留**異常原檔；保留失敗則警示未儲存，仍允許記憶體操作。提示後允許開始新分析。 |
 
-#### 9.2.4 驗收責任
+#### 9.2.4 Owner 實作細節 Freeze（OD-A2；2026-12-07）
 
-- 單元／整合（V06p／VP-005e＠T13-A-2）：Checkpoint round-trip；新 Session 亦暫存；RECONFIGURE／RESET 後 Undo 與 Persistence 一致；寫入失敗／重試不增 revision；損毀／不相容拒絕。
-- 真實瀏覽器／行程：編輯 → 關瀏覽器與 Python → 重啟 → 自動恢復且模式＝NAVIGATE。
+| ID | 裁示 |
+|---|---|
+| **OD-A2-01** | 預設沿用既有私人資料目錄約定（專案 `data/`，已 gitignore）；支援環境變數 `STOCK_ANALYSIS_CHECKPOINT_PATH` 覆寫。Checkpoint **非** Temp（不得置於 `tmp/`／Owner Temp Root 例行清理路徑）。 |
+| **OD-A2-02** | Checkpoint **嵌入完整** `MarketSnapshot` bars；離線可恢復；不依賴啟動時重抓 Yahoo。 |
+| **OD-A2-03** | 序列化＝**JSON UTF-8**（Decimal／date 明確編碼）；**禁止** pickle 作為正式格式。 |
+| **OD-A2-04** | P3：持續繁中「未儲存」警示＋工具列「重新儲存」按鈕；**不**採阻斷式 Modal。 |
+| **OD-A2-05** | 無 Checkpoint／首次啟動＝**靜默空白**（非錯誤）。 |
+| **OD-A2-06** | `format_version=1`；不相容版本拒載；**不**提前實作遷移框架。 |
+| **測試隔離** | 測試／驗收必須使用**隔離** Checkpoint 路徑，**不得**讀寫 Owner 正式使用中的資料。 |
+
+契約標記字串：`D05-T13A`。Application 層 Checkpoint 服務；重用 §6.4 `SessionWorkspace`；不建 DB、不重開 T07、不以 CSV 充 Session 備份。
+
+#### 9.2.5 驗收責任
+
+- 單元／整合（V06p／VP-005e＠T13-A-2）：Checkpoint round-trip；新 Session 亦暫存；RECONFIGURE／RESET 後 Undo 與 Persistence 一致；寫入失敗／重試不增 revision；損毀／不相容拒絕；隔離路徑。
+- 真實瀏覽器／行程：編輯 → 關瀏覽器與 Python → 重啟 → 自動恢復且模式＝NAVIGATE（Formal UAT 另授）。
 - N4／N5／UAT-14＠T13-A-1；CSV 下載功能＠A-1；正式 V07-UI／同 revision＠T13-A-3。
 
-#### 9.2.5 實作邊界（Frozen；實作另授）
+#### 9.2.6 實作邊界
 
-- 落點建議：Application 層 Checkpoint 服務；重用 §6.4 `SessionWorkspace`。
-- Frozen ≠ A-2 Implementation PASS。
+- 落點：Application 層 Checkpoint 服務；重用 §6.4 `SessionWorkspace`。
+- OD-A2 Freeze ≠ Formal UAT／母 T13-A／T06／VP PASS。
 
 ## 10. 工程環境及驗證矩陣
 - [PRD](../prd/PRD.md) 管產品範圍；本 SPEC 管契約；[MODULE_DECOMPOSITION](MODULE_DECOMPOSITION.md) 管模組責任；[VALIDATION_PLAN](../test/VALIDATION_PLAN.md) 管 V01–V14 計畫；不得複製第二份規格。

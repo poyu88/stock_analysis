@@ -142,6 +142,77 @@ def test_provider_success_no_data_requires_confirmation() -> None:
     assert "NO_DATA" in snapshot.quality_flags
 
 
+def test_yahoo_adapter_drops_only_trailing_incomplete_ohlc_rows() -> None:
+    """Trailing in-session NaN OHLC is dropped; mid-history NaN is not silenced."""
+    from app.market.yahoo import _drop_trailing_incomplete_ohlc_rows
+
+    index = pd.to_datetime(["2024-01-02", "2024-01-03", "2024-01-04"])
+    trailing = pd.DataFrame(
+        {
+            "Open": [100.0, 101.0, float("nan")],
+            "High": [110.0, 111.0, float("nan")],
+            "Low": [99.0, 100.0, float("nan")],
+            "Close": [105.0, 106.0, float("nan")],
+            "Volume": [1000, 1200, 0],
+        },
+        index=index,
+    )
+    cleaned = _drop_trailing_incomplete_ohlc_rows(trailing)
+    assert len(cleaned) == 2
+    assert float(cleaned.iloc[-1]["Close"]) == 106.0
+
+    # Finished same-day bar with finite OHLC must be kept.
+    complete_day = pd.DataFrame(
+        {
+            "Open": [100.0, 102.0],
+            "High": [110.0, 112.0],
+            "Low": [99.0, 101.0],
+            "Close": [105.0, 108.0],
+            "Volume": [1000, 1300],
+        },
+        index=pd.to_datetime(["2024-01-02", "2024-01-03"]),
+    )
+    assert len(_drop_trailing_incomplete_ohlc_rows(complete_day)) == 2
+
+    # Mid-history NaN must remain so normalize can still reject (no silent drop).
+    mid_nan = pd.DataFrame(
+        {
+            "Open": [100.0, float("nan"), 102.0],
+            "High": [110.0, float("nan"), 112.0],
+            "Low": [99.0, float("nan"), 101.0],
+            "Close": [105.0, float("nan"), 108.0],
+            "Volume": [1000, 0, 1300],
+        },
+        index=index,
+    )
+    kept_mid = _drop_trailing_incomplete_ohlc_rows(mid_nan)
+    assert len(kept_mid) == 3
+    assert pd.isna(kept_mid.iloc[1]["Close"])
+    with pytest.raises(DomainError) as mid_err:
+        normalize_bars_dataframe(kept_mid, ticker="2330.TW")
+    assert mid_err.value.code == "DATA_QUALITY_ERROR"
+
+    columns = pd.MultiIndex.from_tuples(
+        [
+            ("Open", "2330.TW"),
+            ("High", "2330.TW"),
+            ("Low", "2330.TW"),
+            ("Close", "2330.TW"),
+            ("Volume", "2330.TW"),
+        ]
+    )
+    multi = pd.DataFrame(
+        [
+            [100.0, 110.0, 99.0, 105.0, 1000],
+            [float("nan"), float("nan"), float("nan"), float("nan"), 0],
+        ],
+        index=pd.to_datetime(["2024-01-02", "2024-01-03"]),
+    )
+    multi.columns = columns
+    cleaned_multi = _drop_trailing_incomplete_ohlc_rows(multi)
+    assert len(cleaned_multi) == 1
+
+
 def test_normalize_supports_multiindex_with_ticker_level() -> None:
     index = pd.to_datetime(["2024-01-02", "2024-01-03"])
     columns = pd.MultiIndex.from_tuples(
