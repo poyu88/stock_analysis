@@ -15,7 +15,8 @@
 | GREEN | `request_pair_add` → `_block_if_modal_open` |
 | ruff／format／mypy | exit **0** |
 | pytest | **371 passed**；branch coverage **80.34%** |
-| D1 Candidate／CI | **Commit／Push 後回填** |
+| D1 Candidate | `b675bf2ae750ade5cfc97b9ac2cb20780cf98467` |
+| D1 CI | Run [`47834452006`](https://github.com/poyu88/stock_analysis/actions/runs/47834452006) **SUCCESS**（headSha=D1 Candidate） |
 | N2／N3／N4 | **維持 CLEARED**（僅 D1 範圍） |
 | Formal UAT | 劇本保留於 `20261207_t13a1_formal_uat/`；基準改為 D1 修正後 Candidate；**未**重開整套 UAT |
 | FA／Merge／A-2 | **未授權** |
