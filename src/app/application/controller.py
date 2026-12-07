@@ -818,6 +818,8 @@ class AnalysisController:
 
     def request_pair_add(self, day: date) -> None:
         """Open Pair ADD confirmation for same-bar HIGH+LOW."""
+        if self._block_if_modal_open():
+            return
         self.pending_modal = PendingModal(
             kind="pair_add",
             title="確認雙極新增",

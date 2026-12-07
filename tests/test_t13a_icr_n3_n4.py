@@ -244,3 +244,68 @@ def test_lock_toggle_ambiguous_then_undo() -> None:
         if p.pivot_id == pivot.pivot_id  # type: ignore[union-attr]
     )
     assert pivot_is_locked(ctrl.workspace.committed, restored, series_id=series_id)  # type: ignore[union-attr]
+
+
+def test_d1_modal_open_blocks_pair_add_without_overwrite() -> None:
+    """ICR-T13A1-D1: pair-add must not replace an open confirmation Modal."""
+    ctrl = _owner_fill_modal()
+    assert ctrl.workspace is not None
+    rev0 = ctrl.workspace.committed.revision
+    undo0 = ctrl.gui_state().undo_depth  # type: ignore[union-attr]
+    payload0 = dict(ctrl.pending_modal.payload)  # type: ignore[union-attr]
+    title0 = ctrl.pending_modal.title  # type: ignore[union-attr]
+    eff0 = tuple(ctrl.workspace.committed.effective_pivots)
+
+    ctrl.request_pair_add(date(2026, 9, 1))
+
+    assert ctrl.pending_modal is not None
+    assert ctrl.pending_modal.kind == "fill_permission"
+    assert ctrl.pending_modal.title == title0
+    assert dict(ctrl.pending_modal.payload) == payload0
+    assert ctrl.workspace.committed.revision == rev0
+    assert ctrl.gui_state().undo_depth == undo0  # type: ignore[union-attr]
+    assert ctrl.workspace.committed.effective_pivots == eff0
+    assert ctrl.feedback.code == "MODAL_BLOCKS_MUTATION"
+    text = ui_callbacks._feedback_text(ctrl)
+    assert "確認" in text or "視窗" in text
+    assert "MODAL_BLOCKS" not in text
+
+
+def test_d1_fill_confirm_still_works_after_blocked_pair_add() -> None:
+    ctrl = _owner_fill_modal()
+    assert ctrl.workspace is not None
+    rev0 = ctrl.workspace.committed.revision
+    ctrl.request_pair_add(date(2026, 9, 1))
+    assert ctrl.pending_modal is not None
+    assert ctrl.pending_modal.kind == "fill_permission"
+    ctrl.confirm_fill_permission(allow=True)
+    assert ctrl.pending_modal is None
+    assert ctrl.feedback.status == "SUCCESS"
+    assert ctrl.workspace.committed.revision == rev0 + 1
+    eff = ctrl.workspace.committed.effective_pivots
+    assert any(p.date == date(2026, 8, 5) and p.type is PivotType.HIGH for p in eff)
+    assert any(
+        p.date == date(2026, 8, 19) and p.type is PivotType.LOW and p.source.value == "AUTO_FILL"
+        for p in eff
+    )
+
+
+def test_d1_fill_cancel_then_pair_add_recovers() -> None:
+    ctrl = _owner_fill_modal()
+    assert ctrl.workspace is not None
+    rev0 = ctrl.workspace.committed.revision
+    ctrl.request_pair_add(date(2026, 9, 1))
+    assert ctrl.pending_modal is not None
+    assert ctrl.pending_modal.kind == "fill_permission"
+    ctrl.confirm_fill_permission(allow=False)
+    assert ctrl.pending_modal is None
+    assert ctrl.workspace.committed.revision == rev0
+    day = ctrl.snapshot.bars[1].date  # type: ignore[union-attr]
+    ctrl.request_pair_add(day)
+    assert ctrl.pending_modal is not None
+    assert ctrl.pending_modal.kind == "pair_add"
+    assert ctrl.pending_modal.payload.get("date") == day.isoformat()
+    assert ctrl.workspace.committed.revision == rev0
+    ctrl.confirm_pair_add(allow=False)
+    assert ctrl.pending_modal is None
+    assert ctrl.workspace.committed.revision == rev0

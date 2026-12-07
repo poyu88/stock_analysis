@@ -4,11 +4,41 @@
 
 ---
 
-## T13-A-1 ICR Findings Correction（2026-12-07）
+## T13-A-1 D1 Minimal Correction（2026-12-07）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **AWAITING OWNER CORRECTION REVIEW**（≠ Formal UAT／A-1 PASS／Merge） |
+| 任務狀態 | **AWAITING OWNER D1 CORRECTION REVIEW**（≠ Formal UAT 完成／A-1／Merge） |
+| Branch／PR | `feature/t13a1-core-gui`／[#13](https://github.com/poyu88/stock_analysis/pull/13) |
+| Base Candidate | `52618d0295aa64db44d74ad33cda373418e2946f` |
+| RED | `test_d1_*` 3 失敗（`pair_add` 覆寫 `fill_permission`） |
+| GREEN | `request_pair_add` → `_block_if_modal_open` |
+| ruff／format／mypy | exit **0** |
+| pytest | **371 passed**；branch coverage **80.34%** |
+| D1 Candidate／CI | **Commit／Push 後回填** |
+| N2／N3／N4 | **維持 CLEARED**（僅 D1 範圍） |
+| Formal UAT | 劇本保留於 `20261207_t13a1_formal_uat/`；基準改為 D1 修正後 Candidate；**未**重開整套 UAT |
+| FA／Merge／A-2 | **未授權** |
+
+---
+
+## T13-A-1 Formal UAT（2026-12-07；暫停於 D1 修正）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **PAUSED**（Owner 拒絕 D1 ACCEPT WITH NOTE → D1 修正後待限定 Delta／續 UAT） |
+| Branch／PR | `feature/t13a1-core-gui`／[#13](https://github.com/poyu88/stock_analysis/pull/13) |
+| 原 UAT 基準 Candidate | `52618d0295aa64db44d74ad33cda373418e2946f` |
+| Formal UAT 報告 | 私人 `20261207_t13a1_formal_uat/UAT_REPORT_T13A1.md`（劇本保留；D1 預期已更新） |
+| Owner 判定／FA／Merge／A-2 | **PENDING／未授權** |
+
+---
+
+## T13-A-1 ICR Findings Correction（2026-12-07；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（Owner 已接受 Delta → 進入 Formal UAT） |
 | Branch／PR | `feature/t13a1-core-gui`／[#13](https://github.com/poyu88/stock_analysis/pull/13) |
 | ICR Reviewed Candidate | `77b9dcc07f86f23810b72f0b135f6cb266e90886`（PASS WITH NOTES） |
 | Disposition | N3／N4／N2 **FIXED**；N1／N5／N6／N7 **ACCEPTED**（Formal UAT／optional） |
@@ -17,7 +47,7 @@
 | pytest | **368 passed**；branch coverage **80.32%** |
 | Correction Candidate | `52618d0295aa64db44d74ad33cda373418e2946f` |
 | Correction CI | Run [`47831211495`](https://github.com/poyu88/stock_analysis/actions/runs/47831211495) **SUCCESS**（ruff／mypy／pytest；headSha=Correction） |
-| Formal UAT／FA／Merge／A-2 | **未執行** |
+| Formal UAT／FA／Merge／A-2 | 見上方 Formal UAT 節（判定 PENDING） |
 
 ---
 
