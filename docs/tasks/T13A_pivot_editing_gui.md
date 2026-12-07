@@ -1,6 +1,6 @@
 # T13-A｜正式極點編輯 GUI
 
-- 狀態：**IMPLEMENTATION_LOCAL**（A-1 進行中／待 Review；Freeze 已接受；**≠** A-1 PASS／正式 UAT）
+- 狀態：**IMPLEMENTATION_LOCAL**（A-1 Candidate Commit／PR／CI 進行中；Owner ACCEPT Implementation；**≠** A-1 PASS／正式 UAT／ICR）
 - 對應需求：FR-01–07 子集（查價、K 線、自動／有效點位、編輯、Undo、點位 CSV）＋ **D05-T13A Session Persistence**
 - 前置依賴：T07（CLOSED）、T08（CLOSED）、T09（**CLOSED**；工廠＠SPEC §8.2）
 - 母任務：T13｜Dash 核心功能整合
@@ -14,7 +14,7 @@
 
 | 子階段 | 名稱 | 範圍 | 驗收重心 | 狀態 |
 |---|---|---|---|---|
-| **T13-A-1** | Core GUI | `create_app`、查價、K 線、§9.1 全快捷鍵／模式、Modal、編輯主路徑、Undo／RESET／RECONFIGURE（同 session）、點位表、**CSV 下載功能**、N4／N5、UAT-14；Dash 已 lock | V01–V06 瀏覽器子集；V02 完整瀏覽器；V14 UI 極點；下載功能可用（≠ 正式 V07-UI 結案） | **IMPLEMENTATION_LOCAL**（待 Owner Review；正式 UAT／ICR 另授） |
+| **T13-A-1** | Core GUI | `create_app`、查價、K 線、§9.1 全快捷鍵／模式、Modal、編輯主路徑、Undo／RESET／RECONFIGURE（同 session）、點位表、**CSV 下載功能**、N4／N5、UAT-14；Dash 已 lock | V01–V06 瀏覽器子集；V02 完整瀏覽器；V14 UI 極點；下載功能可用（≠ 正式 V07-UI 結案） | **IMPLEMENTATION_LOCAL**（Owner ACCEPT；Candidate／CI；正式 UAT／ICR 另授；≠ A-1 PASS） |
 | **T13-A-2** | Session Persistence | 單一本機 Checkpoint、原子寫入、format_version、完整 Undo≤30、P1–P4 | V06p／VP-005e；跨重啟／損毀／不相容／寫入失敗 | NOT_STARTED |
 | **T13-A-3** | 最終整合 | **正式 V07-UI**（圖／表／CSV **同 revision** 一致性）；Core＋Persistence 回歸；母 V05／VP-005 條件彙整 | 完整 V07 UI；母整合敘述；≠ 母 T13／T17 PASS | NOT_STARTED |
 

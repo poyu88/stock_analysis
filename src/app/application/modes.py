@@ -12,6 +12,7 @@ class EditMode(StrEnum):
     ADD_HIGH = "ADD_HIGH"
     ADD_LOW = "ADD_LOW"
     REMOVE = "REMOVE"
+    LOCK_TOGGLE = "LOCK_TOGGLE"
 
 
 class DragTool(StrEnum):
@@ -31,10 +32,17 @@ def apply_a_key(edit_mode: EditMode) -> EditMode:
 
 
 def apply_d_key(edit_mode: EditMode) -> EditMode:
-    """Toggle REMOVE ↔ NAVIGATE; ADD modes cut directly into REMOVE."""
+    """Toggle REMOVE ↔ NAVIGATE; other modes cut directly into REMOVE."""
     if edit_mode is EditMode.REMOVE:
         return EditMode.NAVIGATE
     return EditMode.REMOVE
+
+
+def apply_s_key(edit_mode: EditMode) -> EditMode:
+    """Toggle LOCK_TOGGLE ↔ NAVIGATE; other modes cut into LOCK_TOGGLE."""
+    if edit_mode is EditMode.LOCK_TOGGLE:
+        return EditMode.NAVIGATE
+    return EditMode.LOCK_TOGGLE
 
 
 def apply_f_key(drag_tool: DragTool | None) -> DragTool:

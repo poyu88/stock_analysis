@@ -14,6 +14,7 @@ from app.application.modes import (
     apply_d_key,
     apply_escape,
     apply_f_key,
+    apply_s_key,
 )
 
 __all__ = [
@@ -26,5 +27,6 @@ __all__ = [
     "apply_d_key",
     "apply_escape",
     "apply_f_key",
+    "apply_s_key",
     "resolve_graph_click",
 ]

@@ -10,6 +10,30 @@ from app.domain.models import Pivot, PivotType
 
 TraceKind = Literal["ohlc", "zz_effective", "zz_auto", "le_reference", "unknown"]
 
+# Exact schemas written by kline factory (list-shaped clickData defense only).
+_BAR_CUSTOMDATA_KEYS: tuple[str, ...] = (
+    "target",
+    "session_id",
+    "revision",
+    "snapshot_id",
+    "date",
+    "bar_idx",
+)
+_PIVOT_CUSTOMDATA_KEYS: tuple[str, ...] = (
+    "target",
+    "session_id",
+    "revision",
+    "snapshot_id",
+    "date",
+    "bar_idx",
+    "series_id",
+    "pivot_id",
+    "pivot_type",
+    "source",
+    "status",
+    "lock_label",
+)
+
 
 @dataclass(frozen=True)
 class ClickResolution:
@@ -23,6 +47,7 @@ class ClickResolution:
     pivot_id: str | None = None
     pivot_type: PivotType | None = None
     candidates: tuple[Pivot, ...] = ()
+    layer: TraceKind = "unknown"
 
 
 def _parse_date(value: object) -> date | None:
@@ -34,13 +59,23 @@ def _parse_date(value: object) -> date | None:
 
 
 def _as_mapping(payload: object) -> dict[str, Any]:
+    """Normalize click customdata; accept dict or exact-length list schemas only."""
     if isinstance(payload, dict):
         return payload
+    if isinstance(payload, (list, tuple)):
+        if len(payload) == len(_PIVOT_CUSTOMDATA_KEYS):
+            return dict(zip(_PIVOT_CUSTOMDATA_KEYS, payload, strict=True))
+        if len(payload) == len(_BAR_CUSTOMDATA_KEYS):
+            return dict(zip(_BAR_CUSTOMDATA_KEYS, payload, strict=True))
     return {}
 
 
 def classify_trace(curve_number: int, figure: dict[str, Any] | None) -> TraceKind:
-    """Map Plotly curveNumber to named layer kind."""
+    """Map Plotly curveNumber to named layer kind.
+
+    Prefers ``meta.layer`` (machine id) so Owner-facing legend labels may be
+    Traditional Chinese without breaking N4 identity.
+    """
     if figure is None:
         return "unknown"
     data = figure.get("data")
@@ -49,14 +84,19 @@ def classify_trace(curve_number: int, figure: dict[str, Any] | None) -> TraceKin
     trace = data[curve_number]
     if not isinstance(trace, dict):
         return "unknown"
-    name = str(trace.get("name") or "")
-    if name == "ohlc":
+    meta = trace.get("meta")
+    layer = ""
+    if isinstance(meta, dict):
+        layer = str(meta.get("layer") or "")
+    if not layer:
+        layer = str(trace.get("name") or "")
+    if layer in {"ohlc", "K線"}:
         return "ohlc"
-    if name == "zz_effective":
+    if layer in {"zz_effective", "ZZ 有效（可編輯）"}:
         return "zz_effective"
-    if name == "zz_auto":
+    if layer in {"zz_auto", "ZZ AUTO（唯讀）"}:
         return "zz_auto"
-    if name == "le_reference":
+    if layer in {"le_reference", "LE 參考（唯讀）"}:
         return "le_reference"
     return "unknown"
 
@@ -72,16 +112,9 @@ def resolve_graph_click(
 ) -> ClickResolution:
     """Resolve a Dash Graph clickData point under N4/N5 rules.
 
-    Args:
-        customdata: Per-point customdata from the clicked trace.
-        curve_number: Plotly curveNumber.
-        figure: Current figure dict (for trace names).
-        effective_pivots: Committed ZZ Effective pivots.
-        expected_session_id: Committed session id.
-        expected_revision: Committed revision.
-
-    Returns:
-        ClickResolution with ok / reject / ambiguous status.
+    Overlay hits (LE/ZZ AUTO) resolve to ``BAR_CANDIDATE`` (date/bar only) so
+    ADD can use Snapshot OHLC on the ZZ series. Effective pivot identity is
+    returned only for ``zz_effective`` hits.
     """
     payload = _as_mapping(customdata)
     session_id = payload.get("session_id")
@@ -100,17 +133,27 @@ def resolve_graph_click(
         )
 
     layer = classify_trace(curve_number, figure)
-    if layer in {"zz_auto", "le_reference"}:
-        return ClickResolution(
-            status="reject",
-            code="LAYER_NOT_EDITABLE",
-            message=f"trace {layer!r} is not an editable target (N4)",
-        )
-
     day = _parse_date(payload.get("date"))
     bar_idx_raw = payload.get("bar_idx")
     bar_idx = int(bar_idx_raw) if isinstance(bar_idx_raw, int) else None
     target = str(payload.get("target") or "")
+
+    if layer in {"zz_auto", "le_reference"}:
+        if day is None or bar_idx is None:
+            return ClickResolution(
+                status="reject",
+                code="INVALID_CLICK",
+                message="overlay click missing date/bar_idx",
+                layer=layer,
+            )
+        return ClickResolution(
+            status="ok",
+            code="BAR_CANDIDATE",
+            message="overlay hit resolved to trading bar candidate",
+            date=day,
+            bar_idx=bar_idx,
+            layer=layer,
+        )
 
     if layer == "ohlc" or target == "bar":
         if day is None or bar_idx is None:
@@ -118,6 +161,7 @@ def resolve_graph_click(
                 status="reject",
                 code="INVALID_CLICK",
                 message="bar click missing date/bar_idx",
+                layer=layer if layer != "unknown" else "ohlc",
             )
         return ClickResolution(
             status="ok",
@@ -125,6 +169,7 @@ def resolve_graph_click(
             message="bar selected",
             date=day,
             bar_idx=bar_idx,
+            layer="ohlc",
         )
 
     if layer == "zz_effective" or target == "pivot":
@@ -144,6 +189,7 @@ def resolve_graph_click(
                     bar_idx=match.bar_idx,
                     pivot_id=match.pivot_id,
                     pivot_type=match.type,
+                    layer="zz_effective",
                 )
         if day is not None:
             same_bar = tuple(p for p in effective_pivots if p.date == day)
@@ -157,6 +203,7 @@ def resolve_graph_click(
                     bar_idx=only.bar_idx,
                     pivot_id=only.pivot_id,
                     pivot_type=only.type,
+                    layer="zz_effective",
                 )
             if len(same_bar) > 1:
                 if pivot_type is not None:
@@ -171,6 +218,7 @@ def resolve_graph_click(
                             bar_idx=only.bar_idx,
                             pivot_id=only.pivot_id,
                             pivot_type=only.type,
+                            layer="zz_effective",
                         )
                 return ClickResolution(
                     status="ambiguous",
@@ -179,15 +227,28 @@ def resolve_graph_click(
                     date=day,
                     bar_idx=bar_idx,
                     candidates=same_bar,
+                    layer="zz_effective",
+                )
+            # Effective layer miss but date known → ADD may still use bar.
+            if bar_idx is not None:
+                return ClickResolution(
+                    status="ok",
+                    code="BAR_CANDIDATE",
+                    message="effective layer date without pivot match",
+                    date=day,
+                    bar_idx=bar_idx,
+                    layer="zz_effective",
                 )
         return ClickResolution(
             status="reject",
             code="PIVOT_NOT_FOUND",
             message="effective pivot could not be resolved",
+            layer="zz_effective",
         )
 
     return ClickResolution(
         status="reject",
         code="LAYER_NOT_EDITABLE",
         message="click layer is not editable (N4)",
+        layer=layer,
     )

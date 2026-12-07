@@ -254,6 +254,8 @@ def test_hotkeys_and_escape() -> None:
     assert ctrl.edit_mode is EditMode.ADD_HIGH
     ctrl.on_d_key()
     assert ctrl.edit_mode is EditMode.REMOVE
+    ctrl.on_s_key()
+    assert ctrl.edit_mode is EditMode.LOCK_TOGGLE
     ctrl.on_f_key()
     assert ctrl.drag_tool is not None
     ctrl.on_escape()
@@ -263,17 +265,18 @@ def test_hotkeys_and_escape() -> None:
 
 def test_callback_helpers() -> None:
     ctrl = _ctrl()
-    assert "session=" in ui_callbacks._state_text(ctrl)
-    assert "edit=" in ui_callbacks._mode_text(ctrl)
-    assert "[" in ui_callbacks._feedback_text(ctrl)
-    table = ui_callbacks._pivot_table(ctrl)
+    assert "工作階段=" in ui_callbacks._state_text(ctrl)
+    assert "編輯=" in ui_callbacks._mode_text(ctrl)
+    assert "一般模式" in str(ui_callbacks._mode_panel(ctrl))
+    assert "就緒" in ui_callbacks._feedback_text(ctrl)
+    table = ui_callbacks._pivot_table(ctrl, selected_pivot_id="")
     assert table is not None
     title, _body, opts = ui_callbacks._modal_view(ctrl)
     assert title == ""
     ctrl.request_pair_add(date(2024, 1, 3))
     title, _body2, opts = ui_callbacks._modal_view(ctrl)
-    assert title == "Pair ADD"
-    assert opts
+    assert title == "確認雙極新增"
+    assert opts == []
     assert ui_callbacks._graph_dragmode(ctrl) == "select"
     assert ui_callbacks._threshold_ratio(5) == Decimal("0.0500")
 

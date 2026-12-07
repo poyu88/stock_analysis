@@ -114,8 +114,14 @@ def _pivot(
 
 
 def _trace_by_name(fig: object, name: str) -> object:
-    matches = [t for t in fig.data if getattr(t, "name", None) == name]
-    assert len(matches) == 1, f"expected one trace named {name!r}, got {len(matches)}"
+    """Resolve a trace by machine layer id (``meta.layer``) or legacy ``name``."""
+    matches = []
+    for trace in fig.data:
+        meta = getattr(trace, "meta", None) or {}
+        layer = meta.get("layer") if isinstance(meta, dict) else None
+        if layer == name or getattr(trace, "name", None) == name:
+            matches.append(trace)
+    assert len(matches) == 1, f"expected one trace for layer {name!r}, got {len(matches)}"
     return matches[0]
 
 
@@ -185,8 +191,12 @@ def test_layers_distinguishable_auto_effective_le() -> None:
         auto_pivots=auto,
         reference_pivots=reference,
     )
-    names = {t.name for t in fig.data}
-    assert {"ohlc", "zz_auto", "zz_effective", "le_reference"} <= names
+    layers: set[str] = set()
+    for trace in fig.data:
+        meta = getattr(trace, "meta", None)
+        layer = meta.get("layer") if isinstance(meta, dict) else None
+        layers.add(str(layer or trace.name))
+    assert {"ohlc", "zz_auto", "zz_effective", "le_reference"} <= layers
 
 
 def test_source_and_provisional_styles_differ() -> None:

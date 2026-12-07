@@ -14,6 +14,7 @@ from app.application.modes import (
     apply_d_key,
     apply_escape,
     apply_f_key,
+    apply_s_key,
 )
 from app.domain.models import (
     MarketSnapshot,
@@ -39,6 +40,13 @@ def test_d_key_toggles_remove_and_cuts_from_add() -> None:
     assert apply_d_key(EditMode.REMOVE) is EditMode.NAVIGATE
     assert apply_d_key(EditMode.ADD_HIGH) is EditMode.REMOVE
     assert apply_d_key(EditMode.ADD_LOW) is EditMode.REMOVE
+
+
+def test_s_key_toggles_lock_toggle() -> None:
+    assert apply_s_key(EditMode.NAVIGATE) is EditMode.LOCK_TOGGLE
+    assert apply_s_key(EditMode.LOCK_TOGGLE) is EditMode.NAVIGATE
+    assert apply_s_key(EditMode.ADD_HIGH) is EditMode.LOCK_TOGGLE
+    assert apply_s_key(EditMode.REMOVE) is EditMode.LOCK_TOGGLE
 
 
 def test_f_key_toggles_pan_zoom_without_edit_side_effects() -> None:
@@ -73,7 +81,7 @@ def _pivot(day: date, bar_idx: int, ptype: PivotType, pivot_id: str) -> Pivot:
     )
 
 
-def test_n4_rejects_auto_and_le_layers() -> None:
+def test_n4_overlay_resolves_bar_candidate_without_pivot_id() -> None:
     figure = {"data": [{"name": "zz_auto"}, {"name": "le_reference"}]}
     for curve, _name in ((0, "zz_auto"), (1, "le_reference")):
         result = resolve_graph_click(
@@ -91,8 +99,10 @@ def test_n4_rejects_auto_and_le_layers() -> None:
             expected_session_id="s1",
             expected_revision=1,
         )
-        assert result.status == "reject"
-        assert result.code == "LAYER_NOT_EDITABLE"
+        assert result.status == "ok"
+        assert result.code == "BAR_CANDIDATE"
+        assert result.date == date(2024, 1, 2)
+        assert result.pivot_id is None
 
 
 def test_n4_stale_revision_rejected() -> None:

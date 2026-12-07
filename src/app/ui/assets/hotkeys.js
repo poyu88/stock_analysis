@@ -1,4 +1,4 @@
-/* T13-A hotkeys: A/D/F/Ctrl+Z/Esc — ignore when typing in inputs. */
+/* T13-A hotkeys: A/D/S/F/Ctrl+Z/Esc — ignore when typing in inputs. */
 (function () {
   function isTypingTarget(el) {
     if (!el) return false;
@@ -21,6 +21,8 @@
         payload = "A";
       } else if (!ev.ctrlKey && (key === "d" || key === "D")) {
         payload = "D";
+      } else if (!ev.ctrlKey && (key === "s" || key === "S")) {
+        payload = "S";
       } else if (!ev.ctrlKey && (key === "f" || key === "F")) {
         payload = "F";
       } else if (key === "Escape") {

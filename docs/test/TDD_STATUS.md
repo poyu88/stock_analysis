@@ -4,6 +4,129 @@
 
 ---
 
+## T13-A-1 Implementation Completion／Browser Verification（2026-12-07）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（**AWAITING OWNER IMPLEMENTATION REVIEW**；≠ Formal UAT／ICR／A-1 PASS） |
+| 報告 | `docs/tasks/T13A1_IMPLEMENTATION_REPORT.md` |
+| ruff／format／mypy | exit **0** |
+| pytest | **359 passed**；branch coverage **80.05%** |
+| Fill Permission 瀏覽器 | 2330.TW；tombstone `2026-08-19 LOW@2335`；ADD HIGH`2026-08-05`→中央 Modal；取消／Esc 不改狀態；確認後 MANUAL HIGH＋AUTO_FILL LOW；rev+1；Undo 可回退；STALE 中文提示不提交 |
+| R2 瀏覽器 | PAN／ZOOM 下 Pointer 拖曳設 suppress 不提交；兩模式正常單擊仍可開 Modal／編輯 |
+| Y 軸瀏覽器 | 縮放／平移／重設更新可視高低與 yrange；Revision／Undo 不變 |
+| 繁中 | 可見 UI／Modal／feedback 無引擎碼外洩（抽樣） |
+| Commit | **NOT_COMMITTED** |
+| A-2／正式 UAT／ICR／母項 | **未執行／不宣告 PASS** |
+
+---
+
+## T13-A-1 Y-axis AutoScale + Visible OHLC Extremes（2026-12-07；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（已併入 Implementation Completion） |
+| Owner 要求 | 價格軸隨可視行情自動調整；顯示可視區間真實 OHLC 最高 High／最低 Low（獨立於 ZZ／LE）；pan／zoom／重設後同步；**不**改分析狀態／Revision／Undo |
+| RED→GREEN | `tests/test_t13a_visible_yscale.py` |
+| 實作 | `visible_ohlc_extremes`／`apply_visible_y_autoscale`／`relayoutData` 視圖回呼；`#visible-range-bar` 繁中標示 |
+| ruff check／format／mypy | exit **0** |
+| pytest | **359 passed**；branch coverage **80.05%** |
+| Commit | **NOT_COMMITTED**（待 Owner 授權） |
+| A-2／正式 UAT／ICR／母 T06／VP-005／VP-011 | **未執行／不宣告 PASS** |
+
+---
+
+## T13-A-1 Confirmation Modal & Commit Correction（2026-12-05）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（**STOP — AWAITING OWNER REVIEW**；≠ Formal UAT／ICR） |
+| 根因 | Fill Permission 確認列在頁底非中央 Modal；`allow_fill_keys` 誤存 `EditResult.affected` 欄位名（`effective_pivots`／`fill_eligibility`）而非 blocked tombstone keys → 確認後 `INVALID_ALLOW_FILL_KEYS`／無新增 |
+| 修正 | ADD／PAIR_ADD 之 `TOMBSTONE_BLOCKS_FILL` 回傳確切 blocked keys；中央 overlay Modal；確認原子 ADD+fill；全域繁中使用者訊息；選定列人讀標籤；拖曳 guard |
+| RED→GREEN | `tests/test_t13a_modal_and_messages.py` |
+| ruff／format／mypy | exit **0** |
+| pytest | **349 passed**；branch coverage **80.98%** |
+| Owner 案例 | 2330.TW；tombstone `2026-08-19 LOW@2335`；ADD HIGH@2026-08-05 → Modal → 確認後 MANUAL HIGH + AUTO_FILL LOW；rev +1；Undo 可回退 |
+| 瀏覽器 | 中央 Modal `display:flex`；確認／Undo／drag-guard suppress 已驗證 |
+| Commit | **NOT_COMMITTED** |
+| A-2／正式 UAT／ICR | **未執行** |
+
+---
+
+## T13-A-1 GUI Contract Delta（N4／S／R2；2026-12-05；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（**STOP — AWAITING OWNER REVIEW**；≠ Formal UAT／ICR） |
+| Owner 裁示 | N4 ADD 棒＝OHLC／LE／AUTO／Effective；`S`＝`LOCK_TOGGLE`；R2 單擊在 PAN／ZOOM 下仍可編輯 |
+| 契約差異 | SPEC §9.1.1／§9.1.2／§9.1.3；`DECISIONS_AND_HANDOFF` 追記；**未改** T06／T07 |
+| RED→GREEN | `tests/test_t13a_contract_delta.py`＋既有 controller／modes／round2 對齊 |
+| 實作 | 統一 `BAR_CANDIDATE`；`LOCK_TOGGLE`；移除單擊 `DRAG_ACTIVE` 阻擋；hotkeys `S` |
+| ruff check／format／mypy | exit **0** |
+| pytest | **340 passed**；branch coverage **80.23%** |
+| 真實資料路徑 | 2330.TW 1y；`2026-04-15` H=**2100** LE HIGH；OHLC／LE／AUTO ADD HIGH＝**SUCCESS**（各獨立 session；ZOOM 不擋） |
+| 瀏覽器 | `http://127.0.0.1:8055/`；LE／OHLC／AUTO（含 PAN）clickData→修訂前進；`S`→鎖定切換；Ctrl+Z Undo |
+| Commit | **NOT_COMMITTED**（待 Owner 授權） |
+| A-2／正式 UAT／ICR | **未執行** |
+
+---
+
+## T13-A-1 UI/UX round-2（提示整合／hover／LE 採納／中文回饋；2026-12-05；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（已併入 Contract Delta） |
+| 範圍 | 單一 ops hint；hover 去內部 id；GUI 中文回饋；ADD＋LE→ZZ 採納（Application） |
+| N4 根因 | ADD HIGH 點 LE 觸發 `LAYER_NOT_EDITABLE`（overlay 非編輯序列）；≠ ADD LOW 誤解 |
+| 契約 | 其後由 Owner 核准寫入 §9.1（見上節） |
+| ruff／format／mypy | exit **0** |
+| pytest | **333 passed**；branch coverage **~80.60%** |
+| Commit | **NOT_COMMITTED** |
+
+---
+
+## T13-A-1 UI/UX 模式醒目／LE 唯讀／OHLC 分行（2026-12-05；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（已併入 round-2） |
+| 範圍 | 模式徽章、快捷鍵說明、LE 唯讀圖例／hover、OHLC 分行、選定高亮、圖例上移 |
+| 契約 | **未改** Frozen 編輯語意；N4 改以 `meta.layer`（name 後備） |
+| RED→GREEN | `tests/test_t13a_ui_ux.py`＋既有 kline／chrome 調整 |
+| ruff／format／mypy | exit **0** |
+| pytest | **329 passed**；branch coverage **~80.74%** |
+| Commit | **NOT_COMMITTED**（待 Owner 授權） |
+
+---
+
+## T13-A-1 UI 極點面板捲軸＋繁中 polish（2026-12-05；本機 Feature；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（已併入後續 UX 輪） |
+| 範圍 | 繁中／期間 6M／1Y…／查詢列；右側 `#pivot-table-panel` 固定 `55vh`＋`overflowY: auto` |
+| 契約 | **未改** Frozen §9.1 快捷鍵／D07 period values／T06–T09 語意 |
+| RED→GREEN | `tests/test_t13a_ui_chrome.py`（含捲軸斷言） |
+| ruff check／format／mypy | exit **0** |
+| pytest | **324 passed**；branch coverage **~80.68%** |
+| Commit | **NOT_COMMITTED**（待 Owner 授權） |
+
+---
+
+## T13-A-1 UI 繁中／查詢列小幅修正（2026-12-05；本機 Feature；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **IMPLEMENTATION_LOCAL**（已併入下一輪 polish） |
+| 範圍 | layout／callbacks／Modal 文案繁中；期間顯示 6M／1Y…（value 仍 6mo／1y…）；查詢列單列 |
+| 契約 | **未改** Frozen §9.1 快捷鍵／D07 period values／T06–T09 語意 |
+| RED→GREEN | `tests/test_t13a_ui_chrome.py`；調整既有 helper 斷言 |
+| ruff check／format／mypy | exit **0** |
+| pytest | **323 passed**；branch coverage **~80.68%** |
+| Commit | **NOT_COMMITTED**（待 Owner 授權） |
+
+---
+
 ## T13-A-1 Core GUI Implementation（2026-12-05；本機 Feature）
 
 | 項目 | 值 |

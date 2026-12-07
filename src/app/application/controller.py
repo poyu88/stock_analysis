@@ -24,7 +24,9 @@ from app.application.modes import (
     apply_d_key,
     apply_escape,
     apply_f_key,
+    apply_s_key,
 )
+from app.application.user_messages import fill_permission_body_zh
 from app.domain.errors import DomainError
 from app.domain.models import (
     EditCommand,
@@ -37,7 +39,10 @@ from app.domain.models import (
     PivotType,
     Session,
 )
-from app.editing.commands import preview_remove_alternatives
+from app.editing.commands import (
+    pivot_is_locked,
+    preview_remove_alternatives,
+)
 from app.editing.workspace import (
     GuiSessionState,
     SessionWorkspace,
@@ -64,6 +69,34 @@ ModalKind = Literal[
     "confirm_reconfigure",
     "ambiguous_pivot",
 ]
+
+_FIELD_AFFECTED = frozenset(
+    {
+        "effective_pivots",
+        "fill_eligibility",
+        "edit_events",
+        "revision",
+        "tombstones",
+        "allow_fill_keys",
+        "pivot_id",
+        "expected_revision",
+        "date",
+        "type",
+    }
+)
+
+
+def _blocked_fill_keys(affected: tuple[str, ...] | list[str]) -> tuple[str, ...]:
+    """Keep only tombstone-style fill keys from EditResult.affected."""
+    keys: list[str] = []
+    for item in affected:
+        text = str(item)
+        if text in _FIELD_AFFECTED:
+            continue
+        if "|" not in text:
+            continue
+        keys.append(text)
+    return tuple(keys)
 
 
 @dataclass
@@ -140,8 +173,11 @@ class AnalysisController:
         ):
             self.pending_modal = PendingModal(
                 kind="confirm_reload",
-                title="Discard edits?",
-                body="Loading a new query will open a new session and clear undo history.",
+                title="放棄目前編輯？",
+                body=(
+                    "載入新查詢會開啟新的工作階段，並清空目前編輯與復原歷史。"
+                    "按「確認」繼續；按「取消」維持現狀。"
+                ),
                 payload={
                     "ticker": ticker,
                     "period": period,
@@ -240,16 +276,24 @@ class AnalysisController:
                 ),
                 (),
             )
+        committed = self.workspace.committed
         ctx = KlineClickContext(
-            session_id=self.workspace.committed.session_id,
-            revision=self.workspace.committed.revision,
+            session_id=committed.session_id,
+            revision=committed.revision,
+        )
+        series_id = self._series_id()
+        locked_ids = frozenset(
+            pivot.pivot_id
+            for pivot in committed.effective_pivots
+            if pivot_is_locked(committed, pivot, series_id=series_id)
         )
         return build_kline_figure(
             self.snapshot,
-            self.workspace.committed.effective_pivots,
-            auto_pivots=self.workspace.committed.auto_pivots,
+            committed.effective_pivots,
+            auto_pivots=committed.auto_pivots,
             reference_pivots=self.reference_pivots,
             click_context=ctx,
+            locked_pivot_ids=locked_ids,
         )
 
     def pivot_table_rows(self) -> list[dict[str, Any]]:
@@ -257,6 +301,7 @@ class AnalysisController:
         if self.workspace is None:
             return []
         rows: list[dict[str, Any]] = []
+        series_id = self._series_id()
         for pivot in self.workspace.committed.effective_pivots:
             rows.append(
                 {
@@ -267,6 +312,11 @@ class AnalysisController:
                     "source": pivot.source.value,
                     "status": pivot.status.value,
                     "pivot_id": pivot.pivot_id,
+                    "locked": pivot_is_locked(
+                        self.workspace.committed,
+                        pivot,
+                        series_id=series_id,
+                    ),
                 }
             )
         return rows
@@ -278,22 +328,34 @@ class AnalysisController:
         return export_pivots_csv(self.workspace.committed)
 
     def on_a_key(self) -> None:
-        """Handle A hotkey: exit drag tool and cycle edit mode."""
-        self.drag_tool = None
+        """Handle A hotkey: cycle ADD modes (drag tool unchanged per R2)."""
         self.edit_mode = apply_a_key(self.edit_mode)
 
     def on_d_key(self) -> None:
-        """Handle D hotkey: exit drag tool and toggle REMOVE."""
-        self.drag_tool = None
+        """Handle D hotkey: toggle REMOVE (drag tool unchanged per R2)."""
         self.edit_mode = apply_d_key(self.edit_mode)
+
+    def on_s_key(self) -> None:
+        """Handle S hotkey: toggle LOCK_TOGGLE (drag tool unchanged per R2)."""
+        self.edit_mode = apply_s_key(self.edit_mode)
 
     def on_f_key(self) -> None:
         """Handle F hotkey: toggle PAN/ZOOM without clearing edit mode."""
         self.drag_tool = apply_f_key(self.drag_tool)
 
     def on_escape(self) -> None:
-        """Clear modal and return to NAVIGATE."""
-        self.pending_modal = None
+        """Cancel pending modal first; otherwise return to NAVIGATE."""
+        if self.pending_modal is not None:
+            modal = self.pending_modal
+            if modal.kind == "fill_permission":
+                self.confirm_fill_permission(allow=False)
+                return
+            if modal.kind == "pair_add":
+                self.confirm_pair_add(allow=False)
+                return
+            self.pending_modal = None
+            self.feedback = ControllerFeedback("NO_OP", "MODAL_CANCELLED", "已取消，狀態未變更。")
+            return
         self.edit_mode, self.drag_tool = apply_escape()
 
     def handle_click(
@@ -303,15 +365,12 @@ class AnalysisController:
         curve_number: int,
         figure: dict[str, Any] | None,
     ) -> ClickResolution | None:
-        """Process a graph click according to current modes."""
+        """Process a graph click according to current modes.
+
+        PAN/ZOOM may be active (R2); normal single-click still edits. Overlay
+        hits supply bar identity only for ADD — never overlay pivot/series ids.
+        """
         if self.workspace is None or self.snapshot is None:
-            return None
-        if self.drag_tool is not None:
-            self.feedback = ControllerFeedback(
-                "NO_OP",
-                "DRAG_ACTIVE",
-                "drag/zoom tool active; edit click ignored",
-            )
             return None
         if self.edit_mode is EditMode.NAVIGATE:
             return None
@@ -327,8 +386,8 @@ class AnalysisController:
         if resolution.status == "ambiguous":
             self.pending_modal = PendingModal(
                 kind="ambiguous_pivot",
-                title="Select pivot",
-                body=resolution.message,
+                title="選擇極點",
+                body="同一交易棒有多個極點，請選一個後按確認；取消則不做變更。",
                 payload={
                     "candidates": [
                         {
@@ -348,13 +407,18 @@ class AnalysisController:
 
         if self.edit_mode in {EditMode.ADD_HIGH, EditMode.ADD_LOW}:
             if resolution.date is None:
+                self.feedback = ControllerFeedback(
+                    "ERROR",
+                    "INVALID_CLICK",
+                    "ADD requires a resolvable trading bar",
+                )
                 return resolution
             pivot_type = PivotType.HIGH if self.edit_mode is EditMode.ADD_HIGH else PivotType.LOW
             self._apply_add(resolution.date, pivot_type)
             return resolution
 
         if self.edit_mode is EditMode.REMOVE:
-            if resolution.pivot_id is None:
+            if resolution.pivot_id is None or resolution.layer != "zz_effective":
                 self.feedback = ControllerFeedback(
                     "ERROR",
                     "REMOVE_REQUIRES_PIVOT",
@@ -362,6 +426,37 @@ class AnalysisController:
                 )
                 return resolution
             self._apply_remove(resolution.pivot_id)
+            return resolution
+
+        if self.edit_mode is EditMode.LOCK_TOGGLE:
+            if resolution.pivot_id is None or resolution.layer != "zz_effective":
+                self.feedback = ControllerFeedback(
+                    "ERROR",
+                    "LOCK_REQUIRES_PIVOT",
+                    "LOCK_TOGGLE requires clicking an Effective pivot",
+                )
+                return resolution
+            match = next(
+                (
+                    p
+                    for p in self.workspace.committed.effective_pivots
+                    if p.pivot_id == resolution.pivot_id
+                ),
+                None,
+            )
+            if match is None:
+                self.feedback = ControllerFeedback(
+                    "ERROR",
+                    "PIVOT_NOT_FOUND",
+                    "effective pivot could not be resolved",
+                )
+                return resolution
+            locked = pivot_is_locked(
+                self.workspace.committed,
+                match,
+                series_id=self._series_id(),
+            )
+            self.lock_unlock(resolution.pivot_id, lock=not locked)
             return resolution
         return resolution
 
@@ -393,14 +488,20 @@ class AnalysisController:
             expected_session_id=self.workspace.committed.session_id,
         )
         if result.status is EditResultStatus.CONFLICT and result.code == "TOMBSTONE_BLOCKS_FILL":
+            keys = _blocked_fill_keys(result.affected)
             self.pending_modal = PendingModal(
                 kind="fill_permission",
-                title="Fill permission required",
-                body=result.message,
+                title="需要確認補點",
+                body=fill_permission_body_zh(
+                    snapshot=self.snapshot,
+                    add_date=day,
+                    add_type=pivot_type,
+                    allow_fill_keys=keys,
+                ),
                 payload={
                     "date": day.isoformat(),
                     "type": pivot_type.value,
-                    "allow_fill_keys": list(result.affected),
+                    "allow_fill_keys": list(keys),
                 },
             )
             self._set_feedback(result)
@@ -418,8 +519,8 @@ class AnalysisController:
         if preview:
             self.pending_modal = PendingModal(
                 kind="remove_alternatives",
-                title="Remove alternatives",
-                body="Choose Demotion or Pair REMOVE",
+                title="選擇刪除方式",
+                body="此轉折無法直接單點刪除。請選擇一種合法方案後按確認；取消則維持現狀。",
                 payload={
                     "pivot_id": pivot_id,
                     "alternatives": [
@@ -459,11 +560,15 @@ class AnalysisController:
         modal = self.pending_modal
         self.pending_modal = None
         if not allow or modal is None or modal.kind != "fill_permission":
-            self.feedback = ControllerFeedback("NO_OP", "MODAL_CANCELLED", "fill cancelled")
+            self.feedback = ControllerFeedback(
+                "NO_OP",
+                "MODAL_CANCELLED",
+                "已取消，狀態未變更。",
+            )
             return
         day = date.fromisoformat(str(modal.payload["date"]))
         pivot_type = PivotType(str(modal.payload["type"]))
-        keys = tuple(str(k) for k in modal.payload.get("allow_fill_keys", ()))
+        keys = _blocked_fill_keys(tuple(str(k) for k in modal.payload.get("allow_fill_keys", ())))
         self._apply_add(day, pivot_type, allow_fill_keys=keys)
 
     def confirm_remove_alternative(self, *, kind: str, pivot_ids: list[str]) -> None:
@@ -577,8 +682,11 @@ class AnalysisController:
         if gui_session_state(self.workspace).has_user_edits:
             self.pending_modal = PendingModal(
                 kind="confirm_reconfigure",
-                title="Reconfigure?",
-                body="RECONFIGURE clears manual edits and recomputes AUTO pivots.",
+                title="確認重新分析？",
+                body=(
+                    "重新分析會清除目前所有人工編輯、鎖定與補點許可，"
+                    "並以新參數重算自動轉折。按「確認」繼續；按「取消」維持現狀。"
+                ),
                 payload={"threshold": str(threshold)},
             )
             return False
@@ -636,8 +744,10 @@ class AnalysisController:
         """Open Pair ADD confirmation for same-bar HIGH+LOW."""
         self.pending_modal = PendingModal(
             kind="pair_add",
-            title="Pair ADD",
-            body=f"Explicitly add HIGH and LOW on {day.isoformat()}?",
+            title="確認雙極新增",
+            body=(
+                f"將於 {day.isoformat()} 同時新增高點與低點。按「確認」執行；按「取消」維持現狀。"
+            ),
             payload={"date": day.isoformat()},
         )
 
@@ -646,7 +756,11 @@ class AnalysisController:
         modal = self.pending_modal
         self.pending_modal = None
         if not allow or modal is None or modal.kind != "pair_add":
-            self.feedback = ControllerFeedback("NO_OP", "MODAL_CANCELLED", "pair add cancelled")
+            self.feedback = ControllerFeedback(
+                "NO_OP",
+                "MODAL_CANCELLED",
+                "已取消，狀態未變更。",
+            )
             return
         if self.workspace is None or self.snapshot is None:
             return

@@ -425,8 +425,9 @@ Owner 於 T13-A Final Contract Freeze 核准下列操作契約。**D09-T13A＝Fr
 3. **ADD HIGH／ADD LOW**：模式已明確指定型別；點 K 棒後**禁止**再次詢問 HIGH／LOW。
 4. **Explicit Pair ADD**：維持 §6.3 明確指定及確認契約（不得以單點 ADD 暗轉）。
 5. **`RECONFIGURE`**：對齊 §6.4.5——同一 `session_id`、可 Undo；**禁止**為 RECONFIGURE 建立新 Session 或清空 Undo Stack。
-6. **拖曳模式與編輯模式分離（R2）**：`PAN`／`ZOOM` 為獨立拖曳／縮放狀態；切換 `F` **不**退出當前編輯模式記憶；進行拖曳或框選縮放時**不得**誤觸編輯提交。
+6. **拖曳模式與編輯模式分離（R2）**：`PAN`／`ZOOM` 為獨立拖曳／縮放狀態；切換 `F` **不**退出當前編輯模式記憶。**實際**拖曳、框選縮放及其衍生手勢**不得**誤觸編輯提交；但 **`PAN`／`ZOOM` 模式本身不得阻擋**目前編輯工具之**正常單擊**（ADD／REMOVE／`LOCK_TOGGLE` 等仍須執行）。禁止以「拖曳工具開啟」為由略過單擊編輯。
 7. **版面（R5）**：最小**單頁**正式 GUI；**圖表優先**、點位表輔助；非契約性版面細節（色碼密度、間距等）由實作決定，UAT 須證明圖層／狀態可辨。
+8. **`LOCK_TOGGLE`（持續工具模式）**：進入後點擊合法 ZZ Effective 極點，依該點目前鎖定狀態呼叫既有 `LOCK` 或 `UNLOCK`（不新增引擎 operation）；成功／`NO_OP`／一般 `CONFLICT` **不**自動退出。再按 `S` 或 `Esc` 回 `NAVIGATE`。
 
 #### 9.1.2 快捷鍵
 
@@ -434,14 +435,19 @@ Owner 於 T13-A Final Contract Freeze 核准下列操作契約。**D09-T13A＝Fr
 |---|---|
 | `A` | 循環：`ADD HIGH` → `ADD LOW` → `NAVIGATE` →（回到 `ADD HIGH`） |
 | `D` | 切換：`REMOVE` ↔ `NAVIGATE`（持續工具模式）。由 **ADD** 模式可**直接**切入 `REMOVE`（R1） |
+| `S` | 切換：`LOCK_TOGGLE` ↔ `NAVIGATE`（持續工具模式）。可由其他編輯模式直接切入 |
 | `Ctrl+Z` | Undo（對齊 FR-06；正式 GUI 以此為準） |
 | `F` | 切換：`PAN` ↔ `ZOOM`（R2；與編輯模式分離，見 §9.1.1 項 6） |
+| `Esc` | 關閉 Modal 或回 `NAVIGATE`（並清除拖曳工具狀態，維持既有行為） |
 
 設計原則：左手操作便利；避免常用鍵分散；輸入框／contenteditable／純修飾鍵衝突時不觸發編輯捷鍵。
 
 #### 9.1.3 選取與同棒雙極（承接 ICR-T08-N4／N5）
 
-1. **圖層身分（N4）**：編輯提交須驗證點擊來自可編輯圖層語意（Effective 主路徑）；不得只依 `series_id` 或任意 `target=pivot` customdata 直接提交。AUTO／LE overlay 點擊不得冒充 Effective 提交。
+1. **圖層身分（N4；A-1 核准修訂）**：
+   - **ADD HIGH／ADD LOW**：可由 K 線 OHLC、LE 唯讀 overlay、ZZ AUTO 唯讀 overlay、或 ZZ Effective 命中，辨識**合法交易棒**（date／bar_idx）；價格自 `MarketSnapshot` 依型別取真實 High／Low，交由**既有 ZZ 主序列**編輯引擎裁決。**禁止**將 LE／AUTO overlay 的 `series_id`／`pivot_id` 冒充 Effective 編輯目標提交。
+   - **REMOVE／`LOCK`／`UNLOCK`／`LOCK_TOGGLE`**：須辨識合法 **ZZ Effective** 極點；AUTO／LE overlay 點擊不得冒充 Effective 目標。
+   - 不得只依任意 `series_id` 或未驗證圖層之 `target=pivot` customdata 直接提交。
 2. **同棒雙極（N5）**：對既有點位操作，**能精確辨識**目標時直接選取；**真正存在歧義**時才要求使用者選擇。**禁止**以圖形垂直偏移／jitter 寫入價格資料解決歧義。
 3. 價仍自 `MarketSnapshot` 依 date／type 讀取（§8.1.2）。
 4. Modal／提交須重驗 `session_id`／`revision`；不符 → `STALE_REVISION`／`SESSION_MISMATCH`，不改狀態。

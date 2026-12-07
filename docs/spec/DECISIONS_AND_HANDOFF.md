@@ -158,6 +158,28 @@
   - Temp：依 Backup Policy §7 方案 B 集中清理（見私人 CLEANUP_LOG）。
   - 本輪：僅結案文件；不改產品碼／測試／Frozen。
 
+### T13-A-1 Implementation Completion（2026-12-07；追加）
+
+```text
+Task ID: T13-A-1
+Status: IMPLEMENTATION_LOCAL (AWAITING OWNER IMPLEMENTATION REVIEW)
+Branch: feature/t13a1-core-gui @ e1b30c2 + uncommitted worktree
+Report: docs/tasks/T13A1_IMPLEMENTATION_REPORT.md
+Tools: ruff/format/mypy exit 0；pytest 359 passed；cov 80.05%
+Browser (dev): Fill Permission Modal confirm/cancel/Esc/STALE/Undo；R2 pan/zoom；Y autoscale
+≠ Formal UAT / Independent CR / A-1 PASS
+Next: Owner Review；Commit auth only if granted；no A-2 / Push / PR without auth
+Commit: NOT_COMMITTED — protect uncommitted work
+```
+
+### T13-A-1 Checkpoint Resume（2026-12-07；歷史）
+
+```text
+Task ID: T13-A-1
+Status: IMPLEMENTATION_LOCAL (IN_PROGRESS — OWNER GUI REVIEW) [historical]
+Branch: feature/t13a1-core-gui @ e1b30c2 + uncommitted Modal/Contract-Delta/Y-autoscale
+```
+
 ### T13-A-1 Implementation 交接（2026-12-05；追加）
 
 ```text
@@ -174,6 +196,12 @@ Not done: A-2 Persistence; A-3 V07-UI formal; Push/PR
 Mother T06/VP-005/VP-011: PENDING
 Next: Owner A-1 Implementation Review; no Push/PR/A-2 without auth
 ```
+
+- **A-1 GUI 追記（2026-12-05；N4／LE；非獨立 Remediation）**：
+  - **根因（Owner 證據：ADD HIGH 點 LE → `LAYER_NOT_EDITABLE`）**：`resolve_graph_click` 將 `le_reference` 一律視為不可編輯**序列目標**（§9.1.3 N4）。此與編輯模式為 ADD_HIGH／ADD_LOW **無關**（非 ADD LOW 誤解）。
+  - **Owner 裁示（2026-12-05；已寫入 SPEC §9.1）**：N4 ADD 可由 OHLC／LE／AUTO／Effective 辨識交易棒；`S`＝`LOCK_TOGGLE`；R2 單擊在 PAN／ZOOM 下仍可編輯。Application 統一 BAR 解析；不改 T06／T07。
+  - **A-1 Modal／Commit 追記（2026-12-05）**：Fill Permission 改中央 Modal；`TOMBSTONE_BLOCKS_FILL` 須回傳確切 blocked keys 供原子確認；正式 GUI 使用者可見文案一律繁中（工程碼僅留 Log）。
+  - **A-1 Y 軸追記（2026-12-07）**：可視區間 OHLC 最高／最低標示＋Y AutoScale；視圖功能不增 Revision／Undo。
 
 ### T13-A Final Contract Freeze 交接（2026-12-05；追加；歷史）
 

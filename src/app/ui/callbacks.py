@@ -2,14 +2,67 @@
 
 from __future__ import annotations
 
+import logging
 from datetime import date
 from decimal import Decimal
 from typing import Any
 
+import plotly.graph_objects as go
 from dash import ALL, Dash, Input, Output, State, ctx, html, no_update
 
+from app.application.click import classify_trace
 from app.application.controller import AnalysisController
-from app.application.modes import DragTool
+from app.application.modes import DragTool, EditMode
+from app.application.user_messages import (
+    feedback_text_zh,
+    pivot_type_zh,
+    selected_pivot_label_zh,
+)
+from app.domain.models import MarketSnapshot
+from app.visualization.kline import (
+    apply_visible_y_autoscale,
+    format_visible_extremes_label,
+    parse_xaxis_range_from_relayout,
+    visible_ohlc_extremes,
+)
+
+logger = logging.getLogger(__name__)
+
+_MODE_BADGE: dict[EditMode, tuple[str, str, str]] = {
+    EditMode.NAVIGATE: ("一般模式", "#455a64", "可瀏覽圖表；按 A 進入新增，S 進入鎖定切換。"),
+    EditMode.ADD_HIGH: (
+        "新增高點",
+        "#c62828",
+        "點 K 線／LE／ZZ AUTO／有效極點所在交易棒新增高點；按 A 切換低點。",
+    ),
+    EditMode.ADD_LOW: (
+        "新增低點",
+        "#2e7d32",
+        "點 K 線／LE／ZZ AUTO／有效極點所在交易棒新增低點；按 A 切換高點。",
+    ),
+    EditMode.REMOVE: ("刪除模式", "#6a1b9a", "請點擊 ZZ 有效極點刪除；按 D 或 Esc 離開。"),
+    EditMode.LOCK_TOGGLE: (
+        "鎖定切換",
+        "#ef6c00",
+        "點擊 ZZ 有效極點切換鎖定／解鎖；再按 S 或 Esc 離開。",
+    ),
+}
+
+_MODAL_OVERLAY_HIDDEN: dict[str, Any] = {
+    "display": "none",
+    "position": "fixed",
+    "inset": "0",
+    "backgroundColor": "rgba(0, 0, 0, 0.45)",
+    "zIndex": 2000,
+    "alignItems": "center",
+    "justifyContent": "center",
+    "padding": "16px",
+}
+
+_MODAL_OVERLAY_VISIBLE: dict[str, Any] = {
+    **_MODAL_OVERLAY_HIDDEN,
+    "display": "flex",
+}
 
 
 def _threshold_ratio(percent_value: float | int | None) -> Decimal:
@@ -20,51 +73,165 @@ def _threshold_ratio(percent_value: float | int | None) -> Decimal:
 def _state_text(controller: AnalysisController) -> str:
     gui = controller.gui_state()
     if gui is None:
-        return "session=— revision=— undo=— edits=—"
-    net = f" | network={controller.network_error}" if controller.network_error else ""
+        return "工作階段=— 修訂=— 復原深度=— 可復原=— 有編輯=—"
+    net = f" | 網路={controller.network_error}" if controller.network_error else ""
     return (
-        f"session={gui.session_id} revision={gui.revision} "
-        f"undo_depth={gui.undo_depth} can_undo={gui.can_undo} "
-        f"has_user_edits={gui.has_user_edits}{net}"
+        f"工作階段={gui.session_id} 修訂={gui.revision} "
+        f"復原深度={gui.undo_depth} 可復原={gui.can_undo} "
+        f"有編輯={gui.has_user_edits}{net}"
     )
 
 
 def _mode_text(controller: AnalysisController) -> str:
-    drag = controller.drag_tool.value if controller.drag_tool else "OFF"
-    hints = "A cycle · D remove · F pan/zoom · Ctrl+Z undo · Esc"
-    return f"edit={controller.edit_mode.value} drag={drag}  |  {hints}"
+    """Plain-text mode summary for tests; UI uses ``_mode_panel``."""
+    label, _color, _hint = _MODE_BADGE[controller.edit_mode]
+    drag = controller.drag_tool.value if controller.drag_tool else "關閉"
+    return f"編輯={label} 拖曳={drag}"
+
+
+def _mode_panel(controller: AnalysisController) -> html.Div:
+    """Owner-facing mode badge and mode-specific restriction hint only."""
+    label, color, hint = _MODE_BADGE[controller.edit_mode]
+    drag = (
+        "平移"
+        if controller.drag_tool is DragTool.PAN
+        else "縮放"
+        if controller.drag_tool is DragTool.ZOOM
+        else "關閉"
+    )
+    return html.Div(
+        className="sa-mode-panel",
+        children=[
+            html.Div(
+                style={
+                    "display": "flex",
+                    "alignItems": "center",
+                    "gap": "12px",
+                    "flexWrap": "wrap",
+                },
+                children=[
+                    html.Span("目前編輯模式", style={"fontSize": "15px"}),
+                    html.Span(
+                        label,
+                        style={
+                            "backgroundColor": color,
+                            "color": "#fff",
+                            "fontWeight": "800",
+                            "fontSize": "18px",
+                            "padding": "6px 14px",
+                            "borderRadius": "4px",
+                            "letterSpacing": "0.02em",
+                        },
+                    ),
+                    html.Span(f"拖曳：{drag}", style={"fontSize": "14px"}),
+                ],
+            ),
+            html.Div(
+                hint,
+                style={
+                    "marginTop": "6px",
+                    "fontWeight": "600",
+                    "color": color,
+                    "fontSize": "15px",
+                },
+            ),
+        ],
+    )
 
 
 def _feedback_text(controller: AnalysisController) -> str:
     fb = controller.feedback
-    return f"{fb.status} [{fb.code}] {fb.message}"
+    logger.info(
+        "gui_feedback status=%s code=%s message=%s",
+        fb.status,
+        fb.code,
+        fb.message,
+    )
+    mapped = feedback_text_zh(status=fb.status, code=fb.code, message=fb.message)
+    if mapped is not None:
+        return mapped
+    return "操作未完成，請重試。"
 
 
-def _pivot_table(controller: AnalysisController) -> html.Table | html.Div:
+def _pivot_table(
+    controller: AnalysisController,
+    *,
+    selected_pivot_id: str = "",
+) -> html.Div:
     rows = controller.pivot_table_rows()
+    selected = (selected_pivot_id or "").strip()
+    header = html.Tr(
+        [
+            html.Th(c, style={"position": "sticky", "top": 0, "background": "#f5f5f5"})
+            for c in ("日期", "型別", "價格", "來源", "狀態", "選定")
+        ]
+    )
     if not rows:
-        return html.Div("No pivots")
-    header = html.Tr([html.Th(c) for c in ("date", "type", "price", "source", "status", "pick")])
-    body = [
-        html.Tr(
-            [
-                html.Td(row["date"]),
-                html.Td(row["type"]),
-                html.Td(f"{row['price']:.4g}"),
-                html.Td(row["source"]),
-                html.Td(row["status"]),
-                html.Td(
-                    html.Button(
-                        "use",
-                        id={"type": "pick-pivot", "index": row["pivot_id"]},
-                        n_clicks=0,
-                    )
-                ),
-            ]
+        body: list[Any] = [html.Div("尚無極點", style={"padding": "6px", "fontSize": "12px"})]
+        return html.Div(body)
+
+    selected_label = "（尚未選定）"
+    table_rows = []
+    for row in rows:
+        is_selected = row["pivot_id"] == selected
+        if is_selected:
+            selected_label = selected_pivot_label_zh(
+                day=str(row["date"]),
+                pivot_type=str(row["type"]),
+                price=float(row["price"]),
+                locked=bool(row.get("locked", False)),
+            )
+        row_style = {
+            "backgroundColor": "#fff8e1" if is_selected else "transparent",
+            "fontWeight": "700" if is_selected else "400",
+        }
+        btn_label = "目前選定" if is_selected else "選定"
+        table_rows.append(
+            html.Tr(
+                [
+                    html.Td(row["date"]),
+                    html.Td(pivot_type_zh(str(row["type"]))),
+                    html.Td(f"{row['price']:.4g}"),
+                    html.Td(row["source"]),
+                    html.Td(row["status"]),
+                    html.Td(
+                        html.Button(
+                            btn_label,
+                            id={"type": "pick-pivot", "index": row["pivot_id"]},
+                            n_clicks=0,
+                            style={"fontSize": "11px"},
+                        )
+                    ),
+                ],
+                style=row_style,
+            )
         )
-        for row in rows
-    ]
-    return html.Table([html.Thead(header), html.Tbody(body)])
+    return html.Div(
+        style={"fontSize": "12px"},
+        children=[
+            html.Div(
+                f"目前選定極點：{selected_label}",
+                style={"marginBottom": "4px", "fontWeight": "600", "fontSize": "12px"},
+            ),
+            html.Table(
+                [html.Thead(header), html.Tbody(table_rows)],
+                style={"width": "100%", "borderCollapse": "collapse", "fontSize": "12px"},
+            ),
+        ],
+    )
+
+
+def _modal_overlay_style(controller: AnalysisController) -> dict[str, Any]:
+    """Centered overlay style; hidden when no pending confirmation."""
+    if controller.pending_modal is None:
+        return dict(_MODAL_OVERLAY_HIDDEN)
+    return dict(_MODAL_OVERLAY_VISIBLE)
+
+
+def _modal_panel(controller: AnalysisController) -> html.Div:
+    """Return modal inner content marker for tests (layout hosts real IDs)."""
+    title, body, _options = _modal_view(controller)
+    return html.Div([html.Div(title), html.Div(body)])
 
 
 def _modal_view(controller: AnalysisController) -> tuple[str, str, list[dict[str, str]]]:
@@ -74,22 +241,26 @@ def _modal_view(controller: AnalysisController) -> tuple[str, str, list[dict[str
     options: list[dict[str, str]] = []
     if modal.kind == "remove_alternatives":
         for i, alt in enumerate(modal.payload.get("alternatives", [])):
-            options.append({"label": f"{alt['kind']}: {alt['label']}", "value": str(i)})
+            kind = str(alt.get("kind", ""))
+            label = str(alt.get("label", ""))
+            if kind == "DEMOTE":
+                options.append({"label": f"降級為自動：{label}", "value": str(i)})
+            elif kind.startswith("PAIR"):
+                options.append({"label": f"成對刪除：{label}", "value": str(i)})
+            else:
+                options.append({"label": f"{kind}：{label}", "value": str(i)})
     elif modal.kind == "ambiguous_pivot":
         for cand in modal.payload.get("candidates", []):
             options.append(
                 {
-                    "label": f"{cand['type']} @ {cand['date']} ({cand['price']})",
+                    "label": (
+                        f"{cand['date']} {pivot_type_zh(str(cand['type']))} "
+                        f"（價格 {cand['price']}）"
+                    ),
                     "value": str(cand["pivot_id"]),
                 }
             )
-    elif modal.kind in {
-        "fill_permission",
-        "confirm_reload",
-        "confirm_reconfigure",
-        "pair_add",
-    }:
-        options.append({"label": "Confirm", "value": "confirm"})
+    # Single-confirm kinds: no dropdown — Confirm/Cancel buttons only.
     return modal.title, modal.body, options
 
 
@@ -99,6 +270,48 @@ def _graph_dragmode(controller: AnalysisController) -> str:
     if controller.drag_tool is DragTool.ZOOM:
         return "zoom"
     return "select"
+
+
+def _xaxis_range_from_figure(figure: dict[str, Any] | None) -> tuple[float, float] | None:
+    """Read category x-axis range from a figure dict, if present."""
+    if not isinstance(figure, dict):
+        return None
+    layout = figure.get("layout")
+    if not isinstance(layout, dict):
+        return None
+    xaxis = layout.get("xaxis")
+    if not isinstance(xaxis, dict):
+        return None
+    if xaxis.get("autorange") is True:
+        return None
+    raw = xaxis.get("range")
+    if isinstance(raw, (list, tuple)) and len(raw) >= 2:
+        try:
+            return float(raw[0]), float(raw[1])
+        except (TypeError, ValueError):
+            return None
+    return None
+
+
+def _sync_figure_visible_yscale(
+    fig_dict: dict[str, Any],
+    snapshot: MarketSnapshot | None,
+    *,
+    x_range: tuple[float, float] | None = None,
+) -> str:
+    """Fit Y axis/annotations to visible OHLC; return label text (view-only)."""
+    if snapshot is None or not snapshot.bars:
+        return format_visible_extremes_label(None)
+    resolved = x_range if x_range is not None else _xaxis_range_from_figure(fig_dict)
+    extremes = visible_ohlc_extremes(snapshot, x_range=resolved)
+    if extremes is None:
+        return format_visible_extremes_label(None)
+    fig = go.Figure(fig_dict)
+    apply_visible_y_autoscale(fig, extremes)
+    updated = fig.to_dict()
+    fig_dict["layout"] = updated.get("layout", fig_dict.get("layout", {}))
+    # Preserve data/uirevision identity from the rebuilt figure.
+    return format_visible_extremes_label(extremes)
 
 
 def register_callbacks(app: Dash, controller: AnalysisController) -> None:
@@ -120,6 +333,7 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
                     else if (!ev.ctrlKey && (ev.key === 'a' || ev.key === 'A')) key = 'A';
                     else if (!ev.ctrlKey && (ev.key === 'd' || ev.key === 'D')) key = 'D';
                     else if (!ev.ctrlKey && (ev.key === 'f' || ev.key === 'F')) key = 'F';
+                    else if (!ev.ctrlKey && (ev.key === 's' || ev.key === 'S')) key = 'S';
                     else if (ev.key === 'Escape') key = 'ESC';
                     if (!key) return;
                     ev.preventDefault();
@@ -145,11 +359,14 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
         Output("feedback-bar", "children"),
         Output("mode-bar", "children"),
         Output("pivot-table", "children"),
+        Output("modal-overlay", "style"),
         Output("modal-title", "children"),
         Output("modal-body", "children"),
         Output("modal-choice", "options"),
+        Output("modal-choice-wrap", "style"),
         Output("csv-download", "data"),
-        Output("selected-pivot-id", "value"),
+        Output("selected-pivot-id", "data"),
+        Output("visible-range-bar", "children"),
         Input("load-btn", "n_clicks"),
         Input("undo-btn", "n_clicks"),
         Input("reset-btn", "n_clicks"),
@@ -169,9 +386,10 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
         State("threshold-input", "value"),
         State("le-window-input", "value"),
         State("kline-graph", "figure"),
-        State("selected-pivot-id", "value"),
+        State("selected-pivot-id", "data"),
         State("pair-date-input", "value"),
         State("modal-choice", "value"),
+        State("drag-guard-store", "data"),
         prevent_initial_call=False,
     )
     def _main_callback(
@@ -197,6 +415,7 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
         selected_pivot: str | None,
         pair_date: str | None,
         modal_choice: str | None,
+        drag_guard: dict[str, Any] | None,
     ) -> tuple[Any, ...]:
         triggered = ctx.triggered_id
         download: Any = no_update
@@ -228,9 +447,7 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
                 }
                 controller.feedback.status = "SUCCESS"
                 controller.feedback.code = "CSV_EXPORT"
-                controller.feedback.message = (
-                    f"exported {result.row_count} rows rev={result.revision}"
-                )
+                controller.feedback.message = "CSV 已匯出。"
         elif triggered == "lock-btn" and selected:
             controller.lock_unlock(selected, lock=True)
         elif triggered == "unlock-btn" and selected:
@@ -238,17 +455,27 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
         elif triggered == "pair-add-btn" and pair_date:
             controller.request_pair_add(date.fromisoformat(str(pair_date).strip()))
         elif triggered == "kline-graph" and click_data:
-            points = click_data.get("points") or []
-            if points:
-                point = points[0]
-                controller.handle_click(
-                    customdata=point.get("customdata"),
-                    curve_number=int(point.get("curveNumber", 0)),
-                    figure=figure,
-                )
-                cd = point.get("customdata")
-                if isinstance(cd, dict) and isinstance(cd.get("pivot_id"), str):
-                    selected = str(cd["pivot_id"])
+            if isinstance(drag_guard, dict) and drag_guard.get("suppress"):
+                logger.info("gui_click_suppressed_by_drag_guard")
+            elif controller.pending_modal is not None:
+                logger.info("gui_click_ignored_while_modal_open")
+            else:
+                points = click_data.get("points") or []
+                if points:
+                    point = points[0]
+                    curve_number = int(point.get("curveNumber", 0))
+                    controller.handle_click(
+                        customdata=point.get("customdata"),
+                        curve_number=curve_number,
+                        figure=figure,
+                    )
+                    cd = point.get("customdata")
+                    if (
+                        classify_trace(curve_number, figure) == "zz_effective"
+                        and isinstance(cd, dict)
+                        and isinstance(cd.get("pivot_id"), str)
+                    ):
+                        selected = str(cd["pivot_id"])
         elif triggered == "hotkey-store" and isinstance(hotkey, dict):
             key = hotkey.get("key")
             if key == "A":
@@ -257,6 +484,8 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
                 controller.on_d_key()
             elif key == "F":
                 controller.on_f_key()
+            elif key == "S":
+                controller.on_s_key()
             elif key == "ESC":
                 controller.on_escape()
         elif triggered == "modal-confirm":
@@ -269,19 +498,80 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
         fig = controller.build_figure()
         fig_dict = fig.to_dict()
         fig_dict.setdefault("layout", {})["dragmode"] = _graph_dragmode(controller)
+        # Preserve prior zoom window on rebuild (uirevision may not copy range into dict).
+        prior_x = _xaxis_range_from_figure(figure)
+        if prior_x is not None and triggered != "load-btn":
+            fig_dict.setdefault("layout", {}).setdefault("xaxis", {})["range"] = list(prior_x)
+            fig_dict["layout"]["xaxis"]["autorange"] = False
+        visible_label = _sync_figure_visible_yscale(
+            fig_dict,
+            controller.snapshot,
+            x_range=None if triggered == "load-btn" else prior_x,
+        )
         title, body, options = _modal_view(controller)
+        choice_style = {"marginBottom": "12px", "display": "block" if options else "none"}
         return (
             fig_dict,
             _state_text(controller),
             _feedback_text(controller),
-            _mode_text(controller),
-            _pivot_table(controller),
+            _mode_panel(controller),
+            _pivot_table(controller, selected_pivot_id=selected),
+            _modal_overlay_style(controller),
             title,
             body,
             options,
+            choice_style,
             download,
             selected,
+            visible_label,
         )
+
+    @app.callback(
+        Output("kline-graph", "figure", allow_duplicate=True),
+        Output("visible-range-bar", "children", allow_duplicate=True),
+        Input("kline-graph", "relayoutData"),
+        State("kline-graph", "figure"),
+        prevent_initial_call=True,
+    )
+    def _on_graph_relayout(
+        relayout: dict[str, Any] | None,
+        figure: dict[str, Any] | None,
+    ) -> tuple[Any, Any]:
+        """View-only Y AutoScale on pan/zoom/reset; no analysis mutation."""
+        if not isinstance(figure, dict) or not figure.get("data"):
+            return no_update, no_update
+        # Ignore pure Y-axis drag/layout noise without X change or autorange reset.
+        x_range = parse_xaxis_range_from_relayout(relayout)
+        autorange_x = bool(isinstance(relayout, dict) and relayout.get("xaxis.autorange") is True)
+        if x_range is None and not autorange_x:
+            # Still accept combined ranges under nested keys after some Plotly versions.
+            if not isinstance(relayout, dict):
+                return no_update, no_update
+            interesting = any(
+                str(k).startswith("xaxis.range") or k in {"xaxis.autorange", "autosize"}
+                for k in relayout
+            )
+            if not interesting:
+                return no_update, no_update
+        fig_dict = dict(figure)
+        fig_dict["layout"] = dict(figure.get("layout") or {})
+        if x_range is not None:
+            fig_dict["layout"].setdefault("xaxis", {})
+            if isinstance(fig_dict["layout"]["xaxis"], dict):
+                xaxis = dict(fig_dict["layout"]["xaxis"])
+                xaxis["range"] = list(x_range)
+                xaxis["autorange"] = False
+                fig_dict["layout"]["xaxis"] = xaxis
+        elif autorange_x:
+            fig_dict["layout"].setdefault("xaxis", {})
+            if isinstance(fig_dict["layout"]["xaxis"], dict):
+                xaxis = dict(fig_dict["layout"]["xaxis"])
+                xaxis.pop("range", None)
+                xaxis["autorange"] = True
+                fig_dict["layout"]["xaxis"] = xaxis
+            x_range = None
+        label = _sync_figure_visible_yscale(fig_dict, controller.snapshot, x_range=x_range)
+        return fig_dict, label
 
 
 def _confirm_modal(controller: AnalysisController, choice: str | None) -> None:
@@ -320,11 +610,13 @@ def _confirm_modal(controller: AnalysisController, choice: str | None) -> None:
 def _cancel_modal(controller: AnalysisController) -> None:
     modal = controller.pending_modal
     if modal is None:
-        controller.on_escape()
         return
     if modal.kind == "fill_permission":
         controller.confirm_fill_permission(allow=False)
     elif modal.kind == "pair_add":
         controller.confirm_pair_add(allow=False)
     else:
-        controller.on_escape()
+        controller.pending_modal = None
+        controller.feedback.status = "NO_OP"
+        controller.feedback.code = "MODAL_CANCELLED"
+        controller.feedback.message = "已取消，狀態未變更。"

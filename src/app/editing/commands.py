@@ -328,7 +328,7 @@ def _apply_add(
             "date",
         )
 
-    current, current_conflict, _blocked = _reconcile(
+    current, current_conflict, current_blocked = _reconcile(
         session,
         snapshot,
         series_id=series_id,
@@ -336,11 +336,17 @@ def _apply_add(
         tombstones=session.tombstones,
     )
     if current_conflict is not None:
+        # SPEC §6.2: return exact blocked extrema keys for fill-permission UI.
+        affected: tuple[str, ...] = (
+            current_blocked
+            if current_conflict == "TOMBSTONE_BLOCKS_FILL" and current_blocked
+            else ("effective_pivots",)
+        )
         return _conflict(
             current_conflict,
             f"current effective sequence is inconsistent ({current_conflict}); "
             "this edit was not applied",
-            "effective_pivots",
+            *affected,
         )
 
     opposite = next(
@@ -430,8 +436,7 @@ def _apply_add(
                     "these exact keys and retry ADD atomically; Base suppression of old "
                     "AUTO/MANUAL anchors is unchanged."
                 ),
-                "effective_pivots",
-                "fill_eligibility",
+                *blocked,
             )
         return _conflict(
             conflict,
@@ -588,8 +593,7 @@ def _apply_pair_add(
                     "and the analysis is unchanged. Required canonical extremum(s) "
                     f"blocked: [{detail}]."
                 ),
-                "effective_pivots",
-                "fill_eligibility",
+                *blocked,
             )
         return _conflict(
             conflict,

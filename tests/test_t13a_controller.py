@@ -141,7 +141,8 @@ def test_add_low_from_bar_click_commits() -> None:
     assert ctrl.edit_mode is EditMode.ADD_LOW  # continuous mode
 
 
-def test_drag_tool_blocks_edit_clicks() -> None:
+def test_drag_tool_allows_single_click_edit() -> None:
+    """R2: PAN/ZOOM mode itself must not block normal single-click edits."""
     ctrl = _seeded_controller()
     ctrl.edit_mode = EditMode.ADD_HIGH
     ctrl.drag_tool = DragTool.PAN
@@ -156,10 +157,11 @@ def test_drag_tool_blocks_edit_clicks() -> None:
             "bar_idx": 1,
         },
         curve_number=0,
-        figure={"data": [{"name": "ohlc"}]},
+        figure={"data": [{"meta": {"layer": "ohlc"}}]},
     )
-    assert ctrl.workspace.committed.revision == before  # type: ignore[union-attr]
-    assert ctrl.feedback.code == "DRAG_ACTIVE"
+    # Edit path ran (engine may SUCCESS or CONFLICT); never DRAG_ACTIVE gate.
+    assert ctrl.feedback.code != "DRAG_ACTIVE"
+    assert ctrl.drag_tool is DragTool.PAN
 
 
 def test_f_does_not_clear_edit_mode() -> None:
@@ -169,7 +171,8 @@ def test_f_does_not_clear_edit_mode() -> None:
     assert ctrl.drag_tool is DragTool.PAN
     assert ctrl.edit_mode is EditMode.ADD_LOW
     ctrl.on_a_key()
-    assert ctrl.drag_tool is None
+    # A cycles edit mode only; drag tool stays (R2 separation).
+    assert ctrl.drag_tool is DragTool.PAN
     assert ctrl.edit_mode is EditMode.NAVIGATE
 
 
