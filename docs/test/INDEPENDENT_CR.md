@@ -618,3 +618,46 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | Wave 1／W2-01／原始 FAIL | **保留不覆寫** |
 | Evidence | 私人 `20261208_t13a2_uat_feedback_delta/`（`CR_DELTA_T13A2_W2_02.md`） |
 | Owner Acceptance | **接受 PASS WITH NOTES** → Formal UAT 完成 → FA **ACCEPT WITH NOTES**；T13-A-2 **CLOSED** |
+
+---
+
+## T13-A-3 Integration（PR #15｜2026-12-08）
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | Base `79c1d5bb…` → Product Candidate `5412438b270fd38ea7ff67b26b58e6ead1a193da`（測試＋文件；**無**產品碼變更） |
+| Docs tip | `f9282a6658f95d05b7979422a589e1c2880737fa`（docs-only） |
+| Candidate CI | [48038371605](https://github.com/poyu88/stock_analysis/actions/runs/48038371605) SUCCESS |
+| Docs tip CI | [48039501114](https://github.com/poyu88/stock_analysis/actions/runs/48039501114) SUCCESS |
+| Clean Clone | **403 passed＋1 skipped**；branch cover **80.48%**；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Formal UAT readiness（ICR 當時） | **READY WITH NOTES** → 其後 Owner 已授 Formal UAT |
+| Advisory | A3-R01～R03 **ACCEPTED／CONFIRMED**（正式 V07-UI UAT 責任；母 V05／VP-005；母 T06／T13-A 結案條件） |
+| Evidence | 私人 `20261208_t13a3_independent_cr/`（`CR_REPORT_T13A3.md`）；PR comment `7517627018` |
+| Owner Acceptance（ICR） | **接受 PASS WITH NOTES**（授權 Formal V07-UI UAT） |
+| Formal UAT | **PASS WITH NOTES**（ENGINEERING 6／6＋OWNER_LIVE 4／4；見 `UAT_T13A3_V07_UI.md`） |
+| OWNER_LIVE | **PASS**（OL-1～OL-4；Owner 2026-12-08） |
+| FA readiness（當時） | **READY WITH NOTES** → 其後 Owner FA **ACCEPT WITH NOTES**；T13-A-3 **CLOSED**；V07-UI **PASS** |
+| 本輪 ICR 不做 | （歷史）修碼／Merge；結案見 FA_CLOSEOUT |
+
+### Findings（T13-A-3）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| ICR-T13A3-N1 | Info | **OPEN／非阻擋** | Clean Clone 403＋1 skipped vs Report 404；私有原型 skip≠PASS |
+| ICR-T13A3-N2 | Info | **OPEN／非阻擋** | 新測以 set／revision 為主；序／全欄位由探針＋T09 工廠補強 |
+| ICR-T13A3-N3 | Info | **OPEN／非阻擋**（繼承） | `callbacks.py` cover ~35%；本輪無產品碼變更 |
+| A3-R01～R03 | Note | **ACCEPTED** | Formal UAT／母 V05／VP-005／母 T06／T13-A 邊界維持 |
+
+**阻擋性 Finding：無。** 私人 ICR 報告／探針**不覆寫**既有 A-1／A-2 證據。
+
+### 工程驗收 vs CR 三態（T13-A-3）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `5412438b…` |
+| Formal UAT | **PASS WITH NOTES**（ENG 6／6＋OL 4／4） |
+| FA／Closeout | **ACCEPT WITH NOTES**；T13-A-3 **CLOSED**；V07-UI **PASS** |
+| 母 V05／VP-005 | **PENDING（建議可裁 PASS）** |
+| VP-011 | **PENDING** |
+| 母 T06／T13-A | **建議 CLOSED**（待 Owner Closeout Review 明示） |

@@ -44,7 +44,7 @@
 | 項目 | 狀態 |
 |---|---|
 | T13-A-2 Persistence | **NOT_STARTED**（不開始） |
-| T13-A-3 V07-UI 同 revision | **NOT_STARTED**／正式責任保留 |
+| T13-A-3 V07-UI 同 revision | 其後 **AWAITING OWNER PR REVIEW**（見 `T13A3_IMPLEMENTATION_REPORT.md`；≠ Formal UAT／母 PASS） |
 | 母 T06／VP-005／VP-011 | **PENDING** |
 | 母 T13／T17 | **不宣告 PASS** |
 | 產品功能（本 Closeout 輪） | **未修改** |

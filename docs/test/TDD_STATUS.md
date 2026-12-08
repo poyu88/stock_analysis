@@ -4,6 +4,64 @@
 
 ---
 
+## T13-A-3 Closeout（2026-12-08｜CLOSED｜FA ACCEPT WITH NOTES）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **T13-A-3 CLOSED** |
+| Final Acceptance | **ACCEPT WITH NOTES** |
+| Formal UAT | **PASS WITH NOTES**（ENG 6／6＋OL 4／4） |
+| Accepted Candidate | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
+| Candidate CI | [`48038371605`](https://github.com/poyu88/stock_analysis/actions/runs/48038371605) **SUCCESS** |
+| Docs tip（FA 前） | `aa8477e5565a8abe4434092568877d6dd749354e`／[`48081729070`](https://github.com/poyu88/stock_analysis/actions/runs/48081729070) **SUCCESS** |
+| PR | [#15](https://github.com/poyu88/stock_analysis/pull/15) |
+| V07-UI | **PASS** |
+| Merge SHA | _Merge 後回填_ |
+| Merge master CI | _Merge 後回填_ |
+| Closeout tip | _Closeout 後於 FA_CLOSEOUT／附記回填（不無限自指）_ |
+| Notes | ICR-T13A3-N1～N3／A3-R01～R03 **ACCEPTED** |
+| 公開摘要 | `docs/test/UAT_T13A3_V07_UI.md` |
+| 私人 | `20261208_t13a3_formal_uat/FA_CLOSEOUT_T13A3.md` |
+| 母項 | 結案建議見 FA_CLOSEOUT；**未**自動 PASS 未履行項（VP-011 等） |
+| 本輪不做 | T10／T13-B |
+
+---
+
+## T13-A-3 Formal UAT（2026-12-08｜歷史｜PASS WITH NOTES）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（其後 FA ACCEPT WITH NOTES → Merge／Closeout） |
+| Product Candidate | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
+| Independent CR | **PASS WITH NOTES** |
+| ENGINEERING | **PASS 6／6** |
+| OWNER_LIVE | **PASS 4／4** |
+| Formal UAT Verdict | **PASS WITH NOTES** |
+| FA | 見 Closeout（**ACCEPT WITH NOTES**） |
+| 公開摘要 | `docs/test/UAT_T13A3_V07_UI.md` |
+
+---
+
+## T13-A-3 Integration（2026-12-08｜歷史｜工程送審）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（其後 ICR＋Formal UAT ENGINEERING） |
+| Base | `79c1d5bb83782d3e09b3479d0881549e14894d62`（master tip CI `48035055908` SUCCESS） |
+| 產品碼 | **未改**（無實質缺陷） |
+| 新增 | `tests/test_t13a3_v07_ui_same_revision.py`（圖／表／CSV 同 revision＋Checkpoint 恢復） |
+| RED | 不適用產品行為缺口（既有 A-1／A-2 已滿足；本輪＝整合／特徵化斷言） |
+| 本機 REGRESSION | `ruff check`／`ruff format --check`／`mypy`／`pytest -q` **exit 0**；**404 passed**；branch cover **80.48%** |
+| Candidate | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
+| PR | [#15](https://github.com/poyu88/stock_analysis/pull/15) |
+| Candidate CI | [`48038371605`](https://github.com/poyu88/stock_analysis/actions/runs/48038371605) **SUCCESS**（ruff／mypy／pytest） |
+| Docs tip／CI | `f9282a66…`／[`48039501114`](https://github.com/poyu88/stock_analysis/actions/runs/48039501114) **SUCCESS** |
+| 正式 V07-UI／瀏覽器 UAT | 見上一節 Formal UAT |
+| 母 T06／VP-005／VP-011／母 T13-A | **PENDING／IN_PROGRESS（不宣告 PASS）** |
+| 報告 | `docs/tasks/T13A3_IMPLEMENTATION_REPORT.md` |
+
+---
+
 ## T13-A-2 Closeout（2026-12-08｜CLOSED）
 
 | 項目 | 值 |

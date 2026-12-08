@@ -19,7 +19,7 @@
 | Final Acceptance | **ACCEPT WITH NOTES** |
 | V06p／VP-005e | **PASS** |
 | T13-A-2 | **CLOSED** |
-| A-3／T13-B／母 VP-005 | **未展開／PENDING** |
+| A-3／T13-B／母 VP-005 | A-3 其後送審（見 `T13A3_IMPLEMENTATION_REPORT.md`）；T13-B／母 VP-005 **PENDING** |
 
 > **STOP — T13-A-2 CLOSEOUT / AWAITING OWNER REVIEW**（Merge／Closeout SHA 回填見 TDD_STATUS）
 
