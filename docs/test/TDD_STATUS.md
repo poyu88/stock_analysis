@@ -4,6 +4,23 @@
 
 ---
 
+## T13-A-3 Integration（2026-12-08｜AWAITING OWNER PR REVIEW）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **T13-A-3 AWAITING OWNER PR REVIEW**（≠ FA／Merge／Closeout；≠ 母 T13-A／VP PASS） |
+| Base | `79c1d5bb83782d3e09b3479d0881549e14894d62`（master tip CI `48035055908` SUCCESS） |
+| 產品碼 | **未改**（無實質缺陷） |
+| 新增 | `tests/test_t13a3_v07_ui_same_revision.py`（圖／表／CSV 同 revision＋Checkpoint 恢復） |
+| RED | 不適用產品行為缺口（既有 A-1／A-2 已滿足；本輪＝整合／特徵化斷言） |
+| 本機 REGRESSION | `ruff check`／`ruff format --check`／`mypy`／`pytest -q` **exit 0**；**404 passed**；branch cover **80.48%** |
+| Candidate／PR／CI | _Push／PR 後回填_ |
+| 正式 V07-UI／瀏覽器 UAT | **未執行** |
+| 母 T06／VP-005／VP-011／母 T13-A | **PENDING／IN_PROGRESS（不宣告 PASS）** |
+| 報告 | `docs/tasks/T13A3_IMPLEMENTATION_REPORT.md` |
+
+---
+
 ## T13-A-2 Closeout（2026-12-08｜CLOSED）
 
 | 項目 | 值 |

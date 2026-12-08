@@ -618,3 +618,15 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | Wave 1／W2-01／原始 FAIL | **保留不覆寫** |
 | Evidence | 私人 `20261208_t13a2_uat_feedback_delta/`（`CR_DELTA_T13A2_W2_02.md`） |
 | Owner Acceptance | **接受 PASS WITH NOTES** → Formal UAT 完成 → FA **ACCEPT WITH NOTES**；T13-A-2 **CLOSED** |
+
+---
+
+## T13-A-3 Integration（PR pending｜2026-12-08）
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | Base `79c1d5bb…` → A-3 工程整合（測試＋文件；**無**產品碼變更） |
+| 狀態 | **AWAITING OWNER PR REVIEW**（本節僅指針；≠ Independent CR Verdict） |
+| 證據 | `docs/tasks/T13A3_IMPLEMENTATION_REPORT.md`；`tests/test_t13a3_v07_ui_same_revision.py` |
+| 本輪不做 | Independent CR／Formal UAT／FA／Merge／Closeout；不宣告母 VP／T13-A PASS |
+| Findings | 工程自檢無重大 Finding；Owner／後續 CR 於同一 PR Comment 集中 |
