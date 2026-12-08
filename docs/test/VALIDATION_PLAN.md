@@ -2,7 +2,7 @@
 
 文件狀態：DRAFT；本次未執行原型、下載行情、啟動 Dash 或跑 pytest。唯一實際檢查為來源靜態閱讀及 Python compile 診斷，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
 
-**T08／T09／T13 分責（契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1；CLOSED）；V07 匯出工廠＝T09（SPEC §8.2 **Frozen** 2026-12-05）；CSV **下載功能**＝**T13-A-1**（**CLOSED**＠FA 2026-12-07；≠ 正式 V07-UI）；**正式 V07-UI／同 revision 整合驗收**＝**T13-A-3**（工程整合 **AWAITING OWNER PR REVIEW**；瀏覽器 Formal UAT **未**執行；≠ PASS）；V14 極點瀏覽器 Core＝**T13-A-1 CLOSED**，交易／PnL UI＝T13-B；Session Persistence＝**T13-A-2 CLOSED**（V06p／VP-005e **PASS**）。T13-A＝A-1 CLOSED＋A-2 CLOSED＋A-3 送審中（≠ 母 T13-A／T06／VP PASS）。母 T06 仍 **IN_PROGRESS**。
+**T08／T09／T13 分責（契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1；CLOSED）；V07 匯出工廠＝T09（SPEC §8.2 **Frozen** 2026-12-05）；CSV **下載功能**＝**T13-A-1**（**CLOSED**＠FA 2026-12-07；≠ 正式 V07-UI）；**正式 V07-UI／同 revision 整合驗收**＝**T13-A-3**（Formal UAT **PASS WITH NOTES**；FA **READY WITH NOTES**；≠ 已 FA／母 PASS）；V14 極點瀏覽器 Core＝**T13-A-1 CLOSED**，交易／PnL UI＝T13-B；Session Persistence＝**T13-A-2 CLOSED**（V06p／VP-005e **PASS**）。T13-A＝A-1 CLOSED＋A-2 CLOSED＋A-3 Formal UAT 完成／待 FA（≠ 母 T13-A／T06／VP PASS）。母 T06 仍 **IN_PROGRESS**。
 
 ## 1. 測試分層
 
@@ -25,7 +25,7 @@
 | V05c | FR-05／T06-C | EV（C01–C04／C08）；C06 結構序；**禁**同棒 AUTO_FILL；Pair ADD；R2；死結案例（D03-T06-C／SPEC §6.3；**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `e4255b1…`） |
 | V06 | FR-06／T07 | D03-T07／SPEC §6.4：增刪／補點／RESET／RECONFIGURE 成功提交後 undo 一步，參數與點位整包同步；Pair 原子一步；空 stack／非法／CONFLICT／NO_OP／STALE／跨 Session 不提交；revision 單調遞增不重用；≤30 丟最舊；連續 Undo；RESET／RECONFIGURE 可完整撤銷（**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `3a9a875…`）。**澄清**：RECONFIGURE＝同 `session_id` 一步提交，**非**新 Session |
 | V06p | FR-06／T13-A-2 | D05-T13A／SPEC §9.2／OD-A2 **Frozen**：Checkpoint round-trip（committed＋Undo≤30＋snapshot＋config）；含**新 Session** 暫存（P1）；啟動自動恢復且模式＝NAVIGATE、不重分析／不增 Undo（P2）；寫入失敗保留記憶體＋最後有效 Checkpoint、可重存且不增 revision／Undo（P3）；損毀／不相容不載入、不部分恢復（P4）；**不以 CSV 充 Session 備份**；Accepted Candidate `07eb43b…`；Formal UAT **PASS WITH NOTES**；Owner FA **ACCEPT WITH NOTES**；**V06p／VP-005e PASS**（T13-A-2 **CLOSED**；≠ 母 VP-005／A-3） |
-| V07 | FR-07／T09 | SPEC §8.2：BOM、固定 15 欄、空表標頭、**保留 Effective 結構序**、同棒雙極兩序、price round-trip／threshold `f`、檔名、僅完整 ZZ Effective（**匯出工廠 Formal UAT PASS**＠Owner FA／Closeout 2026-12-05；Candidate `3a10b83…`；Merge `bc33502…`；14／0／0；T09 **CLOSED**）；A-3 Formal UAT **ENGINEERING PASS 6／6**（Candidate `5412438…`；`UAT_T13A3_V07_UI.md`）；OWNER_LIVE **AWAITING**；整體 **PASS WITH NOTES**；≠ 母 VP-005 PASS |
+| V07 | FR-07／T09 | SPEC §8.2：BOM、固定 15 欄、空表標頭、**保留 Effective 結構序**、同棒雙極兩序、price round-trip／threshold `f`、檔名、僅完整 ZZ Effective（**匯出工廠 Formal UAT PASS**＠Owner FA／Closeout 2026-12-05；Candidate `3a10b83…`；Merge `bc33502…`；14／0／0；T09 **CLOSED**）；A-3 Formal UAT **PASS WITH NOTES**（ENGINEERING 6／6＋OWNER_LIVE 4／4；Candidate `5412438…`；`UAT_T13A3_V07_UI.md`；FA **READY WITH NOTES**；≠ 已 FA／母 VP-005 PASS） |
 | V08 | FR-08 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕 |
 | V09 | FR-09 | 平均成本、部分賣出、清倉、超賣、缺資料及精度；真實對帳需核准成本政策與權威基準 |
 | V10 | FR-09 | PnL trace 與 PnlSeries 逐列相等、正紅負綠、零線、缺值不畫成零、點位增刪不改損益 |
@@ -249,11 +249,11 @@
 ### T13-A-3 Formal UAT／ICR（2026-12-08；追加）
 
 - Independent CR：**PASS WITH NOTES**＠`5412438…`（Clean 403＋1 skip；cover 80.48%；阻擋 Finding 無）。
-- ENGINEERING Formal UAT：**PASS 6／6**（圖／表／CSV 內容＋結構序；編輯／視圖／Undo／跨重啟）。
-- OWNER_LIVE：**AWAITING**（OL-1～OL-4；`docs/test/UAT_T13A3_V07_UI.md`）。
-- Formal UAT Verdict：**PASS WITH NOTES**；FA readiness：**READY WITH NOTES**（≠ FA／Merge）。
+- ENGINEERING：**PASS 6／6**；OWNER_LIVE：**PASS 4／4**（OL-1～OL-4）。
+- Formal UAT Verdict：**PASS WITH NOTES**；FA readiness：**READY WITH NOTES**（**未**執行 FA／Merge／Closeout）。
 - 母 V05／VP-005／VP-011／母 T13-A／T06：**PENDING／IN_PROGRESS**（不宣告 PASS）。
-- 私人證據：`20261208_t13a3_independent_cr/`；`20261208_t13a3_formal_uat/`。
+- 私人證據：`20261208_t13a3_independent_cr/`；`20261208_t13a3_formal_uat/UAT_REPORT_T13A3.md`。
+- 公開摘要：`docs/test/UAT_T13A3_V07_UI.md`。
 
 ### T13-A-3 Integration（2026-12-08；追加｜工程送審｜歷史）
 

@@ -4,21 +4,22 @@
 
 ---
 
-## T13-A-3 Formal UAT（2026-12-08｜AWAITING OWNER_LIVE）
+## T13-A-3 Formal UAT（2026-12-08｜PASS WITH NOTES｜FA READY）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **T13-A-3 AWAITING OWNER UAT REVIEW**（≠ FA／Merge／Closeout；≠ 母 PASS） |
+| 任務狀態 | **T13-A-3 Formal UAT 完成；AWAITING OWNER FA**（≠ 已 FA／Merge／Closeout；≠ 母 PASS） |
 | Product Candidate（不變） | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
-| Independent CR | **PASS WITH NOTES**（Clean 403＋1 skip；cover 80.48%；阻擋 Finding 無） |
-| ENGINEERING Formal UAT | **PASS 6／6**（圖／表／CSV 內容＋結構序；編輯／視圖／Undo／跨重啟） |
-| OWNER_LIVE | **AWAITING**（OL-1～OL-4；見 `UAT_T13A3_V07_UI.md`） |
+| Independent CR | **PASS WITH NOTES** |
+| ENGINEERING | **PASS 6／6** |
+| OWNER_LIVE | **PASS 4／4**（OL-1～OL-4） |
 | Formal UAT Verdict | **PASS WITH NOTES** |
 | FA readiness | **READY WITH NOTES** |
 | 產品碼 | **未改** |
 | 公開摘要 | `docs/test/UAT_T13A3_V07_UI.md` |
-| 私人證據 | `20261208_t13a3_formal_uat/`；`20261208_t13a3_independent_cr/` |
+| 私人證據 | `20261208_t13a3_formal_uat/UAT_REPORT_T13A3.md` |
 | 母 T06／VP-005／VP-011／母 T13-A | **PENDING／IN_PROGRESS（不宣告 PASS）** |
+| 本輪不做 | FA／Merge／Closeout |
 
 ---
 
