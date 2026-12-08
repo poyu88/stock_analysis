@@ -70,15 +70,77 @@ def _threshold_ratio(percent_value: float | int | None) -> Decimal:
     return (raw / Decimal("100")).quantize(Decimal("0.0001"))
 
 
+def _threshold_percent(ratio: Decimal) -> float:
+    """Convert committed ZZ ratio to GUI %ZZ number input value."""
+    return float((ratio * Decimal(100)).quantize(Decimal("0.0001")))
+
+
+def committed_query_input_values(
+    controller: AnalysisController,
+) -> tuple[str, str, float, int]:
+    """Read ticker/period/%ZZ/LE for GUI from committed/controller state."""
+    ticker = controller.snapshot.ticker if controller.snapshot is not None else "2330.TW"
+    period = (
+        controller.workspace.committed.active_query.period
+        if controller.workspace is not None
+        else "1y"
+    )
+    return (
+        ticker,
+        period,
+        _threshold_percent(controller.zz_threshold),
+        int(controller.le_window),
+    )
+
+
+def query_outputs_for_trigger(
+    *,
+    triggered: object,
+    controller: AnalysisController,
+    threshold_changed: bool,
+    loaded_or_reconfigured: bool,
+) -> tuple[Any, Any, Any, Any]:
+    """Return ticker/period/%ZZ/LE Outputs only on necessary transitions.
+
+    Sync itself must not mutate Session/Revision/Undo. Ordinary render, zoom,
+    or mode switches return ``no_update`` so uncommitted draft input is kept.
+    """
+    del triggered  # documented for call-site clarity; policy uses flags only
+    if loaded_or_reconfigured:
+        return committed_query_input_values(controller)
+    if threshold_changed:
+        _ticker, _period, thr, _le = committed_query_input_values(controller)
+        return (no_update, no_update, thr, no_update)
+    return (no_update, no_update, no_update, no_update)
+
+
+def query_outputs_after_undo(
+    controller: AnalysisController,
+) -> tuple[Any, tuple[Any, Any, Any, Any]]:
+    """Undo once; sync %ZZ only when committed threshold actually changed."""
+    before = controller.zz_threshold
+    controller.undo()
+    changed = controller.zz_threshold != before
+    outs = query_outputs_for_trigger(
+        triggered="undo-btn",
+        controller=controller,
+        threshold_changed=changed,
+        loaded_or_reconfigured=False,
+    )
+    return outs[2], outs
+
+
 def _state_text(controller: AnalysisController) -> str:
     gui = controller.gui_state()
+    persist = controller.persistence_status_zh()
+    persist_part = f" | 暫存={persist}" if persist else ""
     if gui is None:
-        return "工作階段=— 修訂=— 復原深度=— 可復原=— 有編輯=—"
+        return f"工作階段=— 修訂=— 復原深度=— 可復原=— 有編輯=—{persist_part}"
     net = f" | 網路={controller.network_error}" if controller.network_error else ""
     return (
         f"工作階段={gui.session_id} 修訂={gui.revision} "
         f"復原深度={gui.undo_depth} 可復原={gui.can_undo} "
-        f"有編輯={gui.has_user_edits}{net}"
+        f"有編輯={gui.has_user_edits}{net}{persist_part}"
     )
 
 
@@ -367,11 +429,16 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
         Output("csv-download", "data"),
         Output("selected-pivot-id", "data"),
         Output("visible-range-bar", "children"),
+        Output("ticker-input", "value"),
+        Output("period-dropdown", "value"),
+        Output("threshold-input", "value"),
+        Output("le-window-input", "value"),
         Input("load-btn", "n_clicks"),
         Input("undo-btn", "n_clicks"),
         Input("reset-btn", "n_clicks"),
         Input("reconfigure-btn", "n_clicks"),
         Input("export-btn", "n_clicks"),
+        Input("resave-btn", "n_clicks"),
         Input("lock-btn", "n_clicks"),
         Input("unlock-btn", "n_clicks"),
         Input("pair-add-btn", "n_clicks"),
@@ -398,6 +465,7 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
         _reset: int,
         _reconf: int,
         _export: int,
+        _resave: int,
         _lock: int,
         _unlock: int,
         _pair: int,
@@ -420,24 +488,40 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
         triggered = ctx.triggered_id
         download: Any = no_update
         selected = selected_pivot or ""
+        threshold_changed = False
+        loaded_or_reconfigured = False
 
         if triggered == "load-btn":
-            controller.load_market(
+            loaded_or_reconfigured = controller.load_market(
                 ticker=str(ticker or "2330.TW"),
                 period=str(period or "1y"),
                 threshold=_threshold_ratio(threshold_pct),
                 le_window=int(le_window or 5),
             )
+        elif triggered == "resave-btn":
+            ok = controller.retry_save()
+            if ok:
+                controller.feedback.status = "SUCCESS"
+                controller.feedback.code = "CHECKPOINT_SAVED"
+                controller.feedback.message = "暫存已重新儲存。"
+            elif controller.workspace is not None:
+                controller.feedback.status = "ERROR"
+                controller.feedback.code = "CHECKPOINT_SAVE_FAILED"
+                controller.feedback.message = (
+                    "暫存寫入失敗，記憶體狀態已保留；請稍後再按「重新儲存」。"
+                )
         elif triggered == "undo-btn" or (
             triggered == "hotkey-store"
             and isinstance(hotkey, dict)
             and hotkey.get("key") == "CTRL_Z"
         ):
+            before_thr = controller.zz_threshold
             controller.undo()
+            threshold_changed = controller.zz_threshold != before_thr
         elif triggered == "reset-btn":
             controller.reset()
         elif triggered == "reconfigure-btn":
-            controller.request_reconfigure(_threshold_ratio(threshold_pct))
+            loaded_or_reconfigured = controller.request_reconfigure(_threshold_ratio(threshold_pct))
         elif triggered == "export-btn":
             result = controller.export_csv()
             if result is not None:
@@ -489,11 +573,30 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
             elif key == "ESC":
                 controller.on_escape()
         elif triggered == "modal-confirm":
+            modal_kind = (
+                controller.pending_modal.kind if controller.pending_modal is not None else None
+            )
+            before_thr = controller.zz_threshold
             _confirm_modal(controller, modal_choice)
+            if modal_kind in {"confirm_reconfigure", "confirm_reload"}:
+                loaded_or_reconfigured = (
+                    controller.pending_modal is None
+                    and controller.workspace is not None
+                    and controller.feedback.status == "SUCCESS"
+                )
+            elif controller.zz_threshold != before_thr:
+                threshold_changed = True
         elif triggered == "modal-cancel":
             _cancel_modal(controller)
         elif isinstance(triggered, dict) and triggered.get("type") == "pick-pivot":
             selected = str(triggered.get("index") or selected)
+
+        query_outs = query_outputs_for_trigger(
+            triggered=triggered,
+            controller=controller,
+            threshold_changed=threshold_changed,
+            loaded_or_reconfigured=loaded_or_reconfigured,
+        )
 
         fig = controller.build_figure()
         fig_dict = fig.to_dict()
@@ -524,6 +627,7 @@ def register_callbacks(app: Dash, controller: AnalysisController) -> None:
             download,
             selected,
             visible_label,
+            *query_outs,
         )
 
     @app.callback(

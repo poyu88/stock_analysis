@@ -512,3 +512,109 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | ICR-ADOPT-N4 | Info | **OPEN／非阻擋** | Feature CI ≠ Independent CR；本節為獨立證據 |
 
 **阻擋性 Finding：無。** Owner 接受非阻擋 Notes ≠ RESOLVED。
+
+---
+
+## T13-A-2 Session Persistence（PR #14｜2026-12-08）
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | Base `5422b708…` → Product Candidate `1999d059c2fd43f76068af107098007f3ad1ee37` |
+| Docs tip | `0c50f2369f28ffbb8699352d562214027afd7ca4`（docs-only） |
+| Freeze／契約 | SPEC §9.2＋§9.2.4 OD-A2-01～06；P1–P4；V06p |
+| Reviewed／Candidate／CI Head | `1999d059c2fd43f76068af107098007f3ad1ee37` |
+| Candidate CI | [47866054749](https://github.com/poyu88/stock_analysis/actions/runs/47866054749) SUCCESS |
+| Docs tip CI | [47866661304](https://github.com/poyu88/stock_analysis/actions/runs/47866661304) SUCCESS |
+| Clean Clone | **387 passed＋1 skipped**；branch cover **80.45%**；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Formal UAT readiness | **READY WITH NOTES**（≠ Formal UAT／VP-005e PASS） |
+| Evidence | 私人 `20261208_t13a2_independent_cr/`（`CR_REPORT_T13A2.md`） |
+| Owner Acceptance | **接受 PASS WITH NOTES**（授權 Formal UAT 前 Correction） |
+| Correction | N2／N4／N3＠`7be2f962…`／CI [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) SUCCESS；docs tip `ef152ee…`／[`47952211058`](https://github.com/poyu88/stock_analysis/actions/runs/47952211058) SUCCESS；PR tip `caef931…`／[`47952769574`](https://github.com/poyu88/stock_analysis/actions/runs/47952769574) SUCCESS |
+| Independent Delta | **PASS WITH NOTES**（N2／N4／N3 **CLEARED**；見下節；私人 `20261208_t13a2_independent_delta/`） |
+| 本輪 ICR 不做 | 修碼／Commit／Push／Merge／Formal UAT／FA／A-3（Correction／Delta 另授） |
+
+### Findings（T13-A-2）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| ICR-T13A2-N1 | Info | **OPEN／非阻擋**（ACCEPTED） | Clean Clone 私有原型 skip≠PASS；Delta＝389＋1 skipped |
+| ICR-T13A2-N2 | Important（Note） | **CLEARED＠Delta** | 當日盤中（交易所時區）才剔除尾端 NaN；歷史尾端／中段仍交 normalize |
+| ICR-T13A2-N3 | Info | **CLEARED＠Delta** | Report／TDD 現況與歷史 CI／SHA 已對齊 |
+| ICR-T13A2-N4 | Info | **CLEARED＠Delta** | committed 權威同步 `zz_threshold`；Undo RECONFIGURE＋persist／restore 驗證 |
+| ICR-T13A2-N5 | Info | **OPEN／非阻擋**（ACCEPTED） | 30 步測試偏序列化；Formal UAT 保留 |
+| ICR-T13A2-N6 | Info | **OPEN／非阻擋**（ACCEPTED） | `callbacks.py` cover 低；跨重啟 Formal UAT 另授 |
+| ICR-T13A2-D1 | Info | **CLEARED＠D1 Delta** | Undo RECONFIGURE／restore GUI 查詢欄與 committed 同步；非必要轉換不覆寫草稿 |
+| ICR-T13A2-D2 | Info | **OPEN／非阻擋**（ACCEPTED） | PR tip 自指欄位落後；本輪**不**另作自指 SHA 回填 |
+| FINDING-UAT-T13A2-W2-02 | Medium（UAT） | **CLEARED＠UAT Feedback Delta（工程）** | GUI `CHECKPOINT_REJECTED`／PRESERVE／RESTORED catalog；原始 FAIL 證據保留；Owner W2-02／W2-03 真人 re-UAT **READY** |
+
+**阻擋性 Finding：無（ICR／工程 Delta 層）。** 私人 ICR／Delta／D1／UAT Feedback Delta 報告／探針**不覆寫**原證據。
+
+### 工程驗收 vs CR 三態（T13-A-2）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `1999d059…` |
+| Independent Delta Verdict | **PASS WITH NOTES** @ `7be2f962…`（N2／N4／N3 CLEARED） |
+| D1 Independent Delta Verdict | **PASS WITH NOTES** @ `63b3457…`（D1 CLEARED） |
+| UAT Feedback Delta Verdict | **PASS WITH NOTES** @ `07eb43b…`（W2-02 CLEARED） |
+| Formal UAT／FA | **PASS WITH NOTES**／**ACCEPT WITH NOTES**；T13-A-2 **CLOSED** |
+| V06p／VP-005e | **PASS**＠Accepted Candidate `07eb43b…` |
+| 母 T13-A／T06／VP-005／VP-011 | **PENDING** |
+| A-3 | **NOT_STARTED** |
+
+---
+
+## T13-A-2 Independent Delta Review（PR #14｜2026-12-08）
+
+| 欄位 | 值 |
+|---|---|
+| 類型 | Limited Delta（N2／N4／N3；**不**重做完整 ICR） |
+| 原 Reviewed | `1999d059…` |
+| Correction／Reviewed | `7be2f962dedfe542f40091b18dba90c81a0bef01` |
+| Docs tip／PR tip | `ef152ee…`／`caef931…`（docs-only） |
+| CI | [47951753767](https://github.com/poyu88/stock_analysis/actions/runs/47951753767)／[47952211058](https://github.com/poyu88/stock_analysis/actions/runs/47952211058)／[47952769574](https://github.com/poyu88/stock_analysis/actions/runs/47952769574) SUCCESS |
+| Clean Clone | **389 passed＋1 skipped**；cover **80.47%**；成熟工具 exit 0 |
+| Delta Verdict | **N2／N4／N3 CLEARED**；整體 **PASS WITH NOTES** |
+| Formal UAT readiness | **READY WITH NOTES** |
+| Evidence | 私人 `20261208_t13a2_independent_delta/`（`CR_DELTA_T13A2.md`） |
+| Owner Acceptance | **接受 PASS WITH NOTES**（授權 D1 Minimal Correction；N1／N5／N6／D2 接受 Notes） |
+| D1 Correction | `63b3457…`／CI [`47956835348`](https://github.com/poyu88/stock_analysis/actions/runs/47956835348) SUCCESS |
+| D1 Independent Delta | **PASS WITH NOTES**（D1 **CLEARED**；見下節） |
+
+---
+
+## T13-A-2 D1 Independent Delta Review（PR #14｜2026-12-08）
+
+| 欄位 | 值 |
+|---|---|
+| 類型 | Limited Delta（僅 D1；**不**重做完整 ICR／前次 Delta） |
+| Baseline | `7be2f962…` |
+| D1／Reviewed | `63b3457a2f2220278b37eeb171308246f54775c6` |
+| Docs tip | `e5357e10ee140c67ac40ceb620ab836882aae799`（docs-only） |
+| CI | [47956835348](https://github.com/poyu88/stock_analysis/actions/runs/47956835348)／[47957363065](https://github.com/poyu88/stock_analysis/actions/runs/47957363065) SUCCESS |
+| Clean Clone | **395 passed＋1 skipped**；cover **80.28%**；成熟工具 exit 0 |
+| Browser（隔離） | restore 6%／2Y／LE7；Undo→5%；草稿 8% 匯出後保留（≠ Formal UAT） |
+| Delta Verdict | **D1 CLEARED**；整體 **PASS WITH NOTES** |
+| Formal UAT readiness | **READY WITH NOTES** |
+| Evidence | 私人 `20261208_t13a2_independent_d1_delta/`（`CR_DELTA_T13A2_D1.md`） |
+| Owner Acceptance | **接受 PASS WITH NOTES**（授權 Formal UAT；N1／N5／N6／D2 維持 ACCEPTED） |
+
+---
+
+## T13-A-2 UAT Feedback W2-02 Independent Delta（PR #14｜2026-12-08）
+
+| 欄位 | 值 |
+|---|---|
+| 類型 | Limited Delta（僅 FINDING-UAT-T13A2-W2-02；**不**重做完整 ICR） |
+| Baseline | `63b3457…` |
+| Correction／Reviewed | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
+| Docs tip／PR tip | `5bd57fe…`／`c117c1e…`（docs-only） |
+| CI | [47995620793](https://github.com/poyu88/stock_analysis/actions/runs/47995620793)／[47996118795](https://github.com/poyu88/stock_analysis/actions/runs/47996118795)／[47996564712](https://github.com/poyu88/stock_analysis/actions/runs/47996564712) SUCCESS |
+| Clean Clone | **400 passed＋1 skipped**；cover **80.48%**；成熟工具 exit 0 |
+| 產品範圍 | 僅 `user_messages.py` catalog＋feedback 測試；checkpoint／controller／editing **未改** |
+| Delta Verdict | **W2-02 CLEARED（工程）**；整體 **PASS WITH NOTES** |
+| W2-02／W2-03 re-UAT readiness | **READY**（待 Owner 真人；本輪未代替） |
+| Wave 1／W2-01／原始 FAIL | **保留不覆寫** |
+| Evidence | 私人 `20261208_t13a2_uat_feedback_delta/`（`CR_DELTA_T13A2_W2_02.md`） |
+| Owner Acceptance | **接受 PASS WITH NOTES** → Formal UAT 完成 → FA **ACCEPT WITH NOTES**；T13-A-2 **CLOSED** |

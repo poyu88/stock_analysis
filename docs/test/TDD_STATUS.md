@@ -4,6 +4,189 @@
 
 ---
 
+## T13-A-2 Closeout（2026-12-08｜CLOSED）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **T13-A-2 CLOSED** |
+| Formal UAT | **PASS WITH NOTES**（9/9 PASS） |
+| Final Acceptance | **ACCEPT WITH NOTES** |
+| Accepted Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
+| Candidate CI | [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) **SUCCESS** |
+| Pre-Merge tips／CI | `5bd57fe…`／[`47996118795`](https://github.com/poyu88/stock_analysis/actions/runs/47996118795)；`c117c1e…`／[`47996564712`](https://github.com/poyu88/stock_analysis/actions/runs/47996564712) |
+| Merge SHA | _Merge 後回填_ |
+| Closeout／master tip | _Closeout Commit 後回填_ |
+| V06p／VP-005e | **PASS** |
+| Findings | N2／N3／N4／D1／FINDING-UAT-T13A2-W2-02 **CLEARED**；N1／N5／N6／D2 **ACCEPTED** |
+| 報告 | 私人 `20261208_t13a2_formal_uat/UAT_REPORT_T13A2.md`；`FA_CLOSEOUT_T13A2.md` |
+| A-3／母 T13-A／母 VP-005／T06 | **未結／保留** |
+| W2-03 選驗重新載入 | **未執行**（如實保留） |
+
+---
+
+## T13-A-2 UAT Feedback Minimal Correction（2026-12-08；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（Delta 接受 → Formal UAT → FA／Closeout） |
+| Finding | **FINDING-UAT-T13A2-W2-02** → **CLEARED＠Correction＋Delta＋Owner 複驗** |
+| Baseline Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
+| Correction Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
+| Correction CI | [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) **SUCCESS** |
+| Docs tip | `5bd57feaccc779f5ff0efaa8e8c0ed0179f494a9`（docs-only；回填 Candidate／CI） |
+| Docs tip CI | [`47996118795`](https://github.com/poyu88/stock_analysis/actions/runs/47996118795) **SUCCESS** |
+| 方案 | A：`feedback_text_zh` catalog 補 `CHECKPOINT_REJECTED`／`PRESERVE_FAILED`／`RESTORED` |
+| 未改 | Checkpoint 拒載／原檔保留／Session／Undo／核心持久化 |
+| 報告 | 私人 `20261208_t13a2_formal_uat/CORRECTION_REPORT_T13A2_W2_02_FEEDBACK.md` |
+| Wave 1／W2-01 | 保留已通過證據；不要求全部重驗 |
+| W2-02／W2-03 | 已恢復並 PASS（見 Formal UAT／Closeout） |
+| V06p／VP-005e／FA／Merge | 見 Closeout（本節歷史） |
+
+### RED → GREEN → REGRESSION
+
+| 階段 | 證據 |
+|---|---|
+| RED | `pytest tests/test_t13a2_checkpoint_feedback_zh.py`：**4 failed**／1 passed（通用 ERROR／SUCCESS 短路） |
+| GREEN | catalog 三碼；同檔 **5 passed** |
+| REGRESSION | `ruff check`／`ruff format --check`／`mypy`／`pytest -q` 皆 exit **0**；**401 passed**；cover **80.48%** |
+| GUI（工程） | 8057 損毀啟動 feedback＝`暫存損毀或不相容，已保留原檔；請重新載入股票開始新分析。`；bad_version 同映射 |
+
+原始 FAIL 證據保留於私人 UAT `evidence/EV-UAT-T13A2-W2-02-*`。
+
+---
+
+## T13-A-2 Formal UAT（2026-12-08；歷史｜已 FA）
+
+| 項目 | 值 |
+|---|---|
+| Formal UAT Verdict | **PASS WITH NOTES**（W1 6/6＋W2 3/3） |
+| Accepted Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
+| Finding | **FINDING-UAT-T13A2-W2-02 CLEARED（最終）** |
+| 報告 | 私人 `20261208_t13a2_formal_uat/UAT_REPORT_T13A2.md` |
+| V06p／VP-005e | **PASS**＠FA／Closeout |
+| FA | **ACCEPT WITH NOTES** |
+
+---
+
+## T13-A-2 D1 Minimal Correction（2026-12-08；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（Owner 接受 D1 Delta → Formal UAT） |
+| Baseline Candidate | `7be2f962dedfe542f40091b18dba90c81a0bef01` |
+| Prior PR tip | `caef931d8becc18c66e2a47ee23bf31b79237f23` |
+| Delta Verdict（歷史） | **PASS WITH NOTES**（N2／N4／N3 CLEARED） |
+| D1 範圍 | Undo RECONFIGURE 後 GUI %ZZ 同步；restore 時 ticker／period／%ZZ／LE 注入 layout；必要轉換才回寫 |
+| D1 Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
+| D1 CI | [`47956835348`](https://github.com/poyu88/stock_analysis/actions/runs/47956835348) **SUCCESS** |
+| PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
+| Formal UAT／FA／Merge／A-3 | **未執行**；V06p／VP-005e **PENDING** |
+| D2 | **ACCEPTED**（不另作自指 SHA 回填 Commit） |
+
+### Findings disposition
+
+| ID | 狀態 |
+|---|---|
+| N2／N4／N3 | **CLEARED＠Delta**（維持） |
+| D1 | **CLEARED＠D1 Correction**（待限定 Delta） |
+| N1／N5／N6／D2 | **OPEN／非阻擋**（接受 Notes） |
+
+### RED → GREEN
+
+| 階段 | 證據 |
+|---|---|
+| RED | `tests/test_t13a2_d1_gui_sync.py` 5 failed（layout 未注入；缺 query sync helpers） |
+| GREEN | `build_layout` 可注入；`create_app` restore 後初值；`query_outputs_*` 僅必要轉換回寫 |
+| 瀏覽器 | `:8056` 隔離 Checkpoint：restore 顯示 6%／2Y／LE7；Undo→%ZZ=5；草稿 8% 於匯出後保留 |
+
+### REGRESSION（本機；D1 推送前）
+
+| 工具 | 指令 | Exit | 四態 |
+|---|---|---|---|
+| Ruff lint | `uv run --locked ruff check .` | 0 | PASS |
+| Ruff format | `uv run --locked ruff format --check .` | 0 | PASS |
+| Mypy | `uv run --locked mypy` | 0 | PASS |
+| Pytest | `uv run --locked pytest -q` | 0 | PASS（**396 passed**；branch coverage **80.28%** ≥80%） |
+
+---
+
+## T13-A-2 ICR Correction（2026-12-08；歷史保留）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（Owner 接受 → Independent Delta PASS WITH NOTES → D1） |
+| ICR Verdict（歷史） | **PASS WITH NOTES**＠`1999d059…` |
+| ICR tip（歷史） | `0c50f236…`／CI [`47866661304`](https://github.com/poyu88/stock_analysis/actions/runs/47866661304) SUCCESS |
+| Correction 範圍 | N2（當日盤中 Yahoo）／N4（Undo RECONFIGURE 同步）／N3（文件現況） |
+| Correction Candidate | `7be2f962dedfe542f40091b18dba90c81a0bef01` |
+| Correction Candidate CI | [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) **SUCCESS** |
+| Correction docs tip | `ef152ee8d8fdadebfb3b8be38f49ba3ac06d68d7` |
+| Correction tip CI | [`47952211058`](https://github.com/poyu88/stock_analysis/actions/runs/47952211058) **SUCCESS** |
+| PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
+| Formal UAT／FA／Merge／A-3 | **未執行**；V06p／VP-005e **PENDING** |
+
+### Findings disposition（歷史）
+
+| ID | 狀態 |
+|---|---|
+| N2／N4／N3 | **CLEARED＠Correction** → 後經 Delta **CLEARED** |
+| N1／N5／N6 | **OPEN／非阻擋**（接受 Notes） |
+
+### REGRESSION（本機；Correction 推送前；歷史）
+
+| 工具 | 指令 | Exit | 四態 |
+|---|---|---|---|
+| Ruff lint | `uv run --locked ruff check .` | 0 | PASS |
+| Ruff format | `uv run --locked ruff format --check .` | 0 | PASS |
+| Mypy | `uv run --locked mypy` | 0 | PASS |
+| Pytest | `uv run --locked pytest -q` | 0 | PASS（**390 passed**；branch coverage **80.47%** ≥80%） |
+
+---
+
+## T13-A-2 Implementation／CI（2026-12-08；歷史保留）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**：已完成 CI Review 階段；後續見 ICR／Correction |
+| Base master | `5422b7081d3a4e47c7599ba621ad4018def09e01` |
+| Product Candidate | `1999d059c2fd43f76068af107098007f3ad1ee37` |
+| Docs tip（ICR 時 PR head） | `0c50f2369f28ffbb8699352d562214027afd7ca4` |
+| 歷史 tip（文件回填中間態） | `f9b170c82666ca3fd2de047df30d543e2360a309` |
+| PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
+| Candidate CI | [`47866054749`](https://github.com/poyu88/stock_analysis/actions/runs/47866054749) **SUCCESS** |
+| Tip CI（授權 ICR） | [`47866661304`](https://github.com/poyu88/stock_analysis/actions/runs/47866661304) **SUCCESS** |
+| 中間 tip CI | [`47866122644`](https://github.com/poyu88/stock_analysis/actions/runs/47866122644) SUCCESS（`f9b170c…`） |
+| 契約 | SPEC §9.2＋§9.2.4 OD-A2 **Frozen**；§6.4 不重開 |
+| Yahoo（Implementation 時） | 僅尾端不完整 OHLC；**未**限當日（後由 N2 Correction 收斂） |
+| Independent CR | **PASS WITH NOTES**（2026-12-08；私人證據不覆寫） |
+| Formal UAT | **未執行** |
+
+### RED → GREEN（Implementation 摘要；歷史）
+
+| 階段 | 證據 |
+|---|---|
+| RED／GREEN | `checkpoint.py`＋Controller／UI；30 步 Undo round-trip |
+| Yahoo（初） | `_drop_trailing_incomplete_ohlc_rows`（後收斂為當日限定） |
+
+### REGRESSION（Implementation 時；歷史）
+
+| 工具 | Exit | 四態 |
+|---|---|---|
+| ruff／format／mypy／pytest | 0 | PASS（**388 passed**；cover **80.45%**；Clean Clone ICR＝387＋1 skipped） |
+
+---
+
+## T13-A-2 Preflight／Contract Review（2026-12-07）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **CLOSED**（Owner 接受；OD 已 Freeze＠Implementation） |
+| 承接 master | `5422b7081d3a4e47c7599ba621ad4018def09e01` |
+| master CI | Run [`47858327786`](https://github.com/poyu88/stock_analysis/actions/runs/47858327786) **SUCCESS** |
+| 報告 | 私人 `20261207_t13a2_preflight_contract/PREFLIGHT_CONTRACT_REVIEW_T13A2.md` |
+
+---
+
 ## T13-A-1 Final Acceptance／Merge／Closeout（2026-12-07）
 
 | 項目 | 值 |

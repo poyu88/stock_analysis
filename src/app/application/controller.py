@@ -10,12 +10,21 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from pathlib import Path
 from typing import Any, Literal
 
 import plotly.graph_objects as go
 
 from app.analytics.extrema import detect_local_extrema, make_local_extrema_config
 from app.analytics.zigzag import detect_zigzag, make_zigzag_config
+from app.application.checkpoint import (
+    CheckpointLoadError,
+    CheckpointPreserveError,
+    CheckpointStaleError,
+    default_checkpoint_path,
+    load_checkpoint,
+    save_checkpoint,
+)
 from app.application.click import ClickResolution, resolve_graph_click
 from app.application.modes import (
     DragTool,
@@ -134,6 +143,10 @@ class AnalysisController:
     zz_threshold: Decimal = Decimal("0.05")
     le_window: int = 5
     network_error: str | None = None
+    checkpoint_path: Path | None = None
+    persistence_dirty: bool = False
+    last_save_error: str | None = None
+    restored_from_checkpoint: bool = False
 
     def gui_state(self) -> GuiSessionState | None:
         """Return GUI session state when a workspace exists."""
@@ -141,12 +154,120 @@ class AnalysisController:
             return None
         return gui_session_state(self.workspace)
 
+    def resolved_checkpoint_path(self) -> Path:
+        """Return injected path or OD-A2-01 default / env override."""
+        if self.checkpoint_path is not None:
+            return self.checkpoint_path
+        return default_checkpoint_path()
+
+    def persistence_status_zh(self) -> str:
+        """Traditional Chinese persistence strip fragment."""
+        if self.persistence_dirty:
+            return "未儲存（寫入失敗，請按「重新儲存」）"
+        if self.restored_from_checkpoint and self.workspace is not None:
+            return "已自暫存恢復"
+        if self.workspace is not None:
+            return "已儲存"
+        return ""
+
     def _set_feedback(self, result: EditResult) -> None:
         self.feedback = ControllerFeedback(
             status=result.status.value,
             code=result.code,
             message=result.message,
         )
+
+    def _sync_analysis_params_from_committed(self) -> None:
+        """Keep controller analysis helpers aligned with committed Session (N4)."""
+        if self.workspace is None:
+            return
+        config = self.workspace.committed.config
+        if config.threshold is not None:
+            self.zz_threshold = config.threshold
+        if config.window is not None:
+            self.le_window = config.window
+
+    def persist_after_success(self, result: EditResult) -> None:
+        """P1: persist only after successful substantive commit."""
+        if result.status is not EditResultStatus.SUCCESS:
+            return
+        self._sync_analysis_params_from_committed()
+        self._save_checkpoint_now()
+
+    def retry_save(self) -> bool:
+        """P3: re-save latest committed without changing revision / undo."""
+        self._sync_analysis_params_from_committed()
+        return self._save_checkpoint_now()
+
+    def _save_checkpoint_now(self) -> bool:
+        if self.workspace is None or self.snapshot is None:
+            return False
+        self._sync_analysis_params_from_committed()
+        path = self.resolved_checkpoint_path()
+        try:
+            save_checkpoint(
+                path,
+                workspace=self.workspace,
+                snapshot=self.snapshot,
+                zz_threshold=self.zz_threshold,
+                le_window=self.le_window,
+                reference_pivots=self.reference_pivots,
+            )
+        except CheckpointStaleError as exc:
+            self.persistence_dirty = True
+            self.last_save_error = str(exc)
+            return False
+        except CheckpointPreserveError as exc:
+            self.persistence_dirty = True
+            self.last_save_error = str(exc)
+            self.feedback = ControllerFeedback(
+                "ERROR",
+                "CHECKPOINT_PRESERVE_FAILED",
+                f"無法保留異常暫存檔，未寫入新檔。{exc}",
+            )
+            return False
+        except OSError as exc:
+            self.persistence_dirty = True
+            self.last_save_error = str(exc)
+            return False
+        self.persistence_dirty = False
+        self.last_save_error = None
+        return True
+
+    def try_restore_on_boot(self) -> Literal["restored", "empty", "rejected"]:
+        """P2 / P4 / OD-A2-05: restore checkpoint or leave empty UI."""
+        if self.workspace is not None:
+            return "empty"
+        path = self.resolved_checkpoint_path()
+        if not path.exists():
+            return "empty"
+        try:
+            payload = load_checkpoint(path)
+        except CheckpointLoadError as exc:
+            self.feedback = ControllerFeedback(
+                "ERROR",
+                "CHECKPOINT_REJECTED",
+                f"暫存損毀或不相容，已保留原檔；請開始新分析。（{exc}）",
+            )
+            return "rejected"
+        self.workspace = payload.workspace
+        self.snapshot = payload.snapshot
+        self.reference_pivots = payload.reference_pivots
+        self.zz_threshold = payload.zz_threshold
+        self.le_window = payload.le_window
+        self.edit_mode = EditMode.NAVIGATE
+        self.drag_tool = None
+        self.pending_modal = None
+        self.network_error = None
+        self.persistence_dirty = False
+        self.last_save_error = None
+        self.restored_from_checkpoint = True
+        self.feedback = ControllerFeedback(
+            "SUCCESS",
+            "CHECKPOINT_RESTORED",
+            "已自暫存恢復工作階段。",
+        )
+        return "restored"
 
     def _cmd_id(self, prefix: str) -> str:
         return f"{prefix}-{uuid.uuid4().hex[:12]}"
@@ -251,11 +372,13 @@ class AnalysisController:
             self.pending_modal = None
             self.edit_mode = EditMode.NAVIGATE
             self.drag_tool = None
+            self.restored_from_checkpoint = False
             self.feedback = ControllerFeedback(
                 "SUCCESS",
                 "OK",
                 f"loaded {query.ticker} {query.period} revision=1",
             )
+            self._save_checkpoint_now()
             return True
         except DomainError as exc:
             # NFR-05: keep prior committed on network / provider failure.
@@ -551,6 +674,7 @@ class AnalysisController:
             return
         self.workspace = ws
         self._set_feedback(result)
+        self.persist_after_success(result)
 
     def _apply_remove(self, pivot_id: str) -> None:
         assert self.workspace is not None and self.snapshot is not None
@@ -597,6 +721,7 @@ class AnalysisController:
         )
         self.workspace = ws
         self._set_feedback(result)
+        self.persist_after_success(result)
 
     def confirm_fill_permission(self, *, allow: bool) -> None:
         """Confirm or cancel Fill Permission modal."""
@@ -669,6 +794,7 @@ class AnalysisController:
         )
         self.workspace = ws
         self._set_feedback(result)
+        self.persist_after_success(result)
 
     def select_ambiguous_pivot(self, pivot_id: str) -> None:
         """Resolve N5 ambiguity then continue current edit mode."""
@@ -724,6 +850,9 @@ class AnalysisController:
         )
         self.workspace = ws
         self._set_feedback(result)
+        if result.status is EditResultStatus.SUCCESS:
+            self._sync_analysis_params_from_committed()
+        self.persist_after_success(result)
 
     def reset(self) -> None:
         """RESET to pure AUTO defaults (same session)."""
@@ -745,6 +874,7 @@ class AnalysisController:
         )
         self.workspace = ws
         self._set_feedback(result)
+        self.persist_after_success(result)
 
     def request_reconfigure(self, threshold: Decimal) -> bool:
         """Ask for confirm when edits exist; otherwise reconfigure immediately."""
@@ -785,9 +915,11 @@ class AnalysisController:
             expected_session_id=self.workspace.committed.session_id,
         )
         self.workspace = ws
-        if result.status is EditResultStatus.SUCCESS:
-            self.zz_threshold = threshold
         self._set_feedback(result)
+        if result.status is EditResultStatus.SUCCESS:
+            # Committed config is authoritative (avoids stale helper after later Undo).
+            self._sync_analysis_params_from_committed()
+        self.persist_after_success(result)
         return result.status is EditResultStatus.SUCCESS
 
     def lock_unlock(self, pivot_id: str, *, lock: bool) -> None:
@@ -815,6 +947,7 @@ class AnalysisController:
         )
         self.workspace = ws
         self._set_feedback(result)
+        self.persist_after_success(result)
 
     def request_pair_add(self, day: date) -> None:
         """Open Pair ADD confirmation for same-bar HIGH+LOW."""
@@ -861,6 +994,7 @@ class AnalysisController:
         )
         self.workspace = ws
         self._set_feedback(result)
+        self.persist_after_success(result)
 
     def committed_session(self) -> Session | None:
         """Return committed session if present."""

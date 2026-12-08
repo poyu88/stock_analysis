@@ -13,8 +13,21 @@ _PERIOD_OPTIONS: list[dict[str, str]] = [
 ]
 
 
-def build_layout() -> html.Div:
-    """Return the root layout tree (Traditional Chinese chrome)."""
+def build_layout(
+    *,
+    ticker: str = "2330.TW",
+    period: str = "1y",
+    threshold_percent: float = 5.0,
+    le_window: int = 5,
+) -> html.Div:
+    """Return the root layout tree (Traditional Chinese chrome).
+
+    Args:
+        ticker: Initial ticker input (from restored Session when applicable).
+        period: Initial period dropdown value.
+        threshold_percent: Initial %ZZ display value (percent, not ratio).
+        le_window: Initial LE window.
+    """
     return html.Div(
         className="sa-root",
         children=[
@@ -31,7 +44,7 @@ def build_layout() -> html.Div:
                     dcc.Input(
                         id="ticker-input",
                         type="text",
-                        value="2330.TW",
+                        value=ticker,
                         debounce=True,
                         style={"width": "110px"},
                     ),
@@ -39,7 +52,7 @@ def build_layout() -> html.Div:
                     dcc.Dropdown(
                         id="period-dropdown",
                         options=_PERIOD_OPTIONS,
-                        value="1y",
+                        value=period,
                         clearable=False,
                         style={"width": "90px"},
                     ),
@@ -47,7 +60,7 @@ def build_layout() -> html.Div:
                     dcc.Input(
                         id="threshold-input",
                         type="number",
-                        value=5.0,
+                        value=threshold_percent,
                         min=0.5,
                         max=30,
                         step=0.5,
@@ -58,7 +71,7 @@ def build_layout() -> html.Div:
                     dcc.Input(
                         id="le-window-input",
                         type="number",
-                        value=5,
+                        value=le_window,
                         min=1,
                         max=60,
                         step=1,
@@ -82,6 +95,12 @@ def build_layout() -> html.Div:
                     html.Button("重設", id="reset-btn", n_clicks=0),
                     html.Button("重新分析", id="reconfigure-btn", n_clicks=0),
                     html.Button("匯出 CSV", id="export-btn", n_clicks=0),
+                    html.Button(
+                        "重新儲存",
+                        id="resave-btn",
+                        n_clicks=0,
+                        title="寫入失敗時重試儲存暫存（不增加修訂／復原）",
+                    ),
                     dcc.Download(id="csv-download"),
                 ],
             ),

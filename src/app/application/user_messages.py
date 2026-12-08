@@ -100,6 +100,9 @@ def feedback_text_zh(
         "PIVOT_NOT_FOUND": "找不到對應轉折，請重新選定後再試。",
         "NETWORK_ERROR": "網路異常，請稍後重試。",
         "TIMEOUT": "連線逾時，請稍後重試。",
+        "CHECKPOINT_REJECTED": "暫存損毀或不相容，已保留原檔；請重新載入股票開始新分析。",
+        "CHECKPOINT_PRESERVE_FAILED": "無法保留異常暫存檔，未寫入新檔。",
+        "CHECKPOINT_RESTORED": "已自暫存恢復工作階段。",
     }
     if code in catalog:
         return catalog[code]
