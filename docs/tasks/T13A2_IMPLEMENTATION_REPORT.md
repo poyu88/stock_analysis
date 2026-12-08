@@ -13,8 +13,8 @@
 | Independent CR | **PASS WITH NOTES**（Owner 接受；私人 `20261208_t13a2_independent_cr/` **不覆寫**） |
 | Correction Candidate | `7be2f962dedfe542f40091b18dba90c81a0bef01` |
 | Correction Candidate CI | [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) **SUCCESS** |
-| Correction docs tip | *(本輪 tip Commit 後回填)* |
-| Correction tip CI | *(tip Push 後回填)* |
+| Correction docs tip | `ef152ee8d8fdadebfb3b8be38f49ba3ac06d68d7` |
+| Correction tip CI | [`47952211058`](https://github.com/poyu88/stock_analysis/actions/runs/47952211058) **SUCCESS** |
 | Formal UAT／FA／Merge | **未執行** |
 | A-3／T13-B | **未展開** |
 

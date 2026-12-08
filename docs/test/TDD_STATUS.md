@@ -14,8 +14,8 @@
 | Correction 範圍 | N2（當日盤中 Yahoo）／N4（Undo RECONFIGURE 同步）／N3（文件現況） |
 | Correction Candidate | `7be2f962dedfe542f40091b18dba90c81a0bef01` |
 | Correction Candidate CI | [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) **SUCCESS** |
-| Correction docs tip | *(tip Commit 後回填)* |
-| Correction tip CI | *(tip Push 後回填)* |
+| Correction docs tip | `ef152ee8d8fdadebfb3b8be38f49ba3ac06d68d7` |
+| Correction tip CI | [`47952211058`](https://github.com/poyu88/stock_analysis/actions/runs/47952211058) **SUCCESS** |
 | PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
 | Formal UAT／FA／Merge／A-3 | **未執行**；V06p／VP-005e **PENDING** |
 

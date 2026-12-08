@@ -530,7 +530,7 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | Formal UAT readiness | **READY WITH NOTES**（≠ Formal UAT／VP-005e PASS） |
 | Evidence | 私人 `20261208_t13a2_independent_cr/`（`CR_REPORT_T13A2.md`） |
 | Owner Acceptance | **接受 PASS WITH NOTES**（授權 Formal UAT 前 Correction） |
-| Correction | N2／N4／N3＠`7be2f962…`／CI [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) SUCCESS（待 Delta）；N1／N5／N6 接受 Notes |
+| Correction | N2／N4／N3＠`7be2f962…`／CI [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) SUCCESS；docs tip `ef152ee…`／[`47952211058`](https://github.com/poyu88/stock_analysis/actions/runs/47952211058) SUCCESS（待 Delta）；N1／N5／N6 接受 Notes |
 | 本輪 ICR 不做 | 修碼／Commit／Push／Merge／Formal UAT／FA／A-3（Correction 另授） |
 
 ### Findings（T13-A-2）
