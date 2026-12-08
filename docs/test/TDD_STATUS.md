@@ -16,9 +16,9 @@
 | Docs tip（FA 前） | `aa8477e5565a8abe4434092568877d6dd749354e`／[`48081729070`](https://github.com/poyu88/stock_analysis/actions/runs/48081729070) **SUCCESS** |
 | PR | [#15](https://github.com/poyu88/stock_analysis/pull/15) |
 | V07-UI | **PASS** |
-| Merge SHA | _Merge 後回填_ |
-| Merge master CI | _Merge 後回填_ |
-| Closeout tip | _Closeout 後於 FA_CLOSEOUT／附記回填（不無限自指）_ |
+| Merge SHA | `3c29e472b0dcc10237fee51cf3d3f370742fb3fe`（PR #15 MERGED） |
+| Merge master CI | [`48084368888`](https://github.com/poyu88/stock_analysis/actions/runs/48084368888) **SUCCESS** |
+| Closeout tip | 本 tip＝Merge SHA 回填 Commit；tip CI 不另追（D2） |
 | Notes | ICR-T13A3-N1～N3／A3-R01～R03 **ACCEPTED** |
 | 公開摘要 | `docs/test/UAT_T13A3_V07_UI.md` |
 | 私人 | `20261208_t13a3_formal_uat/FA_CLOSEOUT_T13A3.md` |
