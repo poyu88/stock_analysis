@@ -13,8 +13,8 @@
 | Prior PR tip | `caef931d8becc18c66e2a47ee23bf31b79237f23` |
 | Delta Verdict（歷史） | **PASS WITH NOTES**（N2／N4／N3 CLEARED） |
 | D1 範圍 | Undo RECONFIGURE 後 GUI %ZZ 同步；restore 時 ticker／period／%ZZ／LE 注入 layout；必要轉換才回寫 |
-| D1 Candidate | *(Commit 後回填)* |
-| D1 CI | *(Push 後回填)* |
+| D1 Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
+| D1 CI | [`47956835348`](https://github.com/poyu88/stock_analysis/actions/runs/47956835348) **SUCCESS** |
 | PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
 | Formal UAT／FA／Merge／A-3 | **未執行**；V06p／VP-005e **PENDING** |
 | D2 | **ACCEPTED**（不另作自指 SHA 回填 Commit） |

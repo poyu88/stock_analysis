@@ -575,4 +575,4 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | Formal UAT readiness | **READY WITH NOTES** |
 | Evidence | 私人 `20261208_t13a2_independent_delta/`（`CR_DELTA_T13A2.md`） |
 | Owner Acceptance | **接受 PASS WITH NOTES**（授權 D1 Minimal Correction；N1／N5／N6／D2 接受 Notes） |
-| D1 Correction | 進行中／見 Implementation Report（待 D1 Candidate／CI） |
+| D1 Correction | `63b3457…`／CI [`47956835348`](https://github.com/poyu88/stock_analysis/actions/runs/47956835348) SUCCESS（待限定 Delta） |

@@ -10,8 +10,8 @@
 | Correction Candidate CI（歷史） | [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) **SUCCESS** |
 | Independent Delta | **PASS WITH NOTES**（N2／N4／N3 **CLEARED**；私人 `20261208_t13a2_independent_delta/` **不覆寫**） |
 | PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
-| D1 Candidate | *(本輪 Commit 後回填)* |
-| D1 CI | *(Push 後回填)* |
+| D1 Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
+| D1 CI | [`47956835348`](https://github.com/poyu88/stock_analysis/actions/runs/47956835348) **SUCCESS** |
 | Formal UAT／FA／Merge | **未執行** |
 | A-3／T13-B | **未展開** |
 
@@ -55,6 +55,6 @@
 | 項 | 狀態 |
 |---|---|
 | Independent Delta（N2／N4／N3） | **PASS WITH NOTES** @ `7be2f962…` |
-| D1 Correction | 待本輪 CI；供**限定** Independent Delta Review |
+| D1 Correction | `63b3457…`／[`47956835348`](https://github.com/poyu88/stock_analysis/actions/runs/47956835348) SUCCESS；供**限定** Independent Delta Review |
 | Formal UAT | **NOT_STARTED**（另授） |
 | V06p／VP-005e | **PENDING** |
