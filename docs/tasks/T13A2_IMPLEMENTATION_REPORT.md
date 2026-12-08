@@ -12,6 +12,8 @@
 | PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
 | D1 Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
 | D1 CI | [`47956835348`](https://github.com/poyu88/stock_analysis/actions/runs/47956835348) **SUCCESS** |
+| UAT Feedback Correction Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
+| UAT Feedback Correction CI | [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) **SUCCESS** |
 | Formal UAT | **IN_PROGRESS**（Wave 1／W2-01 PASS 保留；W2-02 Finding → Feedback Correction） |
 | UAT Feedback Correction | 方案 A catalog；私人 `CORRECTION_REPORT_T13A2_W2_02_FEEDBACK.md` |
 | FA／Merge | **未授權** |

@@ -11,7 +11,9 @@
 | 任務狀態 | **AWAITING OWNER A-2 UAT CORRECTION REVIEW**（限定 Independent Delta） |
 | Finding | **FINDING-UAT-T13A2-W2-02** → **CLEARED＠Correction（工程）** |
 | Baseline Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
-| Correction Candidate | _Commit 後／CI SUCCESS 回填（本列不預填自身 SHA）_ |
+| Correction Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
+| Correction CI | [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) **SUCCESS** |
+| Docs tip | _本 docs-only Commit 後回填（不預填自身 SHA）_ |
 | 方案 | A：`feedback_text_zh` catalog 補 `CHECKPOINT_REJECTED`／`PRESERVE_FAILED`／`RESTORED` |
 | 未改 | Checkpoint 拒載／原檔保留／Session／Undo／核心持久化 |
 | 報告 | 私人 `20261208_t13a2_formal_uat/CORRECTION_REPORT_T13A2_W2_02_FEEDBACK.md` |
@@ -37,10 +39,10 @@
 | 項目 | 值 |
 |---|---|
 | 任務狀態 | **FORMAL_UAT_IN_PROGRESS** — Wave 2 暫停至 Correction／Delta 接受 |
-| Prior Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
-| Docs tip（D1） | `e5357e10ee140c67ac40ceb620ab836882aae799` |
+| UAT 基準 Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8`（CI [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) SUCCESS） |
+| Prior Candidate（D1） | `63b3457a2f2220278b37eeb171308246f54775c6` |
 | Findings（ICR／D1） | N2／N3／N4／D1 **CLEARED**；N1／N5／N6／D2 **ACCEPTED** |
-| UAT Finding | W2-02 GUI feedback：**CLEARED＠Correction（工程）** |
+| UAT Finding | W2-02 GUI feedback：**CLEARED＠Correction（工程）**；待限定 Delta |
 | 隔離 GUI | `http://127.0.0.1:8057/` |
 | 報告 | 私人 `20261208_t13a2_formal_uat/` |
 | Wave 1 | **PASS 6/6**（保留） |
