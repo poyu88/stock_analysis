@@ -14,8 +14,9 @@
 | Accepted Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
 | Candidate CI | [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) **SUCCESS** |
 | Pre-Merge tips／CI | `5bd57fe…`／[`47996118795`](https://github.com/poyu88/stock_analysis/actions/runs/47996118795)；`c117c1e…`／[`47996564712`](https://github.com/poyu88/stock_analysis/actions/runs/47996564712) |
-| Merge SHA | _Merge 後回填_ |
-| Closeout／master tip | _Closeout Commit 後回填_ |
+| Merge SHA | `d7577b2552f44b5c4ae1c5653c8bf2c8bb3979c0`（PR #14 MERGED） |
+| Closeout／master tip | _本 tip Commit 完成後於後續附記／FA_CLOSEOUT 回填_ |
+| Merge master CI | [`48010613062`](https://github.com/poyu88/stock_analysis/actions/runs/48010613062) **SUCCESS** |
 | V06p／VP-005e | **PASS** |
 | Findings | N2／N3／N4／D1／FINDING-UAT-T13A2-W2-02 **CLEARED**；N1／N5／N6／D2 **ACCEPTED** |
 | 報告 | 私人 `20261208_t13a2_formal_uat/UAT_REPORT_T13A2.md`；`FA_CLOSEOUT_T13A2.md` |
