@@ -4,11 +4,53 @@
 
 ---
 
-## T13-A-2 ICR Correction（2026-12-08）
+## T13-A-2 D1 Minimal Correction（2026-12-08）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **AWAITING OWNER A-2 CORRECTION REVIEW** |
+| 任務狀態 | **AWAITING OWNER A-2 D1 CORRECTION REVIEW** |
+| Baseline Candidate | `7be2f962dedfe542f40091b18dba90c81a0bef01` |
+| Prior PR tip | `caef931d8becc18c66e2a47ee23bf31b79237f23` |
+| Delta Verdict（歷史） | **PASS WITH NOTES**（N2／N4／N3 CLEARED） |
+| D1 範圍 | Undo RECONFIGURE 後 GUI %ZZ 同步；restore 時 ticker／period／%ZZ／LE 注入 layout；必要轉換才回寫 |
+| D1 Candidate | *(Commit 後回填)* |
+| D1 CI | *(Push 後回填)* |
+| PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
+| Formal UAT／FA／Merge／A-3 | **未執行**；V06p／VP-005e **PENDING** |
+| D2 | **ACCEPTED**（不另作自指 SHA 回填 Commit） |
+
+### Findings disposition
+
+| ID | 狀態 |
+|---|---|
+| N2／N4／N3 | **CLEARED＠Delta**（維持） |
+| D1 | **CLEARED＠D1 Correction**（待限定 Delta） |
+| N1／N5／N6／D2 | **OPEN／非阻擋**（接受 Notes） |
+
+### RED → GREEN
+
+| 階段 | 證據 |
+|---|---|
+| RED | `tests/test_t13a2_d1_gui_sync.py` 5 failed（layout 未注入；缺 query sync helpers） |
+| GREEN | `build_layout` 可注入；`create_app` restore 後初值；`query_outputs_*` 僅必要轉換回寫 |
+| 瀏覽器 | `:8056` 隔離 Checkpoint：restore 顯示 6%／2Y／LE7；Undo→%ZZ=5；草稿 8% 於匯出後保留 |
+
+### REGRESSION（本機；D1 推送前）
+
+| 工具 | 指令 | Exit | 四態 |
+|---|---|---|---|
+| Ruff lint | `uv run --locked ruff check .` | 0 | PASS |
+| Ruff format | `uv run --locked ruff format --check .` | 0 | PASS |
+| Mypy | `uv run --locked mypy` | 0 | PASS |
+| Pytest | `uv run --locked pytest -q` | 0 | PASS（**396 passed**；branch coverage **80.28%** ≥80%） |
+
+---
+
+## T13-A-2 ICR Correction（2026-12-08；歷史保留）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（Owner 接受 → Independent Delta PASS WITH NOTES → D1） |
 | ICR Verdict（歷史） | **PASS WITH NOTES**＠`1999d059…` |
 | ICR tip（歷史） | `0c50f236…`／CI [`47866661304`](https://github.com/poyu88/stock_analysis/actions/runs/47866661304) SUCCESS |
 | Correction 範圍 | N2（當日盤中 Yahoo）／N4（Undo RECONFIGURE 同步）／N3（文件現況） |
@@ -19,14 +61,14 @@
 | PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
 | Formal UAT／FA／Merge／A-3 | **未執行**；V06p／VP-005e **PENDING** |
 
-### Findings disposition
+### Findings disposition（歷史）
 
 | ID | 狀態 |
 |---|---|
-| N2／N4／N3 | **CLEARED＠Correction**（待 Delta） |
+| N2／N4／N3 | **CLEARED＠Correction** → 後經 Delta **CLEARED** |
 | N1／N5／N6 | **OPEN／非阻擋**（接受 Notes） |
 
-### REGRESSION（本機；Correction 推送前）
+### REGRESSION（本機；Correction 推送前；歷史）
 
 | 工具 | 指令 | Exit | 四態 |
 |---|---|---|---|

@@ -7,7 +7,7 @@ from pathlib import Path
 from dash import Dash
 
 from app.application.controller import AnalysisController
-from app.ui.callbacks import register_callbacks
+from app.ui.callbacks import committed_query_input_values, register_callbacks
 from app.ui.layout import build_layout
 
 _ASSETS = Path(__file__).resolve().parent / "assets"
@@ -36,7 +36,13 @@ def create_app(
         suppress_callback_exceptions=True,
         title="stock_analysis — pivot editor",
     )
-    app.layout = build_layout()
+    ticker, period, threshold_percent, le_window = committed_query_input_values(ctrl)
+    app.layout = build_layout(
+        ticker=ticker,
+        period=period,
+        threshold_percent=threshold_percent,
+        le_window=le_window,
+    )
     register_callbacks(app, ctrl)
     # Stash for tests / debugging (not a second engine).
     app.analysis_controller = ctrl  # type: ignore[attr-defined]

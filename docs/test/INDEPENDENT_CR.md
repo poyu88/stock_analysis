@@ -530,27 +530,49 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | Formal UAT readiness | **READY WITH NOTES**（≠ Formal UAT／VP-005e PASS） |
 | Evidence | 私人 `20261208_t13a2_independent_cr/`（`CR_REPORT_T13A2.md`） |
 | Owner Acceptance | **接受 PASS WITH NOTES**（授權 Formal UAT 前 Correction） |
-| Correction | N2／N4／N3＠`7be2f962…`／CI [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) SUCCESS；docs tip `ef152ee…`／[`47952211058`](https://github.com/poyu88/stock_analysis/actions/runs/47952211058) SUCCESS（待 Delta）；N1／N5／N6 接受 Notes |
-| 本輪 ICR 不做 | 修碼／Commit／Push／Merge／Formal UAT／FA／A-3（Correction 另授） |
+| Correction | N2／N4／N3＠`7be2f962…`／CI [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) SUCCESS；docs tip `ef152ee…`／[`47952211058`](https://github.com/poyu88/stock_analysis/actions/runs/47952211058) SUCCESS；PR tip `caef931…`／[`47952769574`](https://github.com/poyu88/stock_analysis/actions/runs/47952769574) SUCCESS |
+| Independent Delta | **PASS WITH NOTES**（N2／N4／N3 **CLEARED**；見下節；私人 `20261208_t13a2_independent_delta/`） |
+| 本輪 ICR 不做 | 修碼／Commit／Push／Merge／Formal UAT／FA／A-3（Correction／Delta 另授） |
 
 ### Findings（T13-A-2）
 
 | Finding ID | Severity | Status | Notes |
 |---|---|---|---|
-| ICR-T13A2-N1 | Info | **OPEN／非阻擋** | Clean Clone 387＋1 skipped vs Report 388；私有原型 skip≠PASS |
-| ICR-T13A2-N2 | Important（Note） | **CLEARED＠Correction**（待 Delta） | 當日盤中（交易所時區）才剔除尾端 NaN；歷史尾端／中段仍交 normalize |
-| ICR-T13A2-N3 | Info | **CLEARED＠Correction**（待 Delta） | Report／TDD 現況與歷史 CI／SHA 已對齊 |
-| ICR-T13A2-N4 | Info | **CLEARED＠Correction**（待 Delta） | committed 權威同步 `zz_threshold`；Undo RECONFIGURE＋persist／restore 驗證 |
-| ICR-T13A2-N5 | Info | **OPEN／非阻擋** | 30 步測試偏序列化；恢復後實際 Undo／RESET 由 ICR 探針補證；Formal UAT 保留 |
-| ICR-T13A2-N6 | Info | **OPEN／非阻擋** | `callbacks.py` cover 低；跨重啟 Formal UAT 另授 |
+| ICR-T13A2-N1 | Info | **OPEN／非阻擋**（ACCEPTED） | Clean Clone 私有原型 skip≠PASS；Delta＝389＋1 skipped |
+| ICR-T13A2-N2 | Important（Note） | **CLEARED＠Delta** | 當日盤中（交易所時區）才剔除尾端 NaN；歷史尾端／中段仍交 normalize |
+| ICR-T13A2-N3 | Info | **CLEARED＠Delta** | Report／TDD 現況與歷史 CI／SHA 已對齊 |
+| ICR-T13A2-N4 | Info | **CLEARED＠Delta** | committed 權威同步 `zz_threshold`；Undo RECONFIGURE＋persist／restore 驗證 |
+| ICR-T13A2-N5 | Info | **OPEN／非阻擋**（ACCEPTED） | 30 步測試偏序列化；Formal UAT 保留 |
+| ICR-T13A2-N6 | Info | **OPEN／非阻擋**（ACCEPTED） | `callbacks.py` cover 低；跨重啟 Formal UAT 另授 |
+| ICR-T13A2-D1 | Info | **CLEARED＠D1 Correction**（待限定 Delta） | Undo RECONFIGURE／restore GUI 查詢欄與 committed 同步；非必要轉換不覆寫草稿 |
+| ICR-T13A2-D2 | Info | **OPEN／非阻擋**（ACCEPTED） | PR tip 自指欄位落後；本輪**不**另作自指 SHA 回填 |
 
-**阻擋性 Finding：無。** 私人 ICR 報告／探針**不覆寫**。
+**阻擋性 Finding：無。** 私人 ICR／Delta 報告／探針**不覆寫**原 ICR 證據。
 
 ### 工程驗收 vs CR 三態（T13-A-2）
 
 | 層級 | 狀態 |
 |---|---|
 | Independent CR Verdict | **PASS WITH NOTES** @ `1999d059…` |
+| Independent Delta Verdict | **PASS WITH NOTES** @ `7be2f962…`（N2／N4／N3 CLEARED） |
 | V06p／VP-005e | **PENDING**（Formal UAT 未跑） |
 | 母 T13-A／T06／VP-005／VP-011 | **PENDING** |
 | A-3 | **NOT_STARTED** |
+
+---
+
+## T13-A-2 Independent Delta Review（PR #14｜2026-12-08）
+
+| 欄位 | 值 |
+|---|---|
+| 類型 | Limited Delta（N2／N4／N3；**不**重做完整 ICR） |
+| 原 Reviewed | `1999d059…` |
+| Correction／Reviewed | `7be2f962dedfe542f40091b18dba90c81a0bef01` |
+| Docs tip／PR tip | `ef152ee…`／`caef931…`（docs-only） |
+| CI | [47951753767](https://github.com/poyu88/stock_analysis/actions/runs/47951753767)／[47952211058](https://github.com/poyu88/stock_analysis/actions/runs/47952211058)／[47952769574](https://github.com/poyu88/stock_analysis/actions/runs/47952769574) SUCCESS |
+| Clean Clone | **389 passed＋1 skipped**；cover **80.47%**；成熟工具 exit 0 |
+| Delta Verdict | **N2／N4／N3 CLEARED**；整體 **PASS WITH NOTES** |
+| Formal UAT readiness | **READY WITH NOTES** |
+| Evidence | 私人 `20261208_t13a2_independent_delta/`（`CR_DELTA_T13A2.md`） |
+| Owner Acceptance | **接受 PASS WITH NOTES**（授權 D1 Minimal Correction；N1／N5／N6／D2 接受 Notes） |
+| D1 Correction | 進行中／見 Implementation Report（待 D1 Candidate／CI） |
