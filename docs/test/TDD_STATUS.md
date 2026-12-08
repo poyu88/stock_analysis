@@ -12,7 +12,10 @@
 | ICR Verdict（歷史） | **PASS WITH NOTES**＠`1999d059…` |
 | ICR tip（歷史） | `0c50f236…`／CI [`47866661304`](https://github.com/poyu88/stock_analysis/actions/runs/47866661304) SUCCESS |
 | Correction 範圍 | N2（當日盤中 Yahoo）／N4（Undo RECONFIGURE 同步）／N3（文件現況） |
-| Correction Candidate | *(Commit 後回填)* |
+| Correction Candidate | `7be2f962dedfe542f40091b18dba90c81a0bef01` |
+| Correction Candidate CI | [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) **SUCCESS** |
+| Correction docs tip | *(tip Commit 後回填)* |
+| Correction tip CI | *(tip Push 後回填)* |
 | PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
 | Formal UAT／FA／Merge／A-3 | **未執行**；V06p／VP-005e **PENDING** |
 

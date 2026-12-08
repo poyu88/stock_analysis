@@ -11,8 +11,10 @@
 | ICR Candidate CI（歷史） | [`47866054749`](https://github.com/poyu88/stock_analysis/actions/runs/47866054749) **SUCCESS** |
 | ICR tip CI（歷史） | [`47866661304`](https://github.com/poyu88/stock_analysis/actions/runs/47866661304) **SUCCESS** |
 | Independent CR | **PASS WITH NOTES**（Owner 接受；私人 `20261208_t13a2_independent_cr/` **不覆寫**） |
-| Correction Candidate | *(本輪 Commit 後回填)* |
-| Correction CI | *(Push 後回填)* |
+| Correction Candidate | `7be2f962dedfe542f40091b18dba90c81a0bef01` |
+| Correction Candidate CI | [`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) **SUCCESS** |
+| Correction docs tip | *(本輪 tip Commit 後回填)* |
+| Correction tip CI | *(tip Push 後回填)* |
 | Formal UAT／FA／Merge | **未執行** |
 | A-3／T13-B | **未展開** |
 
@@ -62,6 +64,6 @@
 | 項 | 狀態 |
 |---|---|
 | Independent CR（歷史） | **PASS WITH NOTES** @ `1999d059…`（證據保留） |
-| Correction | 待本輪 CI；供 Independent Delta Review |
+| Correction Candidate／CI | `7be2f962…`／[`47951753767`](https://github.com/poyu88/stock_analysis/actions/runs/47951753767) SUCCESS；供 Independent Delta Review |
 | Formal UAT | **NOT_STARTED**（另授） |
 | V06p／VP-005e | **PENDING** |
