@@ -13,7 +13,8 @@
 | Baseline Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
 | Correction Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
 | Correction CI | [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) **SUCCESS** |
-| Docs tip | _本 docs-only Commit 後回填（不預填自身 SHA）_ |
+| Docs tip | `5bd57feaccc779f5ff0efaa8e8c0ed0179f494a9`（docs-only；回填 Candidate／CI） |
+| Docs tip CI | [`47996118795`](https://github.com/poyu88/stock_analysis/actions/runs/47996118795) **SUCCESS** |
 | 方案 | A：`feedback_text_zh` catalog 補 `CHECKPOINT_REJECTED`／`PRESERVE_FAILED`／`RESTORED` |
 | 未改 | Checkpoint 拒載／原檔保留／Session／Undo／核心持久化 |
 | 報告 | 私人 `20261208_t13a2_formal_uat/CORRECTION_REPORT_T13A2_W2_02_FEEDBACK.md` |
