@@ -637,8 +637,8 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | Owner Acceptance（ICR） | **接受 PASS WITH NOTES**（授權 Formal V07-UI UAT） |
 | Formal UAT | **PASS WITH NOTES**（ENGINEERING 6／6＋OWNER_LIVE 4／4；見 `UAT_T13A3_V07_UI.md`） |
 | OWNER_LIVE | **PASS**（OL-1～OL-4；Owner 2026-12-08） |
-| FA readiness | **READY WITH NOTES**（≠ 已執行 FA／Merge／Closeout；≠ 母 PASS） |
-| 本輪 ICR 不做 | 修碼／Merge／FA／Closeout；不宣告母 VP／T13-A PASS |
+| FA readiness（當時） | **READY WITH NOTES** → 其後 Owner FA **ACCEPT WITH NOTES**；T13-A-3 **CLOSED**；V07-UI **PASS** |
+| 本輪 ICR 不做 | （歷史）修碼／Merge；結案見 FA_CLOSEOUT |
 
 ### Findings（T13-A-3）
 
@@ -657,6 +657,7 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 |---|---|
 | Independent CR Verdict | **PASS WITH NOTES** @ `5412438b…` |
 | Formal UAT | **PASS WITH NOTES**（ENG 6／6＋OL 4／4） |
-| FA | **READY WITH NOTES**（未執行） |
-| 母 V05／VP-005／VP-011 | **PENDING** |
-| 母 T06／T13-A | **IN_PROGRESS** |
+| FA／Closeout | **ACCEPT WITH NOTES**；T13-A-3 **CLOSED**；V07-UI **PASS** |
+| 母 V05／VP-005 | **PENDING（建議可裁 PASS）** |
+| VP-011 | **PENDING** |
+| 母 T06／T13-A | **建議 CLOSED**（待 Owner Closeout Review 明示） |

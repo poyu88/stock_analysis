@@ -1,25 +1,24 @@
 # T13-A-3 Implementation／Integration Report
 
-狀態：**Formal UAT PASS WITH NOTES；AWAITING OWNER FA**（≠ 已 FA／Merge／Closeout）  
-本報告 ≠ 母 T13-A／T06／VP-005／VP-011／T17 PASS。
+狀態：**CLOSED**（FA **ACCEPT WITH NOTES**；V07-UI **PASS**；Merge／Closeout 進行中／見 TDD_STATUS）  
+本報告 ≠ 自動 VP-011／T17 PASS。
 
 | 欄位 | 內容 |
 |---|---|
 | Base | `79c1d5bb83782d3e09b3479d0881549e14894d62` |
 | Branch | `feature/t13a3-integration` |
-| **Product Candidate（不變）** | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
+| **Accepted Candidate** | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
 | PR | [#15](https://github.com/poyu88/stock_analysis/pull/15) |
 | Candidate CI | [48038371605](https://github.com/poyu88/stock_analysis/actions/runs/48038371605) **SUCCESS** |
+| Docs tip（FA 前） | `aa8477e…`／[48081729070](https://github.com/poyu88/stock_analysis/actions/runs/48081729070) **SUCCESS** |
 | Independent CR | **PASS WITH NOTES** |
-| ENGINEERING | **PASS 6／6** |
-| OWNER_LIVE | **PASS 4／4**（OL-1～OL-4） |
-| Formal UAT Verdict | **PASS WITH NOTES** |
-| FA readiness | **READY WITH NOTES** |
+| Formal UAT | **PASS WITH NOTES**（ENG 6／6＋OL 4／4） |
+| Final Acceptance | **ACCEPT WITH NOTES** |
+| V07-UI | **PASS** |
 | 產品碼變更 | **無** |
-| 公開 UAT 摘要 | [`docs/test/UAT_T13A3_V07_UI.md`](../test/UAT_T13A3_V07_UI.md) |
-| 重用證據 | A-1 CLOSED；A-2 CLOSED（V06p／VP-005e PASS＠`07eb43b…`） |
-| 母 T06／VP-005／VP-011 | **仍 PENDING**（不宣告 PASS） |
-| 本輪不做 | FA／Merge／Closeout |
+| 公開摘要 | [`docs/test/UAT_T13A3_V07_UI.md`](../test/UAT_T13A3_V07_UI.md) |
+| 母項建議 | T13-A／T06／VP-005 **建議可裁**；VP-011 **PENDING** |
+| 本輪不做 | T10／T13-B |
 
 ## 同 revision 工程斷言（合成）
 

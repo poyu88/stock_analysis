@@ -4,22 +4,41 @@
 
 ---
 
-## T13-A-3 Formal UAT（2026-12-08｜PASS WITH NOTES｜FA READY）
+## T13-A-3 Closeout（2026-12-08｜CLOSED｜FA ACCEPT WITH NOTES）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **T13-A-3 Formal UAT 完成；AWAITING OWNER FA**（≠ 已 FA／Merge／Closeout；≠ 母 PASS） |
-| Product Candidate（不變） | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
+| 任務狀態 | **T13-A-3 CLOSED** |
+| Final Acceptance | **ACCEPT WITH NOTES** |
+| Formal UAT | **PASS WITH NOTES**（ENG 6／6＋OL 4／4） |
+| Accepted Candidate | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
+| Candidate CI | [`48038371605`](https://github.com/poyu88/stock_analysis/actions/runs/48038371605) **SUCCESS** |
+| Docs tip（FA 前） | `aa8477e5565a8abe4434092568877d6dd749354e`／[`48081729070`](https://github.com/poyu88/stock_analysis/actions/runs/48081729070) **SUCCESS** |
+| PR | [#15](https://github.com/poyu88/stock_analysis/pull/15) |
+| V07-UI | **PASS** |
+| Merge SHA | _Merge 後回填_ |
+| Merge master CI | _Merge 後回填_ |
+| Closeout tip | _Closeout 後於 FA_CLOSEOUT／附記回填（不無限自指）_ |
+| Notes | ICR-T13A3-N1～N3／A3-R01～R03 **ACCEPTED** |
+| 公開摘要 | `docs/test/UAT_T13A3_V07_UI.md` |
+| 私人 | `20261208_t13a3_formal_uat/FA_CLOSEOUT_T13A3.md` |
+| 母項 | 結案建議見 FA_CLOSEOUT；**未**自動 PASS 未履行項（VP-011 等） |
+| 本輪不做 | T10／T13-B |
+
+---
+
+## T13-A-3 Formal UAT（2026-12-08｜歷史｜PASS WITH NOTES）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（其後 FA ACCEPT WITH NOTES → Merge／Closeout） |
+| Product Candidate | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
 | Independent CR | **PASS WITH NOTES** |
 | ENGINEERING | **PASS 6／6** |
-| OWNER_LIVE | **PASS 4／4**（OL-1～OL-4） |
+| OWNER_LIVE | **PASS 4／4** |
 | Formal UAT Verdict | **PASS WITH NOTES** |
-| FA readiness | **READY WITH NOTES** |
-| 產品碼 | **未改** |
+| FA | 見 Closeout（**ACCEPT WITH NOTES**） |
 | 公開摘要 | `docs/test/UAT_T13A3_V07_UI.md` |
-| 私人證據 | `20261208_t13a3_formal_uat/UAT_REPORT_T13A3.md` |
-| 母 T06／VP-005／VP-011／母 T13-A | **PENDING／IN_PROGRESS（不宣告 PASS）** |
-| 本輪不做 | FA／Merge／Closeout |
 
 ---
 
