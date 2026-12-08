@@ -2,7 +2,7 @@
 
 文件狀態：DRAFT；本次未執行原型、下載行情、啟動 Dash 或跑 pytest。唯一實際檢查為來源靜態閱讀及 Python compile 診斷，見 [SOURCE_AUDIT](../audit/SOURCE_AUDIT.md)。
 
-**T08／T09／T13 分責（契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1；CLOSED）；V07 匯出工廠＝T09（SPEC §8.2 **Frozen** 2026-12-05）；CSV **下載功能**＝**T13-A-1**（**CLOSED**＠FA 2026-12-07；≠ 正式 V07-UI）；**正式 V07-UI／同 revision 整合驗收**＝**T13-A-3 CLOSED**（Formal UAT **PASS WITH NOTES**；FA **ACCEPT WITH NOTES**；V07-UI **PASS**＠`5412438…`）；V14 極點瀏覽器 Core＝**T13-A-1 CLOSED**，交易／PnL UI＝T13-B；Session Persistence＝**T13-A-2 CLOSED**（V06p／VP-005e **PASS**）。T13-A＝A-1＋A-2＋A-3 子階段均 CLOSED（母 T13-A 建議 CLOSED；≠ 自動 VP-011 PASS）。母 T06／VP-005：**建議可裁**（Owner Closeout Review；未自動 PASS）。
+**T08／T09／T13 分責（契約 Freeze）**：V02 圖表工廠＝T08（SPEC §8.1；CLOSED）；V07 匯出工廠＝T09（SPEC §8.2 **Frozen** 2026-12-05）；CSV **下載功能**＝**T13-A-1**（**CLOSED**＠FA 2026-12-07；≠ 正式 V07-UI）；**正式 V07-UI／同 revision 整合驗收**＝**T13-A-3 CLOSED**（Formal UAT **PASS WITH NOTES**；FA **ACCEPT WITH NOTES**；V07-UI **PASS**＠`5412438…`）；V14 極點瀏覽器 Core＝**T13-A-1 CLOSED**，交易／PnL UI＝T13-B；Session Persistence＝**T13-A-2 CLOSED**（V06p／VP-005e **PASS**）。**G2.5 Parent Closeout（2026-12-08）**：母 T13-A **CLOSED WITH NOTES**；母 T06 **CLOSED**；母 V05／VP-005 **PASS**（Closeout tip `ebae966…`）；≠ VP-011／VP-003／部署效能 PASS。
 
 ## 1. 測試分層
 
@@ -19,13 +19,13 @@
 | V02 | FR-02／T08 | K 線 OHLC 與快照同值、日期順序、週末無假 K 棒；ZZ AUTO／Effective／LE 圖層可區分；AUTO／MANUAL／AUTO_FILL／PROVISIONAL 樣式可辨；點位價＝真實 OHLC（無偏移資料）；Click Customdata 欄位契約（SPEC §8.1）。**圖表工廠 Formal UAT PASS**＠Owner FA／Closeout 2026-12-04（Candidate `4d161397…`；Merge `fcf198b…`；17／0／1；T08 **CLOSED**）；**UAT-14 瀏覽器＠T13-A-1 PASS**（Candidate `b675bf2…`；Merge `7ab28b1…`）；完整 V02／VP-003 敘述仍依母整合；≠ 自動 VP-003 PASS |
 | V03 | FR-03 | 公式推導的短序列驗證左右 n 根、等高、尾端、同日雙點；未滿完整窗不確認；右不足可 PROVISIONAL（D02-T04） |
 | V04 | FR-04 | 已知人工轉折序列、恰好門檻、初始化索引、空集合、同日歧義與暫定末點 |
-| V05 | FR-05 | 母項：HIGH/LOW 取真實 High/Low；刪除後不復活；補點／衝突完整行為；**僅在 T06-A＋B＋C 整合後宣稱** |
+| V05 | FR-05 | 母項：HIGH/LOW 取真實 High/Low；刪除後不復活；補點／衝突完整行為；T06-A＋B＋C＋V06＋V07-UI 條件已齊；**PASS**＠Owner G2.5 Parent Closeout 2026-12-08（≠ VP-011） |
 | V05a | FR-05／T06-A | 核心 ADD／REMOVE；真實價；tombstone 禁復活；需補點／同棒異型／價向非法 → CONFLICT；LE 唯讀；revision／command_id；無部分成功（D03-T06-A） |
 | V05b | FR-05／T06-B | 智慧補點／AUTO_FILL／統一 REMOVE／子波段／Operation Feedback（D03-T06-B／SPEC §6.2；**PASS**＠Owner Final Acceptance 2026-12-02；Candidate `11831aa…`） |
 | V05c | FR-05／T06-C | EV（C01–C04／C08）；C06 結構序；**禁**同棒 AUTO_FILL；Pair ADD；R2；死結案例（D03-T06-C／SPEC §6.3；**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `e4255b1…`） |
 | V06 | FR-06／T07 | D03-T07／SPEC §6.4：增刪／補點／RESET／RECONFIGURE 成功提交後 undo 一步，參數與點位整包同步；Pair 原子一步；空 stack／非法／CONFLICT／NO_OP／STALE／跨 Session 不提交；revision 單調遞增不重用；≤30 丟最舊；連續 Undo；RESET／RECONFIGURE 可完整撤銷（**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `3a9a875…`）。**澄清**：RECONFIGURE＝同 `session_id` 一步提交，**非**新 Session |
-| V06p | FR-06／T13-A-2 | D05-T13A／SPEC §9.2／OD-A2 **Frozen**：Checkpoint round-trip（committed＋Undo≤30＋snapshot＋config）；含**新 Session** 暫存（P1）；啟動自動恢復且模式＝NAVIGATE、不重分析／不增 Undo（P2）；寫入失敗保留記憶體＋最後有效 Checkpoint、可重存且不增 revision／Undo（P3）；損毀／不相容不載入、不部分恢復（P4）；**不以 CSV 充 Session 備份**；Accepted Candidate `07eb43b…`；Formal UAT **PASS WITH NOTES**；Owner FA **ACCEPT WITH NOTES**；**V06p／VP-005e PASS**（T13-A-2 **CLOSED**；≠ 母 VP-005／A-3） |
-| V07 | FR-07／T09＋T13-A-3 | SPEC §8.2 工廠（T09 **CLOSED**＠`3a10b83…`）＋**V07-UI PASS**（T13-A-3 FA **ACCEPT WITH NOTES**；Formal UAT PASS WITH NOTES；ENG 6／6＋OL 4／4；Candidate `5412438…`；`UAT_T13A3_V07_UI.md`）；≠ 自動母 VP-005／VP-011 PASS |
+| V06p | FR-06／T13-A-2 | D05-T13A／SPEC §9.2／OD-A2 **Frozen**：Checkpoint round-trip（committed＋Undo≤30＋snapshot＋config）；含**新 Session** 暫存（P1）；啟動自動恢復且模式＝NAVIGATE、不重分析／不增 Undo（P2）；寫入失敗保留記憶體＋最後有效 Checkpoint、可重存且不增 revision／Undo（P3）；損毀／不相容不載入、不部分恢復（P4）；**不以 CSV 充 Session 備份**；Accepted Candidate `07eb43b…`；Formal UAT **PASS WITH NOTES**；Owner FA **ACCEPT WITH NOTES**；**V06p／VP-005e PASS**（T13-A-2 **CLOSED**） |
+| V07 | FR-07／T09＋T13-A-3 | SPEC §8.2 工廠（T09 **CLOSED**＠`3a10b83…`）＋**V07-UI PASS**（T13-A-3 FA **ACCEPT WITH NOTES**；Formal UAT PASS WITH NOTES；ENG 6／6＋OL 4／4；Candidate `5412438…`；`UAT_T13A3_V07_UI.md`）；母 VP-005 **PASS**＠G2.5；≠ VP-011 PASS |
 | V08 | FR-08 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕 |
 | V09 | FR-09 | 平均成本、部分賣出、清倉、超賣、缺資料及精度；真實對帳需核准成本政策與權威基準 |
 | V10 | FR-09 | PnL trace 與 PnlSeries 逐列相等、正紅負綠、零線、缺值不畫成零、點位增刪不改損益 |
@@ -246,12 +246,21 @@
 - Owner GUI 正式驗收：留待正式 GUI；本輪不製臨時互動工具。
 - Closeout tip：見本 Commit 完成後之 master tip（私人 MERGE_CLOSEOUT；不預填自指 SHA）。
 
-### T13-A-3 FA／Merge／Closeout（2026-12-08；追加）
+### G2.5 Parent Closeout（2026-12-08；追加）
+
+- Base／Closeout tip：`ebae96616ab07833c1dff65e1ebf328c54878b59`；tip CI [`48085711109`](https://github.com/poyu88/stock_analysis/actions/runs/48085711109) **SUCCESS**；Merge CI [`48084368888`](https://github.com/poyu88/stock_analysis/actions/runs/48084368888) **SUCCESS**。
+- 母 T13-A：**CLOSED WITH NOTES**（A-1＋A-2＋A-3 均 CLOSED；Notes＝子項 ACCEPTED ICR／UAT Notes）。
+- 母 T06：**CLOSED**（子項 CLOSED＋V07-UI PASS）。
+- 母 V05／VP-005：**PASS**（V05a／b／c＋V06／V06p＋V07-UI）。
+- **維持 PENDING**：VP-011、VP-003／完整 V02、部署／效能（VP-007 部署門檻）。
+- 本輪：docs-only；**不** Merge；**不**開始 T10／T13-B。
+
+### T13-A-3 FA／Merge／Closeout（2026-12-08；追加｜歷史）
 
 - Final Acceptance：**ACCEPT WITH NOTES**；V07-UI：**PASS**；T13-A-3：**CLOSED**。
 - Accepted Candidate：`5412438…`；PR #15；Formal UAT **PASS WITH NOTES**（ENG 6／6＋OL 4／4）。
 - Merge／master CI：見 TDD_STATUS／FA_CLOSEOUT 回填。
-- 母項建議：T13-A／T06／V05／VP-005 **建議可裁 CLOSED／PASS**；VP-011／VP-003／部署效能 **維持 PENDING**。
+- 母項建議（其後 G2.5 已登錄）：T13-A／T06／V05／VP-005；VP-011／VP-003／部署效能 **維持 PENDING**。
 - 私人：`20261208_t13a3_formal_uat/FA_CLOSEOUT_T13A3.md`。
 
 ### T13-A-3 Formal UAT／ICR（2026-12-08；追加｜歷史）

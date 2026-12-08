@@ -14,7 +14,7 @@
 | 產品碼 | **未改** |
 | 私人報告 | `20261208_t13a3_formal_uat/UAT_REPORT_T13A3.md`；`FA_CLOSEOUT_T13A3.md` |
 
-> ≠ 自動宣告 VP-011／完整 VP-003／部署效能 PASS。母 V05／VP-005／T06／T13-A 結案建議見 FA_CLOSEOUT（須 Owner 裁示）。
+> 母項＠G2.5 Parent Closeout：T13-A **CLOSED WITH NOTES**；T06 **CLOSED**；V05／VP-005 **PASS**。≠ VP-011／完整 VP-003／部署效能 PASS。
 
 ## 摘要
 

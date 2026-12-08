@@ -4,6 +4,24 @@
 
 ---
 
+## G2.5 Parent Closeout（2026-12-08｜docs-only｜AWAITING OWNER REVIEW）
+
+| 項目 | 值 |
+|---|---|
+| Base／Closeout tip | `ebae96616ab07833c1dff65e1ebf328c54878b59` |
+| tip CI | [`48085711109`](https://github.com/poyu88/stock_analysis/actions/runs/48085711109) **SUCCESS** |
+| Merge SHA（A-3） | `3c29e472b0dcc10237fee51cf3d3f370742fb3fe` |
+| Merge master CI | [`48084368888`](https://github.com/poyu88/stock_analysis/actions/runs/48084368888) **SUCCESS** |
+| 母 T13-A | **CLOSED WITH NOTES**（A-1＋A-2＋A-3；Notes＝子項 ACCEPTED ICR／UAT Notes） |
+| 母 T06 | **CLOSED** |
+| 母 V05／VP-005 | **PASS** |
+| 維持 PENDING | VP-011；VP-003／完整 V02；部署／效能 |
+| 產品碼 | **未改** |
+| 本輪 | docs-only Commit／Push／PR／CI；**不** Merge；**不**開始 T10／T13-B |
+| 私人依據 | `20261208_t13a3_formal_uat/FA_CLOSEOUT_T13A3.md` |
+
+---
+
 ## T13-A-3 Closeout（2026-12-08｜CLOSED｜FA ACCEPT WITH NOTES）
 
 | 項目 | 值 |
@@ -18,11 +36,11 @@
 | V07-UI | **PASS** |
 | Merge SHA | `3c29e472b0dcc10237fee51cf3d3f370742fb3fe`（PR #15 MERGED） |
 | Merge master CI | [`48084368888`](https://github.com/poyu88/stock_analysis/actions/runs/48084368888) **SUCCESS** |
-| Closeout tip | 本 tip＝Merge SHA 回填 Commit；tip CI 不另追（D2） |
+| Closeout tip | `ebae96616ab07833c1dff65e1ebf328c54878b59`／[`48085711109`](https://github.com/poyu88/stock_analysis/actions/runs/48085711109) **SUCCESS** |
 | Notes | ICR-T13A3-N1～N3／A3-R01～R03 **ACCEPTED** |
 | 公開摘要 | `docs/test/UAT_T13A3_V07_UI.md` |
 | 私人 | `20261208_t13a3_formal_uat/FA_CLOSEOUT_T13A3.md` |
-| 母項 | 結案建議見 FA_CLOSEOUT；**未**自動 PASS 未履行項（VP-011 等） |
+| 母項 | 其後 **G2.5** 正式登錄（見上節）；VP-011 等仍 PENDING |
 | 本輪不做 | T10／T13-B |
 
 ---

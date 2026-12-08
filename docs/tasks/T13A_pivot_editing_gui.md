@@ -1,6 +1,6 @@
 # T13-A｜正式極點編輯 GUI
 
-- 狀態：**CLOSED**（**T13-A-1／A-2／A-3** 均 CLOSED；FA **ACCEPT WITH NOTES**＠`5412438…`；V07-UI **PASS**；≠ 自動 VP-011 PASS）
+- 狀態：**CLOSED WITH NOTES**（Owner G2.5 Parent Closeout 2026-12-08；**T13-A-1／A-2／A-3** 均 CLOSED；FA **ACCEPT WITH NOTES**＠`5412438…`；V07-UI **PASS**；Notes＝子項 ACCEPTED ICR／UAT Notes；≠ VP-011 PASS）
 - 對應需求：FR-01–07 子集（查價、K 線、自動／有效點位、編輯、Undo、點位 CSV）＋ **D05-T13A Session Persistence**
 - 前置依賴：T07（CLOSED）、T08（CLOSED）、T09（**CLOSED**；工廠＠SPEC §8.2）；A-1（CLOSED）
 - 母任務：T13｜Dash 核心功能整合
@@ -57,7 +57,7 @@ T13-A PASS 須 A-1＋A-2＋A-3 條件滿足（各子項證據可分列）。T13-
 
 | ID | 狀態 | 要求 |
 |---|---|---|
-| V07-UI | **PASS**＠T13-A-3 FA | 見 `UAT_T13A3_V07_UI.md`；母 VP-005 **建議可裁**（Owner 明示）；VP-011 仍 PENDING |
+| V07-UI | **PASS**＠T13-A-3 FA | 見 `UAT_T13A3_V07_UI.md`；母 VP-005 **PASS**＠G2.5；VP-011 仍 PENDING |
 | ICR-T09-N3 | ACCEPTED／非阻擋 | 不要求本任務修復自動化 assertion |
 
 ## Owner Decisions 全表（Final Freeze）

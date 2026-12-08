@@ -1,6 +1,6 @@
 # T13-A-3 Implementation／Integration Report
 
-狀態：**CLOSED**（FA **ACCEPT WITH NOTES**；V07-UI **PASS**；Merge／Closeout 進行中／見 TDD_STATUS）  
+狀態：**CLOSED**（FA **ACCEPT WITH NOTES**；V07-UI **PASS**；Merge／Closeout 完成；母項見 G2.5）  
 本報告 ≠ 自動 VP-011／T17 PASS。
 
 | 欄位 | 內容 |
@@ -15,9 +15,10 @@
 | Formal UAT | **PASS WITH NOTES**（ENG 6／6＋OL 4／4） |
 | Final Acceptance | **ACCEPT WITH NOTES** |
 | V07-UI | **PASS** |
+| Merge／Closeout tip | `3c29e472…`／`ebae966…` |
 | 產品碼變更 | **無** |
 | 公開摘要 | [`docs/test/UAT_T13A3_V07_UI.md`](../test/UAT_T13A3_V07_UI.md) |
-| 母項建議 | T13-A／T06／VP-005 **建議可裁**；VP-011 **PENDING** |
+| 母項＠G2.5 | T13-A **CLOSED WITH NOTES**；T06 **CLOSED**；VP-005 **PASS**；VP-011 **PENDING** |
 | 本輪不做 | T10／T13-B |
 
 ## 同 revision 工程斷言（合成）
@@ -32,12 +33,12 @@
 
 | 項 | 狀態 | 說明 |
 |---|---|---|
-| V07-UI Formal（瀏覽器下載＋畫面同 revision） | PENDING＠Owner UAT | 工程整合 ≠ Formal PASS |
-| 母 V05／VP-005 | PENDING | 待完整 V07-UI＋Owner 母整合裁示 |
+| V07-UI Formal | **PASS**＠A-3 FA | 見 `UAT_T13A3_V07_UI.md` |
+| 母 V05／VP-005 | **PASS**＠G2.5 | Owner Parent Closeout |
 | VP-011 | PENDING | 業務 UAT 裁決未執行 |
-| 母 T13-A | IN_PROGRESS | 須 A-1＋A-2＋A-3 條件滿足；本輪僅送審 A-3 |
-| 母 T06 | IN_PROGRESS | 子項 CLOSED；母結案待 V07-UI／同 revision |
-| VP-003／完整 V02 | PENDING | A-1 已履 UAT-14；母敘述另裁 |
+| 母 T13-A | **CLOSED WITH NOTES**＠G2.5 | A-1＋A-2＋A-3 |
+| 母 T06 | **CLOSED**＠G2.5 | 子項＋V07-UI |
+| VP-003／完整 V02 | PENDING | 母整合敘述另裁 |
 | T10～T12／T13-B／T14～T17 | NOT_STARTED | 本輪不進入 |
 
 ## Findings
