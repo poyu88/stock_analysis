@@ -4,11 +4,58 @@
 
 ---
 
-## T13-A-2 D1 Minimal Correction（2026-12-08）
+## T13-A-2 UAT Feedback Minimal Correction（2026-12-08｜進行中）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **AWAITING OWNER A-2 D1 CORRECTION REVIEW** |
+| 任務狀態 | **AWAITING OWNER A-2 UAT CORRECTION REVIEW**（限定 Independent Delta） |
+| Finding | **FINDING-UAT-T13A2-W2-02** → **CLEARED＠Correction（工程）** |
+| Baseline Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
+| Correction Candidate | _Commit 後／CI SUCCESS 回填（本列不預填自身 SHA）_ |
+| 方案 | A：`feedback_text_zh` catalog 補 `CHECKPOINT_REJECTED`／`PRESERVE_FAILED`／`RESTORED` |
+| 未改 | Checkpoint 拒載／原檔保留／Session／Undo／核心持久化 |
+| 報告 | 私人 `20261208_t13a2_formal_uat/CORRECTION_REPORT_T13A2_W2_02_FEEDBACK.md` |
+| Wave 1／W2-01 | 保留已通過證據；不要求全部重驗 |
+| W2-02／W2-03 | 待 Delta 通過後恢復 Owner 真人驗收 |
+| V06p／VP-005e／FA／Merge／A-3 | **PENDING／未授權** |
+
+### RED → GREEN → REGRESSION
+
+| 階段 | 證據 |
+|---|---|
+| RED | `pytest tests/test_t13a2_checkpoint_feedback_zh.py`：**4 failed**／1 passed（通用 ERROR／SUCCESS 短路） |
+| GREEN | catalog 三碼；同檔 **5 passed** |
+| REGRESSION | `ruff check`／`ruff format --check`／`mypy`／`pytest -q` 皆 exit **0**；**401 passed**；cover **80.48%** |
+| GUI（工程） | 8057 損毀啟動 feedback＝`暫存損毀或不相容，已保留原檔；請重新載入股票開始新分析。`；bad_version 同映射 |
+
+原始 FAIL 證據保留於私人 UAT `evidence/EV-UAT-T13A2-W2-02-*`。
+
+---
+
+## T13-A-2 Formal UAT（2026-12-08｜暫停於 Feedback Correction）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **FORMAL_UAT_IN_PROGRESS** — Wave 2 暫停至 Correction／Delta 接受 |
+| Prior Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
+| Docs tip（D1） | `e5357e10ee140c67ac40ceb620ab836882aae799` |
+| Findings（ICR／D1） | N2／N3／N4／D1 **CLEARED**；N1／N5／N6／D2 **ACCEPTED** |
+| UAT Finding | W2-02 GUI feedback：**CLEARED＠Correction（工程）** |
+| 隔離 GUI | `http://127.0.0.1:8057/` |
+| 報告 | 私人 `20261208_t13a2_formal_uat/` |
+| Wave 1 | **PASS 6/6**（保留） |
+| W2-01 | **PASS**（保留；不重驗） |
+| W2-02／W2-03 | 待 Correction Review 後恢復 |
+| V06p／VP-005e | **PENDING**（≠ PASS） |
+| FA／Merge／A-3 | **未授權** |
+
+---
+
+## T13-A-2 D1 Minimal Correction（2026-12-08；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（Owner 接受 D1 Delta → Formal UAT） |
 | Baseline Candidate | `7be2f962dedfe542f40091b18dba90c81a0bef01` |
 | Prior PR tip | `caef931d8becc18c66e2a47ee23bf31b79237f23` |
 | Delta Verdict（歷史） | **PASS WITH NOTES**（N2／N4／N3 CLEARED） |
