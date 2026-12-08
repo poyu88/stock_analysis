@@ -14,7 +14,10 @@
 | 新增 | `tests/test_t13a3_v07_ui_same_revision.py`（圖／表／CSV 同 revision＋Checkpoint 恢復） |
 | RED | 不適用產品行為缺口（既有 A-1／A-2 已滿足；本輪＝整合／特徵化斷言） |
 | 本機 REGRESSION | `ruff check`／`ruff format --check`／`mypy`／`pytest -q` **exit 0**；**404 passed**；branch cover **80.48%** |
-| Candidate／PR／CI | _Push／PR 後回填_ |
+| Candidate | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
+| PR | [#15](https://github.com/poyu88/stock_analysis/pull/15) |
+| Candidate CI | [`48038371605`](https://github.com/poyu88/stock_analysis/actions/runs/48038371605) **SUCCESS**（ruff／mypy／pytest） |
+| Docs tip／CI | _本 tip 後不另追／D2_ |
 | 正式 V07-UI／瀏覽器 UAT | **未執行** |
 | 母 T06／VP-005／VP-011／母 T13-A | **PENDING／IN_PROGRESS（不宣告 PASS）** |
 | 報告 | `docs/tasks/T13A3_IMPLEMENTATION_REPORT.md` |

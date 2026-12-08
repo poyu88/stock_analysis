@@ -7,6 +7,9 @@
 |---|---|
 | Base | `79c1d5bb83782d3e09b3479d0881549e14894d62`（master tip CI `48035055908` SUCCESS） |
 | Branch | `feature/t13a3-integration` |
+| Candidate | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
+| PR | [#15](https://github.com/poyu88/stock_analysis/pull/15) |
+| Candidate CI | [48038371605](https://github.com/poyu88/stock_analysis/actions/runs/48038371605) **SUCCESS** |
 | 產品碼變更 | **無**（既有 A-1／A-2 行為已滿足同 revision；無實質缺陷） |
 | 新增測試 | `tests/test_t13a3_v07_ui_same_revision.py`（圖／表／CSV 同 revision；Checkpoint 恢復後仍一致） |
 | 本機 REGRESSION | ruff／format／mypy／pytest exit 0；404 passed；branch cover ≥80% |
