@@ -1,6 +1,6 @@
 # TASK_PLAN｜任務拆解與執行順序
 
-任務狀態為滾動更新：T01–T05 **CLOSED**；**T06-A CLOSED**（V05a／VP-005a PASS）；T06 母項仍 **IN_PROGRESS**（A／B／C 子項 CLOSED；完整母 V05 待 T13-A V07-UI／同 revision）；**T06-B CLOSED**（V05b／VP-005b PASS；PR #7 MERGED）；**T06-C CLOSED**（V05c／VP-005c PASS；PR #9 MERGED；Merge `ed8b414…`）；**T07 CLOSED**（V06／VP-005d PASS；PR #10 MERGED；Merge `8de6fcb…`）；**T08 CLOSED**（PR #11 MERGED；Merge `fcf198b…`；圖表工廠 UAT PASS；≠ 完整 V02／VP-003）；**T09 CLOSED**（PR #12 MERGED；Merge `bc33502…`；工廠 UAT PASS；≠ 完整 V07／母 VP-005 PASS）；**T13-A**＝A-1 **CLOSED**；A-2 **AWAITING OWNER A-2 UAT CORRECTION REVIEW**（W2-02 feedback Finding；≠ V06p PASS／Merge）；A-3 NOT_STARTED；≠ 母 T13-A／T06／VP PASS；T10～T12／T13-B／T14～T17 維持 NOT_STARTED（另授）。T01–T13 為核心交付所需工作；T14–T16 為原型功能延續。T17 為整合與驗收。每項任務只修改其授權範圍，前置任務未滿足則先報告，不自行擴張。
+任務狀態為滾動更新：T01–T05 **CLOSED**；**T06-A CLOSED**（V05a／VP-005a PASS）；T06 母項仍 **IN_PROGRESS**（A／B／C 子項 CLOSED；完整母 V05 待 T13-A V07-UI／同 revision）；**T06-B CLOSED**（V05b／VP-005b PASS；PR #7 MERGED）；**T06-C CLOSED**（V05c／VP-005c PASS；PR #9 MERGED；Merge `ed8b414…`）；**T07 CLOSED**（V06／VP-005d PASS；PR #10 MERGED；Merge `8de6fcb…`）；**T08 CLOSED**（PR #11 MERGED；Merge `fcf198b…`；圖表工廠 UAT PASS；≠ 完整 V02／VP-003）；**T09 CLOSED**（PR #12 MERGED；Merge `bc33502…`；工廠 UAT PASS；≠ 完整 V07／母 VP-005 PASS）；**T13-A**＝A-1 **CLOSED**；A-2 **CLOSED**（V06p／VP-005e PASS＠`07eb43b…`；FA ACCEPT WITH NOTES）；A-3 NOT_STARTED；≠ 母 T13-A／T06／VP PASS；T10～T12／T13-B／T14～T17 維持 NOT_STARTED（另授）。T01–T13 為核心交付所需工作；T14–T16 為原型功能延續。T17 為整合與驗收。每項任務只修改其授權範圍，前置任務未滿足則先報告，不自行擴張。
 
 | ID | 工作 | 直接依賴 | 需求 | 優先 |
 |---|---|---|---|---|
@@ -20,7 +20,7 @@
 | T11 | 未實現損益計算 | T10 | FR-09 | P0 |
 | T12 | 未實現損益圖 | T02 | FR-09 | P0 |
 | T13 | Dash UI 核心整合（母項；分 T13-A／T13-B） | T13-A,T13-B | FR-01–09 | P0 |
-| T13-A | 正式極點編輯 GUI（A-1 **CLOSED**；A-2 **AWAITING UAT CORRECTION REVIEW**；A-3 NOT_STARTED；含 D05-T13A／§9.2） | T07,T08,T09 | FR-01–07 子集＋Session Persistence | P0 |
+| T13-A | 正式極點編輯 GUI（A-1 **CLOSED**；A-2 **CLOSED**；A-3 NOT_STARTED；含 D05-T13A／§9.2） | T07,T08,T09 | FR-01–07 子集＋Session Persistence | P0 |
 | T13-B | 交易與損益整合（同一 create_app 擴充） | T13-A,T11,T12 | FR-08/09 | P0 |
 | T14 | 波段統計、CSV 及散佈圖 | T05,T06 | FR-10/11 | P1 |
 | T15 | 均線、HV、訊號及指數比較 | T03,T08 | FR-12 | P1 |

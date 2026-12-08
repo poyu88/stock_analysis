@@ -4,12 +4,32 @@
 
 ---
 
-## T13-A-2 UAT Feedback Minimal Correction（2026-12-08｜進行中）
+## T13-A-2 Closeout（2026-12-08｜CLOSED）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **AWAITING OWNER A-2 UAT CORRECTION REVIEW**（限定 Independent Delta） |
-| Finding | **FINDING-UAT-T13A2-W2-02** → **CLEARED＠Correction（工程）** |
+| 任務狀態 | **T13-A-2 CLOSED** |
+| Formal UAT | **PASS WITH NOTES**（9/9 PASS） |
+| Final Acceptance | **ACCEPT WITH NOTES** |
+| Accepted Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
+| Candidate CI | [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) **SUCCESS** |
+| Pre-Merge tips／CI | `5bd57fe…`／[`47996118795`](https://github.com/poyu88/stock_analysis/actions/runs/47996118795)；`c117c1e…`／[`47996564712`](https://github.com/poyu88/stock_analysis/actions/runs/47996564712) |
+| Merge SHA | _Merge 後回填_ |
+| Closeout／master tip | _Closeout Commit 後回填_ |
+| V06p／VP-005e | **PASS** |
+| Findings | N2／N3／N4／D1／FINDING-UAT-T13A2-W2-02 **CLEARED**；N1／N5／N6／D2 **ACCEPTED** |
+| 報告 | 私人 `20261208_t13a2_formal_uat/UAT_REPORT_T13A2.md`；`FA_CLOSEOUT_T13A2.md` |
+| A-3／母 T13-A／母 VP-005／T06 | **未結／保留** |
+| W2-03 選驗重新載入 | **未執行**（如實保留） |
+
+---
+
+## T13-A-2 UAT Feedback Minimal Correction（2026-12-08；歷史）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（Delta 接受 → Formal UAT → FA／Closeout） |
+| Finding | **FINDING-UAT-T13A2-W2-02** → **CLEARED＠Correction＋Delta＋Owner 複驗** |
 | Baseline Candidate | `63b3457a2f2220278b37eeb171308246f54775c6` |
 | Correction Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
 | Correction CI | [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) **SUCCESS** |
@@ -19,8 +39,8 @@
 | 未改 | Checkpoint 拒載／原檔保留／Session／Undo／核心持久化 |
 | 報告 | 私人 `20261208_t13a2_formal_uat/CORRECTION_REPORT_T13A2_W2_02_FEEDBACK.md` |
 | Wave 1／W2-01 | 保留已通過證據；不要求全部重驗 |
-| W2-02／W2-03 | 待 Delta 通過後恢復 Owner 真人驗收 |
-| V06p／VP-005e／FA／Merge／A-3 | **PENDING／未授權** |
+| W2-02／W2-03 | 已恢復並 PASS（見 Formal UAT／Closeout） |
+| V06p／VP-005e／FA／Merge | 見 Closeout（本節歷史） |
 
 ### RED → GREEN → REGRESSION
 
@@ -35,22 +55,16 @@
 
 ---
 
-## T13-A-2 Formal UAT（2026-12-08｜暫停於 Feedback Correction）
+## T13-A-2 Formal UAT（2026-12-08；歷史｜已 FA）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **FORMAL_UAT_IN_PROGRESS** — Wave 2 暫停至 Correction／Delta 接受 |
-| UAT 基準 Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8`（CI [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) SUCCESS） |
-| Prior Candidate（D1） | `63b3457a2f2220278b37eeb171308246f54775c6` |
-| Findings（ICR／D1） | N2／N3／N4／D1 **CLEARED**；N1／N5／N6／D2 **ACCEPTED** |
-| UAT Finding | W2-02 GUI feedback：**CLEARED＠Correction（工程）**；待限定 Delta |
-| 隔離 GUI | `http://127.0.0.1:8057/` |
-| 報告 | 私人 `20261208_t13a2_formal_uat/` |
-| Wave 1 | **PASS 6/6**（保留） |
-| W2-01 | **PASS**（保留；不重驗） |
-| W2-02／W2-03 | 待 Correction Review 後恢復 |
-| V06p／VP-005e | **PENDING**（≠ PASS） |
-| FA／Merge／A-3 | **未授權** |
+| Formal UAT Verdict | **PASS WITH NOTES**（W1 6/6＋W2 3/3） |
+| Accepted Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
+| Finding | **FINDING-UAT-T13A2-W2-02 CLEARED（最終）** |
+| 報告 | 私人 `20261208_t13a2_formal_uat/UAT_REPORT_T13A2.md` |
+| V06p／VP-005e | **PASS**＠FA／Closeout |
+| FA | **ACCEPT WITH NOTES** |
 
 ---
 

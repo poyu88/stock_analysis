@@ -14,12 +14,14 @@
 | D1 CI | [`47956835348`](https://github.com/poyu88/stock_analysis/actions/runs/47956835348) **SUCCESS** |
 | UAT Feedback Correction Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
 | UAT Feedback Correction CI | [`47995620793`](https://github.com/poyu88/stock_analysis/actions/runs/47995620793) **SUCCESS** |
-| Formal UAT | **IN_PROGRESS**（Wave 1／W2-01 PASS 保留；W2-02 Finding → Feedback Correction） |
-| UAT Feedback Correction | 方案 A catalog；私人 `CORRECTION_REPORT_T13A2_W2_02_FEEDBACK.md` |
-| FA／Merge | **未授權** |
-| A-3／T13-B | **未展開** |
+| Accepted Candidate | `07eb43b49cd39eb2f7b4e2edbc75e1ce69d0adb8` |
+| Formal UAT | **PASS WITH NOTES**（9/9 PASS） |
+| Final Acceptance | **ACCEPT WITH NOTES** |
+| V06p／VP-005e | **PASS** |
+| T13-A-2 | **CLOSED** |
+| A-3／T13-B／母 VP-005 | **未展開／PENDING** |
 
-> **STOP — AWAITING OWNER A-2 UAT CORRECTION REVIEW**
+> **STOP — T13-A-2 CLOSEOUT / AWAITING OWNER REVIEW**（Merge／Closeout SHA 回填見 TDD_STATUS）
 
 ## 0. Findings Disposition（D1 輪）
 
@@ -48,7 +50,7 @@
 | 要求 | 狀態 |
 |---|---|
 | P1–P4／既有 Checkpoint 測試 | 維持 |
-| V06p／VP-005e 正式 PASS | **不宣告**（須 Formal UAT） |
+| V06p／VP-005e 正式 PASS | **PASS**＠FA／Closeout（Accepted `07eb43b…`） |
 
 ## 4. 本機品質（D1 推送前）
 
@@ -60,6 +62,7 @@
 |---|---|
 | Independent Delta（N2／N4／N3） | **PASS WITH NOTES** @ `7be2f962…` |
 | D1 Correction | `63b3457…`／[`47956835348`](https://github.com/poyu88/stock_analysis/actions/runs/47956835348) SUCCESS；供**限定** Independent Delta Review |
-| Formal UAT | **IN_PROGRESS**（暫停於 Feedback Correction；≠ PASS） |
-| UAT Feedback Correction | 供**限定** Independent Delta Review（FINDING-UAT-T13A2-W2-02） |
-| V06p／VP-005e | **PENDING** |
+| Formal UAT | **PASS WITH NOTES**（私人 `UAT_REPORT_T13A2.md`） |
+| UAT Feedback Correction／Delta | **CLEARED**＠`07eb43b…` |
+| FA／Closeout | **ACCEPT WITH NOTES**；T13-A-2 **CLOSED** |
+| V06p／VP-005e | **PASS** |
