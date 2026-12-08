@@ -1,6 +1,6 @@
 # T13-A｜正式極點編輯 GUI
 
-- 狀態：**IN_PROGRESS**（**T13-A-1 CLOSED**；**T13-A-2＝AWAITING OWNER CI REVIEW**；A-3 **NOT_STARTED**；≠ 母 T13-A／T06／VP PASS）
+- 狀態：**IN_PROGRESS**（**T13-A-1 CLOSED**；**T13-A-2＝AWAITING OWNER CORRECTION REVIEW**；A-3 **NOT_STARTED**；≠ 母 T13-A／T06／VP PASS）
 - 對應需求：FR-01–07 子集（查價、K 線、自動／有效點位、編輯、Undo、點位 CSV）＋ **D05-T13A Session Persistence**
 - 前置依賴：T07（CLOSED）、T08（CLOSED）、T09（**CLOSED**；工廠＠SPEC §8.2）；A-1（CLOSED）
 - 母任務：T13｜Dash 核心功能整合
@@ -18,7 +18,7 @@
 | 子階段 | 名稱 | 範圍 | 驗收重心 | 狀態 |
 |---|---|---|---|---|
 | **T13-A-1** | Core GUI | `create_app`、查價、K 線、§9.1 全快捷鍵／模式、Modal、編輯主路徑、Undo／RESET／RECONFIGURE（同 session）、點位表、**CSV 下載功能**、N4／N5、UAT-14；Dash 已 lock | V01–V06 瀏覽器子集；V02 完整瀏覽器；V14 UI 極點；下載功能可用（≠ 正式 V07-UI 結案） | **CLOSED**（FA **ACCEPT WITH NOTES**；UAT **PASS WITH NOTES**；N2／N3／N4／D1 CLEARED；STALE Note） |
-| **T13-A-2** | Session Persistence | 單一本機 Checkpoint、原子寫入、format_version、完整 Undo≤30、P1–P4；OD-A2 | V06p／VP-005e；跨重啟／損毀／不相容／寫入失敗 | **AWAITING OWNER CI REVIEW**（本機 REGRESSION PASS；Commit／PR／CI 進行中；≠ Formal UAT／ICR） |
+| **T13-A-2** | Session Persistence | 單一本機 Checkpoint、原子寫入、format_version、完整 Undo≤30、P1–P4；OD-A2 | V06p／VP-005e；跨重啟／損毀／不相容／寫入失敗 | **AWAITING OWNER CORRECTION REVIEW**（ICR PASS WITH NOTES；N2／N4／N3 Correction；≠ Formal UAT／V06p PASS） |
 | **T13-A-3** | 最終整合 | **正式 V07-UI**（圖／表／CSV **同 revision** 一致性）；Core＋Persistence 回歸；母 V05／VP-005 條件彙整 | 完整 V07 UI；母整合敘述；≠ 母 T13／T17 PASS | NOT_STARTED（正式責任**保留**；本輪不展開） |
 
 T13-A PASS 須 A-1＋A-2＋A-3 條件滿足（各子項證據可分列）。T13-A PASS ≠ 母 T13／T17 PASS。**不**延後 Persistence 至 T13-B。

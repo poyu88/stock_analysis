@@ -5,61 +5,63 @@
 | 日期 | 2026-12-08 |
 | Base master | `5422b7081d3a4e47c7599ba621ad4018def09e01` |
 | 契約 | SPEC §9.2＋§9.2.4 OD-A2-01～06 **Frozen** |
-| Product Candidate SHA | `1999d059c2fd43f76068af107098007f3ad1ee37` |
-| Docs tip（PR head） | `f9b170c82666ca3fd2de047df30d543e2360a309` |
+| ICR Reviewed Candidate（歷史） | `1999d059c2fd43f76068af107098007f3ad1ee37` |
+| ICR docs tip（歷史） | `0c50f2369f28ffbb8699352d562214027afd7ca4` |
 | PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
-| Candidate CI | [`47866054749`](https://github.com/poyu88/stock_analysis/actions/runs/47866054749) **SUCCESS**（headSha＝Product Candidate） |
-| Reviewed CI（tip） | [`47866122644`](https://github.com/poyu88/stock_analysis/actions/runs/47866122644) **SUCCESS**（ruff／mypy／pytest；headSha＝tip） |
-| Formal UAT | **未執行**（未授權） |
-| Independent CR／FA／Merge | **未執行**（未授權） |
+| ICR Candidate CI（歷史） | [`47866054749`](https://github.com/poyu88/stock_analysis/actions/runs/47866054749) **SUCCESS** |
+| ICR tip CI（歷史） | [`47866661304`](https://github.com/poyu88/stock_analysis/actions/runs/47866661304) **SUCCESS** |
+| Independent CR | **PASS WITH NOTES**（Owner 接受；私人 `20261208_t13a2_independent_cr/` **不覆寫**） |
+| Correction Candidate | *(本輪 Commit 後回填)* |
+| Correction CI | *(Push 後回填)* |
+| Formal UAT／FA／Merge | **未執行** |
 | A-3／T13-B | **未展開** |
 
-> **STOP — AWAITING OWNER A-2 CI REVIEW**
+> **STOP — AWAITING OWNER A-2 CORRECTION REVIEW**
 
-## 1. Yahoo 盤中 NaN OHLC 修正核對（本輪先審）
+## 0. ICR Findings Disposition（Correction）
+
+| ID | Owner 裁示 | 處置 |
+|---|---|---|
+| **N2** | Formal UAT 前必要修正 | **CLEARED＠Correction**：僅剔除**交易所時區當日**尾端不完整 OHLC；歷史尾端／中段 NaN 仍交 normalize 拒收 |
+| **N4** | Formal UAT 前必要修正 | **CLEARED＠Correction**：committed Session 為權威；Undo／成功變更後同步 `zz_threshold`；失敗 RECONFIGURE 不污染；5%→6%→Undo→存→重啟一致 |
+| **N3** | 文件修正 | **CLEARED＠Correction**：本報告／TDD_STATUS 現況摘要與歷史 CI／SHA 對齊（見下） |
+| N1／N5／N6 | 接受為 Notes | **OPEN／非阻擋**；Formal UAT 責任保留 |
+
+## 1. Yahoo 當日盤中限制（N2）
 
 | 項 | 內容 |
 |---|---|
-| 根因 | yfinance 盤中可能回傳**當日列** OHLC 含 NaN（Close 等）；`normalize_bars_dataframe` 對任一 NaN 會 `DATA_QUALITY_ERROR`，導致**整段** `load_market` 失敗 |
-| 實際條件 | **僅**剔除 frame **尾端連續**「Open/High/Low/Close 任一為缺失」之列（`_drop_trailing_incomplete_ohlc_rows`） |
-| 保留 | 合法有限 OHLC 之當日完整棒**不**剔除；**中段**歷史 NaN **不**剔除，仍交 normalize 拒收 |
-| 追溯 | IO 邊界衛生；**不**改 T03 normalize 拒收契約；**不**填造 K 棒；空 frame 仍走既有 provider 空態（`no_data_confirmed=False`，不冒充分析成功） |
-| 測試 | `test_yahoo_adapter_drops_only_trailing_incomplete_ohlc_rows`（尾端剔除／完整當日保留／中段 NaN→normalize `DATA_QUALITY_ERROR`／MultiIndex） |
-| 契約判定 | **符合**既有 T03（不完整不填造；normalize 仍嚴）；屬最小必要回歸修正，**非**重開 T03 |
+| 根因（歷史） | 尾端 NaN 剔除**未**查交易日 → 歷史尾端不完整列可被靜默排除 |
+| 修正條件 | `_drop_trailing_incomplete_ohlc_rows(..., exchange_tz, as_of)`：**僅**當列交易日＝交易所本地「今天」且屬尾端不完整 OHLC 才剔除 |
+| 保留 | 完整當日棒；歷史尾端 NaN；中段 NaN → normalize `DATA_QUALITY_ERROR` |
+| 空行情 | 不填造；空 frame 仍 `no_data_confirmed=False`，不冒充分析成功 |
+| 測試 | `test_yahoo_adapter_drops_only_today_trailing_incomplete_ohlc_rows` |
 
-> 初版曾對「任一列」dropna，審查時收斂為**僅尾端**，避免靜默丟棄歷史異常列。
+## 2. Undo RECONFIGURE 參數同步（N4）
 
-## 2. P1–P4／V06p 證據對照
+| 項 | 內容 |
+|---|---|
+| 根因 | Undo 後 Session `config.threshold` 回舊，但 `controller.zz_threshold` 留新值；持久化可能寫入不一致 helper |
+| 修正 | `_sync_analysis_params_from_committed()`；成功 Undo／RECONFIGURE／persist 前以 committed 為權威 |
+| 測試 | `test_n4_undo_reconfigure_syncs_threshold_through_persist_restore`；`test_n4_failed_reconfigure_does_not_pollute_controller_threshold` |
+
+## 3. P1–P4／V06p 證據（延續＋Correction）
 
 | 要求 | 證據 |
 |---|---|
-| P1 成功實質 committed 才寫；禁舊 rev 覆寫 | `test_p1_*`／`test_stale_revision_does_not_overwrite_newer` |
-| P2 啟動恢復＋NAVIGATE＋不增 Undo | `test_p2_restore_on_boot_navigate_no_extra_undo`／`test_create_app_restores_from_isolated_path` |
-| P3 寫失敗不回滾／可重存不增 rev | `test_p3_write_failure_keeps_memory_and_retry` |
-| P4 拒載＋保留原檔／寫前 preserve corrupt | `test_p4_corrupt_*`／`test_p4_preserve_corrupt_before_new_write` |
-| 完整 Undo≤30 | `test_round_trip_full_30_undo_stack`（30 筆＋`history=()`） |
-| 測試隔離 | `conftest._isolate_session_checkpoint`＋各測 `tmp_path`；禁 Owner 正式路徑 |
+| P1–P4／30 Undo／隔離 | 既有 `test_t13a2_checkpoint.py` |
+| N2／N4 | 上列新測 |
+| V06p／VP-005e 正式 PASS | **不宣告**（須 Formal UAT） |
 
-## 3. 變更範圍
+## 4. 本機品質（Correction 推送前）
 
-- `src/app/application/checkpoint.py`（新）
-- `src/app/application/controller.py`、`ui/create_app.py`、`layout.py`、`callbacks.py`
-- `src/app/market/yahoo.py`（尾端不完整 OHLC 剔除）
-- `tests/test_t13a2_checkpoint.py`、`tests/conftest.py`、`tests/test_market_provider.py`
-- SPEC §9.2.3／§9.2.4、任務／TDD／VP 狀態文件
+見 `docs/test/TDD_STATUS.md`「T13-A-2 ICR Correction」節。
 
-## 4. 本機品質（推送前）
-
-見 `docs/test/TDD_STATUS.md`「T13-A-2 Implementation／CI」；ruff／format／mypy／pytest 各記 exit code。
-
-## 5. Independent CR readiness
+## 5. Independent Delta／Formal UAT readiness
 
 | 項 | 狀態 |
 |---|---|
-| 契約 Freeze（OD-A2） | 已登錄 SPEC |
-| 本機 REGRESSION | 推送前 PASS（見 TDD_STATUS） |
-| 遠端 CI | **PENDING**（本輪建立 PR 後待綠） |
-| Independent CR | **NOT_STARTED**（未授權；待 CI 後另授） |
-| Formal UAT／FA／Merge | **NOT_STARTED** |
-
-請 Owner 於 CI 綠燈後另授 Independent CR。不進入 A-3。
+| Independent CR（歷史） | **PASS WITH NOTES** @ `1999d059…`（證據保留） |
+| Correction | 待本輪 CI；供 Independent Delta Review |
+| Formal UAT | **NOT_STARTED**（另授） |
+| V06p／VP-005e | **PENDING** |

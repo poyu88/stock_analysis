@@ -142,12 +142,13 @@ def test_provider_success_no_data_requires_confirmation() -> None:
     assert "NO_DATA" in snapshot.quality_flags
 
 
-def test_yahoo_adapter_drops_only_trailing_incomplete_ohlc_rows() -> None:
-    """Trailing in-session NaN OHLC is dropped; mid-history NaN is not silenced."""
+def test_yahoo_adapter_drops_only_today_trailing_incomplete_ohlc_rows() -> None:
+    """Only exchange-today trailing NaN OHLC is dropped; history stays for normalize."""
     from app.market.yahoo import _drop_trailing_incomplete_ohlc_rows
 
+    today = date(2024, 1, 4)
     index = pd.to_datetime(["2024-01-02", "2024-01-03", "2024-01-04"])
-    trailing = pd.DataFrame(
+    trailing_today = pd.DataFrame(
         {
             "Open": [100.0, 101.0, float("nan")],
             "High": [110.0, 111.0, float("nan")],
@@ -157,9 +158,34 @@ def test_yahoo_adapter_drops_only_trailing_incomplete_ohlc_rows() -> None:
         },
         index=index,
     )
-    cleaned = _drop_trailing_incomplete_ohlc_rows(trailing)
+    cleaned = _drop_trailing_incomplete_ohlc_rows(
+        trailing_today,
+        exchange_tz="Asia/Taipei",
+        as_of=today,
+    )
     assert len(cleaned) == 2
     assert float(cleaned.iloc[-1]["Close"]) == 106.0
+
+    # Historical trailing incomplete must NOT be dropped (normalize rejects).
+    hist = pd.DataFrame(
+        {
+            "Open": [100.0, 101.0, float("nan")],
+            "High": [110.0, 111.0, float("nan")],
+            "Low": [99.0, 100.0, float("nan")],
+            "Close": [105.0, 106.0, float("nan")],
+            "Volume": [1000, 1200, 0],
+        },
+        index=pd.to_datetime(["2020-01-02", "2020-01-03", "2020-01-06"]),
+    )
+    kept_hist = _drop_trailing_incomplete_ohlc_rows(
+        hist,
+        exchange_tz="Asia/Taipei",
+        as_of=today,
+    )
+    assert len(kept_hist) == 3
+    with pytest.raises(DomainError) as hist_err:
+        normalize_bars_dataframe(kept_hist, ticker="2330.TW")
+    assert hist_err.value.code == "DATA_QUALITY_ERROR"
 
     # Finished same-day bar with finite OHLC must be kept.
     complete_day = pd.DataFrame(
@@ -170,9 +196,18 @@ def test_yahoo_adapter_drops_only_trailing_incomplete_ohlc_rows() -> None:
             "Close": [105.0, 108.0],
             "Volume": [1000, 1300],
         },
-        index=pd.to_datetime(["2024-01-02", "2024-01-03"]),
+        index=pd.to_datetime(["2024-01-02", "2024-01-04"]),
     )
-    assert len(_drop_trailing_incomplete_ohlc_rows(complete_day)) == 2
+    assert (
+        len(
+            _drop_trailing_incomplete_ohlc_rows(
+                complete_day,
+                exchange_tz="Asia/Taipei",
+                as_of=today,
+            )
+        )
+        == 2
+    )
 
     # Mid-history NaN must remain so normalize can still reject (no silent drop).
     mid_nan = pd.DataFrame(
@@ -185,7 +220,11 @@ def test_yahoo_adapter_drops_only_trailing_incomplete_ohlc_rows() -> None:
         },
         index=index,
     )
-    kept_mid = _drop_trailing_incomplete_ohlc_rows(mid_nan)
+    kept_mid = _drop_trailing_incomplete_ohlc_rows(
+        mid_nan,
+        exchange_tz="Asia/Taipei",
+        as_of=today,
+    )
     assert len(kept_mid) == 3
     assert pd.isna(kept_mid.iloc[1]["Close"])
     with pytest.raises(DomainError) as mid_err:
@@ -206,10 +245,14 @@ def test_yahoo_adapter_drops_only_trailing_incomplete_ohlc_rows() -> None:
             [100.0, 110.0, 99.0, 105.0, 1000],
             [float("nan"), float("nan"), float("nan"), float("nan"), 0],
         ],
-        index=pd.to_datetime(["2024-01-02", "2024-01-03"]),
+        index=pd.to_datetime(["2024-01-02", "2024-01-04"]),
     )
     multi.columns = columns
-    cleaned_multi = _drop_trailing_incomplete_ohlc_rows(multi)
+    cleaned_multi = _drop_trailing_incomplete_ohlc_rows(
+        multi,
+        exchange_tz="Asia/Taipei",
+        as_of=today,
+    )
     assert len(cleaned_multi) == 1
 
 

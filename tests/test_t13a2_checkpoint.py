@@ -439,3 +439,63 @@ def test_create_app_restores_from_isolated_path(
     assert restored.workspace is not None
     assert restored.restored_from_checkpoint is True
     assert restored.edit_mode is EditMode.NAVIGATE
+
+
+def test_n4_undo_reconfigure_syncs_threshold_through_persist_restore(
+    tmp_path: Path,
+) -> None:
+    """5%→6%→Undo→save→boot: controller + committed threshold + pivots agree."""
+    path = tmp_path / "session_checkpoint.json"
+    ctrl = _seeded(path)
+    assert ctrl.workspace is not None
+    before_series = ctrl.workspace.committed.auto_pivots[0].series_id
+    assert ctrl.zz_threshold == THRESHOLD
+    assert ctrl.workspace.committed.config.threshold == THRESHOLD
+
+    new_thr = Decimal("0.06")
+    assert ctrl.reconfigure(new_thr) is True
+    assert ctrl.zz_threshold == new_thr
+    assert ctrl.workspace.committed.config.threshold == new_thr
+    after_series = ctrl.workspace.committed.auto_pivots[0].series_id
+    assert after_series != before_series
+
+    ctrl.undo()
+    assert ctrl.workspace is not None
+    assert ctrl.workspace.committed.config.threshold == THRESHOLD
+    assert ctrl.zz_threshold == THRESHOLD
+    assert ctrl.workspace.committed.auto_pivots[0].series_id == before_series
+    assert path.is_file()
+
+    boot = AnalysisController(checkpoint_path=path)
+    assert boot.try_restore_on_boot() == "restored"
+    assert boot.workspace is not None
+    assert boot.zz_threshold == THRESHOLD
+    assert boot.workspace.committed.config.threshold == THRESHOLD
+    assert boot.workspace.committed.auto_pivots[0].series_id == before_series
+    assert domain_to_json(boot.workspace.committed.effective_pivots) == domain_to_json(
+        ctrl.workspace.committed.effective_pivots
+    )
+
+
+def test_n4_failed_reconfigure_does_not_pollute_controller_threshold(
+    tmp_path: Path,
+) -> None:
+    """Failed RECONFIGURE must not change controller helpers or committed config."""
+    path = tmp_path / "session_checkpoint.json"
+    ctrl = _seeded(path)
+    assert ctrl.workspace is not None
+    before_thr = ctrl.zz_threshold
+    before_cfg = ctrl.workspace.committed.config.threshold
+    before_rev = ctrl.workspace.committed.revision
+    snap = ctrl.snapshot
+    ctrl.snapshot = None
+    assert ctrl.reconfigure(Decimal("0.06")) is False
+    assert ctrl.zz_threshold == before_thr
+    assert ctrl.workspace.committed.config.threshold == before_cfg
+    assert ctrl.workspace.committed.revision == before_rev
+    ctrl.snapshot = snap
+    assert ctrl.reconfigure(Decimal("0.06")) is True
+    assert ctrl.zz_threshold == Decimal("0.06")
+    ctrl.undo()
+    assert ctrl.zz_threshold == before_thr
+    assert ctrl.workspace.committed.config.threshold == before_cfg

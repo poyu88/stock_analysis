@@ -177,19 +177,32 @@ class AnalysisController:
             message=result.message,
         )
 
+    def _sync_analysis_params_from_committed(self) -> None:
+        """Keep controller analysis helpers aligned with committed Session (N4)."""
+        if self.workspace is None:
+            return
+        config = self.workspace.committed.config
+        if config.threshold is not None:
+            self.zz_threshold = config.threshold
+        if config.window is not None:
+            self.le_window = config.window
+
     def persist_after_success(self, result: EditResult) -> None:
         """P1: persist only after successful substantive commit."""
         if result.status is not EditResultStatus.SUCCESS:
             return
+        self._sync_analysis_params_from_committed()
         self._save_checkpoint_now()
 
     def retry_save(self) -> bool:
         """P3: re-save latest committed without changing revision / undo."""
+        self._sync_analysis_params_from_committed()
         return self._save_checkpoint_now()
 
     def _save_checkpoint_now(self) -> bool:
         if self.workspace is None or self.snapshot is None:
             return False
+        self._sync_analysis_params_from_committed()
         path = self.resolved_checkpoint_path()
         try:
             save_checkpoint(
@@ -837,6 +850,8 @@ class AnalysisController:
         )
         self.workspace = ws
         self._set_feedback(result)
+        if result.status is EditResultStatus.SUCCESS:
+            self._sync_analysis_params_from_committed()
         self.persist_after_success(result)
 
     def reset(self) -> None:
@@ -900,9 +915,10 @@ class AnalysisController:
             expected_session_id=self.workspace.committed.session_id,
         )
         self.workspace = ws
-        if result.status is EditResultStatus.SUCCESS:
-            self.zz_threshold = threshold
         self._set_feedback(result)
+        if result.status is EditResultStatus.SUCCESS:
+            # Committed config is authoritative (avoids stale helper after later Undo).
+            self._sync_analysis_params_from_committed()
         self.persist_after_success(result)
         return result.status is EditResultStatus.SUCCESS
 

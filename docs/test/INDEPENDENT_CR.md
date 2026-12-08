@@ -512,3 +512,45 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 | ICR-ADOPT-N4 | Info | **OPEN／非阻擋** | Feature CI ≠ Independent CR；本節為獨立證據 |
 
 **阻擋性 Finding：無。** Owner 接受非阻擋 Notes ≠ RESOLVED。
+
+---
+
+## T13-A-2 Session Persistence（PR #14｜2026-12-08）
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | Base `5422b708…` → Product Candidate `1999d059c2fd43f76068af107098007f3ad1ee37` |
+| Docs tip | `0c50f2369f28ffbb8699352d562214027afd7ca4`（docs-only） |
+| Freeze／契約 | SPEC §9.2＋§9.2.4 OD-A2-01～06；P1–P4；V06p |
+| Reviewed／Candidate／CI Head | `1999d059c2fd43f76068af107098007f3ad1ee37` |
+| Candidate CI | [47866054749](https://github.com/poyu88/stock_analysis/actions/runs/47866054749) SUCCESS |
+| Docs tip CI | [47866661304](https://github.com/poyu88/stock_analysis/actions/runs/47866661304) SUCCESS |
+| Clean Clone | **387 passed＋1 skipped**；branch cover **80.45%**；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Formal UAT readiness | **READY WITH NOTES**（≠ Formal UAT／VP-005e PASS） |
+| Evidence | 私人 `20261208_t13a2_independent_cr/`（`CR_REPORT_T13A2.md`） |
+| Owner Acceptance | **接受 PASS WITH NOTES**（授權 Formal UAT 前 Correction） |
+| Correction | N2／N4／N3＠Correction 輪（待 Delta）；N1／N5／N6 接受 Notes |
+| 本輪 ICR 不做 | 修碼／Commit／Push／Merge／Formal UAT／FA／A-3（Correction 另授） |
+
+### Findings（T13-A-2）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| ICR-T13A2-N1 | Info | **OPEN／非阻擋** | Clean Clone 387＋1 skipped vs Report 388；私有原型 skip≠PASS |
+| ICR-T13A2-N2 | Important（Note） | **CLEARED＠Correction**（待 Delta） | 當日盤中（交易所時區）才剔除尾端 NaN；歷史尾端／中段仍交 normalize |
+| ICR-T13A2-N3 | Info | **CLEARED＠Correction**（待 Delta） | Report／TDD 現況與歷史 CI／SHA 已對齊 |
+| ICR-T13A2-N4 | Info | **CLEARED＠Correction**（待 Delta） | committed 權威同步 `zz_threshold`；Undo RECONFIGURE＋persist／restore 驗證 |
+| ICR-T13A2-N5 | Info | **OPEN／非阻擋** | 30 步測試偏序列化；恢復後實際 Undo／RESET 由 ICR 探針補證；Formal UAT 保留 |
+| ICR-T13A2-N6 | Info | **OPEN／非阻擋** | `callbacks.py` cover 低；跨重啟 Formal UAT 另授 |
+
+**阻擋性 Finding：無。** 私人 ICR 報告／探針**不覆寫**。
+
+### 工程驗收 vs CR 三態（T13-A-2）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `1999d059…` |
+| V06p／VP-005e | **PENDING**（Formal UAT 未跑） |
+| 母 T13-A／T06／VP-005／VP-011 | **PENDING** |
+| A-3 | **NOT_STARTED** |

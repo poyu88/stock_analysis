@@ -4,40 +4,66 @@
 
 ---
 
-## T13-A-2 Implementation／CI（2026-12-08）
+## T13-A-2 ICR Correction（2026-12-08）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **AWAITING OWNER A-2 CI REVIEW**（本輪授權 Commit／Push／PR／CI） |
-| Base master | `5422b7081d3a4e47c7599ba621ad4018def09e01` |
-| Product Candidate | `1999d059c2fd43f76068af107098007f3ad1ee37` |
-| Docs tip（PR head） | `f9b170c82666ca3fd2de047df30d543e2360a309` |
+| 任務狀態 | **AWAITING OWNER A-2 CORRECTION REVIEW** |
+| ICR Verdict（歷史） | **PASS WITH NOTES**＠`1999d059…` |
+| ICR tip（歷史） | `0c50f236…`／CI [`47866661304`](https://github.com/poyu88/stock_analysis/actions/runs/47866661304) SUCCESS |
+| Correction 範圍 | N2（當日盤中 Yahoo）／N4（Undo RECONFIGURE 同步）／N3（文件現況） |
+| Correction Candidate | *(Commit 後回填)* |
 | PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
-| Candidate CI | [`47866054749`](https://github.com/poyu88/stock_analysis/actions/runs/47866054749) **SUCCESS**（headSha＝Product Candidate） |
-| Reviewed CI | [`47866122644`](https://github.com/poyu88/stock_analysis/actions/runs/47866122644) **SUCCESS**（headSha＝tip） |
-| 契約 | SPEC §9.2＋§9.2.4 OD-A2 **Frozen**；§6.4 不重開 |
-| Yahoo 處置 | **僅尾端**不完整 OHLC 剔除；中段 NaN 仍交 normalize 拒收（見 Implementation Report §1） |
-| 報告 | `docs/tasks/T13A2_IMPLEMENTATION_REPORT.md`；私人 `20261207_t13a2_implementation/` |
-| Formal UAT／ICR／FA／Merge／A-3 | **未執行／未展開** |
+| Formal UAT／FA／Merge／A-3 | **未執行**；V06p／VP-005e **PENDING** |
 
-### RED → GREEN（摘要）
+### Findings disposition
 
-| 階段 | 證據 |
+| ID | 狀態 |
 |---|---|
-| RED | `tests/test_t13a2_checkpoint.py` 對尚未存在之 Checkpoint API／P1–P4 行為 |
-| GREEN | `checkpoint.py`＋Controller／UI；含 30 步 Undo round-trip |
-| Yahoo | `_drop_trailing_incomplete_ohlc_rows`＋`test_yahoo_adapter_drops_only_trailing_incomplete_ohlc_rows` |
+| N2／N4／N3 | **CLEARED＠Correction**（待 Delta） |
+| N1／N5／N6 | **OPEN／非阻擋**（接受 Notes） |
 
-### REGRESSION（本機成熟工具；各記 exit code）
+### REGRESSION（本機；Correction 推送前）
 
 | 工具 | 指令 | Exit | 四態 |
 |---|---|---|---|
 | Ruff lint | `uv run --locked ruff check .` | 0 | PASS |
 | Ruff format | `uv run --locked ruff format --check .` | 0 | PASS |
 | Mypy | `uv run --locked mypy` | 0 | PASS |
-| Pytest | `uv run --locked pytest -q` | 0 | PASS（**388 passed**；branch coverage **80.45%** ≥80%） |
+| Pytest | `uv run --locked pytest -q` | 0 | PASS（**390 passed**；branch coverage **80.47%** ≥80%） |
 
-遠端 CI／Independent CR／Formal UAT＝**PENDING**。
+---
+
+## T13-A-2 Implementation／CI（2026-12-08；歷史保留）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**：已完成 CI Review 階段；後續見 ICR／Correction |
+| Base master | `5422b7081d3a4e47c7599ba621ad4018def09e01` |
+| Product Candidate | `1999d059c2fd43f76068af107098007f3ad1ee37` |
+| Docs tip（ICR 時 PR head） | `0c50f2369f28ffbb8699352d562214027afd7ca4` |
+| 歷史 tip（文件回填中間態） | `f9b170c82666ca3fd2de047df30d543e2360a309` |
+| PR | [#14](https://github.com/poyu88/stock_analysis/pull/14) |
+| Candidate CI | [`47866054749`](https://github.com/poyu88/stock_analysis/actions/runs/47866054749) **SUCCESS** |
+| Tip CI（授權 ICR） | [`47866661304`](https://github.com/poyu88/stock_analysis/actions/runs/47866661304) **SUCCESS** |
+| 中間 tip CI | [`47866122644`](https://github.com/poyu88/stock_analysis/actions/runs/47866122644) SUCCESS（`f9b170c…`） |
+| 契約 | SPEC §9.2＋§9.2.4 OD-A2 **Frozen**；§6.4 不重開 |
+| Yahoo（Implementation 時） | 僅尾端不完整 OHLC；**未**限當日（後由 N2 Correction 收斂） |
+| Independent CR | **PASS WITH NOTES**（2026-12-08；私人證據不覆寫） |
+| Formal UAT | **未執行** |
+
+### RED → GREEN（Implementation 摘要；歷史）
+
+| 階段 | 證據 |
+|---|---|
+| RED／GREEN | `checkpoint.py`＋Controller／UI；30 步 Undo round-trip |
+| Yahoo（初） | `_drop_trailing_incomplete_ohlc_rows`（後收斂為當日限定） |
+
+### REGRESSION（Implementation 時；歷史）
+
+| 工具 | Exit | 四態 |
+|---|---|---|
+| ruff／format／mypy／pytest | 0 | PASS（**388 passed**；cover **80.45%**；Clean Clone ICR＝387＋1 skipped） |
 
 ---
 
