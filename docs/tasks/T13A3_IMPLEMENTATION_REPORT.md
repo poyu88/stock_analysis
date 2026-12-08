@@ -1,21 +1,25 @@
 # T13-A-3 Implementation／Integration Report
 
-狀態：**AWAITING OWNER PR REVIEW**（工程整合證據；≠ Formal UAT／FA／Merge／Closeout）  
+狀態：**AWAITING OWNER UAT REVIEW**（ICR＋ENGINEERING UAT 已登錄；≠ FA／Merge／Closeout）  
 本報告 ≠ 母 T13-A／T06／VP-005／VP-011／T17 PASS。
 
 | 欄位 | 內容 |
 |---|---|
 | Base | `79c1d5bb83782d3e09b3479d0881549e14894d62`（master tip CI `48035055908` SUCCESS） |
 | Branch | `feature/t13a3-integration` |
-| Candidate | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
+| **Product Candidate（不變）** | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
 | PR | [#15](https://github.com/poyu88/stock_analysis/pull/15) |
 | Candidate CI | [48038371605](https://github.com/poyu88/stock_analysis/actions/runs/48038371605) **SUCCESS** |
-| 產品碼變更 | **無**（既有 A-1／A-2 行為已滿足同 revision；無實質缺陷） |
-| 新增測試 | `tests/test_t13a3_v07_ui_same_revision.py`（圖／表／CSV 同 revision；Checkpoint 恢復後仍一致） |
-| 本機 REGRESSION | ruff／format／mypy／pytest exit 0；404 passed；branch cover ≥80% |
-| 重用證據 | A-1 CLOSED（CSV 下載功能／UAT-14／V14 UI）；A-2 CLOSED（V06p／VP-005e PASS＠`07eb43b…`） |
-| 正式 V07-UI／瀏覽器 UAT | **未執行**（本輪僅工程整合；Owner Formal UAT 另授） |
-| 母 T06／VP-005／VP-011 | **仍 PENDING**（條件盤點見下；不宣告 PASS） |
+| Independent CR | **PASS WITH NOTES**（Clean 403＋1 skip；cover 80.48%；阻擋 Finding 無） |
+| ENGINEERING Formal UAT | **PASS 6／6** |
+| OWNER_LIVE | **AWAITING**（OL-1～OL-4） |
+| Formal UAT Verdict | **PASS WITH NOTES** |
+| FA readiness | **READY WITH NOTES** |
+| 產品碼變更 | **無** |
+| 新增測試 | `tests/test_t13a3_v07_ui_same_revision.py` |
+| 公開 UAT 摘要 | [`docs/test/UAT_T13A3_V07_UI.md`](../test/UAT_T13A3_V07_UI.md) |
+| 重用證據 | A-1 CLOSED；A-2 CLOSED（V06p／VP-005e PASS＠`07eb43b…`） |
+| 母 T06／VP-005／VP-011 | **仍 PENDING**（不宣告 PASS） |
 
 ## 同 revision 工程斷言（合成）
 

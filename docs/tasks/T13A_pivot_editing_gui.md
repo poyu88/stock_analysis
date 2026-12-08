@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | **T13-A-1** | Core GUI | `create_app`、查價、K 線、§9.1 全快捷鍵／模式、Modal、編輯主路徑、Undo／RESET／RECONFIGURE（同 session）、點位表、**CSV 下載功能**、N4／N5、UAT-14；Dash 已 lock | V01–V06 瀏覽器子集；V02 完整瀏覽器；V14 UI 極點；下載功能可用（≠ 正式 V07-UI 結案） | **CLOSED**（FA **ACCEPT WITH NOTES**；UAT **PASS WITH NOTES**；N2／N3／N4／D1 CLEARED；STALE Note） |
 | **T13-A-2** | Session Persistence | 單一本機 Checkpoint、原子寫入、format_version、完整 Undo≤30、P1–P4；OD-A2 | V06p／VP-005e；跨重啟／損毀／不相容／寫入失敗 | **CLOSED**（FA **ACCEPT WITH NOTES**；UAT **PASS WITH NOTES** 9/9；V06p／VP-005e **PASS**＠`07eb43b…`） |
-| **T13-A-3** | 最終整合 | **正式 V07-UI**（圖／表／CSV **同 revision** 一致性）；Core＋Persistence 回歸；母 V05／VP-005 條件彙整 | 完整 V07 UI；母整合敘述；≠ 母 T13／T17 PASS | **AWAITING OWNER PR REVIEW**（工程整合證據已送審；正式瀏覽器 UAT／FA／Merge **未**執行；≠ 母 PASS） |
+| **T13-A-3** | 最終整合 | **正式 V07-UI**（圖／表／CSV **同 revision** 一致性）；Core＋Persistence 回歸；母 V05／VP-005 條件彙整 | 完整 V07 UI；母整合敘述；≠ 母 T13／T17 PASS | **AWAITING OWNER UAT REVIEW**（ICR **PASS WITH NOTES**；ENGINEERING UAT **PASS 6／6**；OWNER_LIVE 待 Owner；≠ FA／母 PASS） |
 
 T13-A PASS 須 A-1＋A-2＋A-3 條件滿足（各子項證據可分列）。T13-A PASS ≠ 母 T13／T17 PASS。**不**延後 Persistence 至 T13-B。
 
@@ -57,7 +57,7 @@ T13-A PASS 須 A-1＋A-2＋A-3 條件滿足（各子項證據可分列）。T13-
 
 | ID | 狀態 | 要求 |
 |---|---|---|
-| V07-UI | 工程整合送審＠T13-A-3；**正式 UAT PENDING** | 圖／表／CSV 同 revision 工程斷言已加；瀏覽器 Formal UAT／Owner 裁示前不得標 PASS |
+| V07-UI | Formal UAT **PASS WITH NOTES**（ENGINEERING）；OL **AWAITING** | 見 `UAT_T13A3_V07_UI.md`；母 VP-005／T13-A **不得**因本列自動 PASS |
 | ICR-T09-N3 | ACCEPTED／非阻擋 | 不要求本任務修復自動化 assertion |
 
 ## Owner Decisions 全表（Final Freeze）

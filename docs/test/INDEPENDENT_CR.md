@@ -621,12 +621,42 @@ Stage C：清單 `CLC-20261130-STAGE-C1-v1` 已執行（C2；22／22 DELETED）�
 
 ---
 
-## T13-A-3 Integration（PR pending｜2026-12-08）
+## T13-A-3 Integration（PR #15｜2026-12-08）
 
 | 欄位 | 值 |
 |---|---|
-| 範圍 | Base `79c1d5bb…` → A-3 工程整合（測試＋文件；**無**產品碼變更） |
-| 狀態 | **AWAITING OWNER PR REVIEW**（本節僅指針；≠ Independent CR Verdict） |
-| 證據 | `docs/tasks/T13A3_IMPLEMENTATION_REPORT.md`；`tests/test_t13a3_v07_ui_same_revision.py` |
-| 本輪不做 | Independent CR／Formal UAT／FA／Merge／Closeout；不宣告母 VP／T13-A PASS |
-| Findings | 工程自檢無重大 Finding；Owner／後續 CR 於同一 PR Comment 集中 |
+| 範圍 | Base `79c1d5bb…` → Product Candidate `5412438b270fd38ea7ff67b26b58e6ead1a193da`（測試＋文件；**無**產品碼變更） |
+| Docs tip | `f9282a6658f95d05b7979422a589e1c2880737fa`（docs-only） |
+| Candidate CI | [48038371605](https://github.com/poyu88/stock_analysis/actions/runs/48038371605) SUCCESS |
+| Docs tip CI | [48039501114](https://github.com/poyu88/stock_analysis/actions/runs/48039501114) SUCCESS |
+| Clean Clone | **403 passed＋1 skipped**；branch cover **80.48%**；成熟工具 exit 0 |
+| Independent CR Verdict | **PASS WITH NOTES** |
+| Formal UAT readiness（ICR 當時） | **READY WITH NOTES** → 其後 Owner 已授 Formal UAT |
+| Advisory | A3-R01～R03 **ACCEPTED／CONFIRMED**（正式 V07-UI UAT 責任；母 V05／VP-005；母 T06／T13-A 結案條件） |
+| Evidence | 私人 `20261208_t13a3_independent_cr/`（`CR_REPORT_T13A3.md`）；PR comment `7517627018` |
+| Owner Acceptance（ICR） | **接受 PASS WITH NOTES**（授權 Formal V07-UI UAT） |
+| Formal UAT（ENGINEERING） | **PASS 6／6**（見 `UAT_T13A3_V07_UI.md`；私人 `20261208_t13a3_formal_uat/`；PR comment `7517824143`） |
+| OWNER_LIVE | **AWAITING OWNER**（OL-1～OL-4） |
+| FA readiness | **READY WITH NOTES**（≠ FA／Merge；≠ 母 PASS） |
+| 本輪 ICR 不做 | 修碼／Merge／FA／Closeout；不宣告母 VP／T13-A PASS |
+
+### Findings（T13-A-3）
+
+| Finding ID | Severity | Status | Notes |
+|---|---|---|---|
+| ICR-T13A3-N1 | Info | **OPEN／非阻擋** | Clean Clone 403＋1 skipped vs Report 404；私有原型 skip≠PASS |
+| ICR-T13A3-N2 | Info | **OPEN／非阻擋** | 新測以 set／revision 為主；序／全欄位由探針＋T09 工廠補強 |
+| ICR-T13A3-N3 | Info | **OPEN／非阻擋**（繼承） | `callbacks.py` cover ~35%；本輪無產品碼變更 |
+| A3-R01～R03 | Note | **ACCEPTED** | Formal UAT／母 V05／VP-005／母 T06／T13-A 邊界維持 |
+
+**阻擋性 Finding：無。** 私人 ICR 報告／探針**不覆寫**既有 A-1／A-2 證據。
+
+### 工程驗收 vs CR 三態（T13-A-3）
+
+| 層級 | 狀態 |
+|---|---|
+| Independent CR Verdict | **PASS WITH NOTES** @ `5412438b…` |
+| Formal UAT ENGINEERING | **PASS 6／6**（OWNER_LIVE 待 Owner） |
+| 正式 V07-UI（整體含 OL） | **PASS WITH NOTES**／OL **AWAITING**（≠ 母 PASS） |
+| 母 V05／VP-005／VP-011 | **PENDING** |
+| 母 T06／T13-A | **IN_PROGRESS** |

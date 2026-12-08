@@ -4,11 +4,29 @@
 
 ---
 
-## T13-A-3 Integration（2026-12-08｜AWAITING OWNER PR REVIEW）
+## T13-A-3 Formal UAT（2026-12-08｜AWAITING OWNER_LIVE）
 
 | 項目 | 值 |
 |---|---|
-| 任務狀態 | **T13-A-3 AWAITING OWNER PR REVIEW**（≠ FA／Merge／Closeout；≠ 母 T13-A／VP PASS） |
+| 任務狀態 | **T13-A-3 AWAITING OWNER UAT REVIEW**（≠ FA／Merge／Closeout；≠ 母 PASS） |
+| Product Candidate（不變） | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
+| Independent CR | **PASS WITH NOTES**（Clean 403＋1 skip；cover 80.48%；阻擋 Finding 無） |
+| ENGINEERING Formal UAT | **PASS 6／6**（圖／表／CSV 內容＋結構序；編輯／視圖／Undo／跨重啟） |
+| OWNER_LIVE | **AWAITING**（OL-1～OL-4；見 `UAT_T13A3_V07_UI.md`） |
+| Formal UAT Verdict | **PASS WITH NOTES** |
+| FA readiness | **READY WITH NOTES** |
+| 產品碼 | **未改** |
+| 公開摘要 | `docs/test/UAT_T13A3_V07_UI.md` |
+| 私人證據 | `20261208_t13a3_formal_uat/`；`20261208_t13a3_independent_cr/` |
+| 母 T06／VP-005／VP-011／母 T13-A | **PENDING／IN_PROGRESS（不宣告 PASS）** |
+
+---
+
+## T13-A-3 Integration（2026-12-08｜歷史｜工程送審）
+
+| 項目 | 值 |
+|---|---|
+| 任務狀態 | **歷史**（其後 ICR＋Formal UAT ENGINEERING） |
 | Base | `79c1d5bb83782d3e09b3479d0881549e14894d62`（master tip CI `48035055908` SUCCESS） |
 | 產品碼 | **未改**（無實質缺陷） |
 | 新增 | `tests/test_t13a3_v07_ui_same_revision.py`（圖／表／CSV 同 revision＋Checkpoint 恢復） |
@@ -17,8 +35,8 @@
 | Candidate | `5412438b270fd38ea7ff67b26b58e6ead1a193da` |
 | PR | [#15](https://github.com/poyu88/stock_analysis/pull/15) |
 | Candidate CI | [`48038371605`](https://github.com/poyu88/stock_analysis/actions/runs/48038371605) **SUCCESS**（ruff／mypy／pytest） |
-| Docs tip／CI | _本 tip 後不另追／D2_ |
-| 正式 V07-UI／瀏覽器 UAT | **未執行** |
+| Docs tip／CI | `f9282a66…`／[`48039501114`](https://github.com/poyu88/stock_analysis/actions/runs/48039501114) **SUCCESS** |
+| 正式 V07-UI／瀏覽器 UAT | 見上一節 Formal UAT |
 | 母 T06／VP-005／VP-011／母 T13-A | **PENDING／IN_PROGRESS（不宣告 PASS）** |
 | 報告 | `docs/tasks/T13A3_IMPLEMENTATION_REPORT.md` |
 
