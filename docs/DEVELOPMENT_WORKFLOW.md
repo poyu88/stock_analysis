@@ -37,20 +37,21 @@ PRD / SPEC
     → Git Push
     → Pull Request
     → GitHub Actions CI
-    → Independent Code Review（適用時）
-    → UAT／治理情境驗證（適用時）
-    → Owner Final Acceptance（適用時）
-    → Merge
+    → Independent Code Review（契約要求時＝強制；見 §2.9／§2.12）
+    → UAT／治理情境驗證（依任務契約；條件適用）
+    → Owner Final Acceptance（契約／Merge 前要求時＝強制）
+    → Merge（須明確授權；見 §2.9）
     → master CI
     → Closeout 文件
     → 永久證據封存及 BACKUP_INDEX 核對（可集中／可提前；非每個 PR 強制前置）
-    → Temp 清理（僅 Owner 或 Owner Archive Agent；見 Backup Policy §7）
+    → Temp 清理（僅 Owner 或 Owner Archive Agent；對象與條件見 Backup Policy §7）
     → 清理紀錄保存
 ```
 
 - **本機 pytest 通過 ≠ GitHub CI Success ≠ 人工 UAT 通過 ≠ Independent CR ≠ Owner Final Acceptance**。
 - 本機正式驗收＝成熟工具**逐項**通過（各記 exit code 與工程四態），**無**自訂 Overall PASS 聚合器。
 - 工程驗收四態：`PASS`｜`FAIL`｜`PENDING`｜`N/A`（定義見 Integrity）。
+- **「適用時」邊界（N-05）：** 用語僅指**任務契約未要求**之條件項（例如部分文件-only 變更之產品 UAT）。**禁止** Agent 以「適用時」自行略過契約已要求之 Independent CR、Owner Final Acceptance，或 Merge 授權。CI 綠燈**不得**推論可自行 Merge。
 - **Merge 完成 ≠ Closeout 文件完成 ≠ 永久封存與清理責任全部完成**；三者分列，不得混用。
 - 永久證據封存**不是**所有 PR Merge 的強制前置條件。封存未完成時：如實記錄待辦；保留必要 Temp；不得宣稱封存完成；不得清理相關 Temp；**不**因此否定已完成之 Independent CR、CI 或 Owner Final Acceptance。
 - 允許 Owner 於方便時集中封存及清理多個已完成任務。
@@ -156,7 +157,9 @@ UAT 個別項目結果使用工程四態；整體結論欄位語意見 UAT 範�
 
 ### 2.9 Merge
 
-規格＋TDD／本機成熟工具＋CI＋CR＋UAT（適用時）＋**使用者明確授權**。合併後核對 SHA／PR／master／CI。
+規格＋TDD／本機成熟工具＋CI＋**Independent CR（契約要求時＝強制，Agent 不得自行略過）**＋UAT（依任務契約；條件適用）＋**Owner Final Acceptance／使用者明確授權（不得自行略過）**。合併後核對 SHA／PR／master／CI。
+
+**禁止：** 僅因 CI SUCCESS、PR 表面清潔或文件標「適用時」即自行 Merge；未完成契約要求之 Independent CR 或 Owner Acceptance／Merge 授權時，工程層不得宣稱可合併。
 
 ### 2.10 風險導向獨立驗收環境（Isolated Verification）
 
@@ -211,11 +214,11 @@ UAT 路徑見 §2.8 與 [`test/templates/UAT_TEMPLATE.md`](test/templates/UAT_TE
 
 | 階段 | 完成意義 | 不代表 |
 |---|---|---|
-| Owner Final Acceptance | Owner 接受候選進入合併／發布路徑（依任務契約） | 不代表已封存或已清 Temp |
-| Merge | 變更進入預設分支 | 不代表 Closeout 文件或封存完成 |
+| Owner Final Acceptance | Owner 接受候選進入合併／發布路徑（依任務契約；契約要求時 Agent **不得**自行略過） | 不代表已封存或已清 Temp；不代表可自行 Merge |
+| Merge | 變更進入預設分支（須明確授權；見 §2.9） | 不代表 Closeout 文件或封存完成 |
 | Closeout 文件 | 工程狀態／文件已同步到結案點 | 不代表永久封存或 Temp 已清 |
 | 永久封存＋INDEX 核對 | 必要證據在唯一 Backup Root 且 INDEX 一致 | 不代表 Temp 已清；完整性核對 ≠ 復原驗證 |
-| Temp 清理 | §7.3 全滿足後由 Owner／Owner Archive Agent 清理 | 不代表歷史 Temp 已授權清理 |
+| Temp 清理 | 對象符合 Backup §7「自行建立＋已移交」且 §7.3 全滿足後，由 Owner／Owner Archive Agent 清理 | 不代表歷史 Temp 已授權清理；方案 B ≠ 可刪 Backup／Project／Cache／他專案 |
 
 Closeout **必須**明確記錄永久封存及暫存清理狀態。尚未完成者應標工程四態之 **`PENDING`**（或等價待辦記述），**不得**以 `PASS` 或 `N/A` 掩蓋待辦。
 根目錄 README 導覽宜於適當時機與實際進度／待辦／基準一致（含封存與 Temp 清理後避免明顯過時狀態）；細節見 [`AGENTS.md`](../AGENTS.md)（**不**另建 README 專用流程，**不**為個別狀態變更反覆開 Closeout PR）。
@@ -238,8 +241,9 @@ Closeout **必須**明確記錄永久封存及暫存清理狀態。尚未完成�
 | 啟動 DEFERRED Backlog | **禁止** | Owner 明確授權 |
 | 讀寫正式／敏感生產資料 | **禁止** | 使用者明確本機驗收指示 |
 | 自行建立 Git Tag／冒充 Independent CR | **禁止** | Owner 明確授權（CR 另指派） |
-| 例行清理可重建 Temp（結案／方案 B） | **禁止**（Implementation／Independent CR Agent） | 僅 **Owner** 或 Owner 明確指定之 **Owner Archive Agent**，且 [`BACKUP_AND_ARTIFACT_POLICY.md`](BACKUP_AND_ARTIFACT_POLICY.md) §7.3 **全部**滿足 |
-| 清理 Backup／歷史 Temp／他專案 | **禁止** | Owner 明示授權（歷史 Temp 須清單授權） |
+| **刪除／搬移 Backup、Project Root、共用 uv Cache、他專案** | **禁止** | **僅** Owner 明示授權（**無**方案 B 預授權；Archive 角色／一般任務授權／CI 綠燈 **不得**解讀為解除本禁） |
+| 例行清理可重建 Temp（結案／方案 B） | **禁止**（Implementation／Independent CR Agent） | 僅 **Owner** 或 Owner 明確指定之 **Owner Archive Agent**；且對象符合 Backup §7「自行建立＋已移交」並 §7.3 **全部**滿足 |
+| 清理 Backup／歷史 Temp／他專案 | **禁止** | Owner 明示授權（歷史 Temp 須 §7.5 清單授權；≠ 方案 B） |
 | 寫入私人 Backup Root／更新私人 BACKUP_INDEX | **禁止**（Implementation／Independent CR） | Owner 或 Owner Archive Agent（任務授權範圍內） |
 
 ### 3.1 資安政策

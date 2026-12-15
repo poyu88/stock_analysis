@@ -38,12 +38,13 @@
 
 ### 1.2 適用
 
-- 本母版 Repository 之 Agent、開發者、Reviewer、Owner。
-- 明示 Adoption 本政策之消費專案（範圍以該專案 Adoption 紀錄為準）。
+- 本政策適用 **stock_analysis** Repository 之開發者、Agent、Reviewer、Owner，以及與本專案相關之工程活動（含授權範圍內之 Git／CI／審查／UAT／Closeout）。
+- 本政策經 Owner 驗收並**正式合併入本 Repository 預設分支後生效**。
+- PR-3 將補登 Adoption／Delta 追溯紀錄；**政策生效 ≠ 完整 ENG-GOV-DELTA Adoption CLOSED**，亦不得據此改寫 Adopted Tag、Release SHA 或 `STANDARDS_VERSION` 文件規範字串。
 
 ### 1.3 不適用／不宣稱
 
-- 不因母版文件存在而宣稱消費專案已完成資安驗收。
+- 不因母版或本檔文件存在而宣稱本專案已完成資安驗收或產品安全 `PASS`。
 - Cursor 敏感 Hooks 為 **L3 輔助**（可 fail-open），**不是**完整安全邊界（見 `AGENT_INTEGRITY.md`、`KNOWN_LIMITATIONS.md`、ENG-007；runtime 見本案 `VERIFICATION_PENDING.md` 之 **VP-012**（注意：本案 **VP-003**＝行情真實資料 UAT，**不是** Hooks））。
 - 本檔不授權安裝掃描器、修改 CI、變更 GitHub Ruleset／Token，或啟動 DEFERRED／Backlog 項（另有 Owner 明示授權者除外）。
 

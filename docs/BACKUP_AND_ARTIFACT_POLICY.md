@@ -79,30 +79,39 @@
 正式驗收保存的是**證據與重現能力**（受驗 SHA、`uv.lock`、命令、報告），不是永久保存每次完整執行環境。  
 Evidence 正式封存後，**不得**無理由永久保留整套可重建環境。
 
+**清理對象 vs 清理執行者（強制分列；ENG-GOV-DELTA／PR-2 R1／F-01）：**
+
+| 維度 | 規則 |
+|---|---|
+| **清理對象（例行預授權可涵蓋者）** | 僅限**原已核准任務範圍內**，由獲授權之 **Implementation／Independent CR Agent 自行建立**、對應任務／用途可追溯、已完成證據移交（具實際移交清單）、INDEX 標為可重建，且位於已核准專案 Temp Root／專案子目錄之可重建 Temp；並須 §7.3 **全部**滿足 |
+| **清理執行者** | 僅 **Owner** 或 Owner 明確指定之 **Owner Archive Agent** |
+| **移交** | 移交清單／證據交接 **≠** 新增清理授權，亦 **不得**將「自行建立」改寫為要求 Archive Agent 親自建立 Temp |
+| **不得納入例行預授權** | 來源不明、非原授權任務自行建立、未完成移交、未登錄／INDEX 未標可重建、用途不明、私人／歷史累積、他專案、Incident 相關 |
+
 | 授權類型 | 適用範圍 | 預設 |
 |---|---|---|
-| **例行暫存清理（方案 B 預授權）** | 位於已核准專案 Temp Root／專案子目錄、INDEX 標為可重建 Temp，且 §7.3 **全部**滿足 | 由 **Owner** 或 Owner 明確指定之 **Owner Archive Agent**，於任務 Closeout（或 Owner 明示終止用途）且條件滿足時執行；**不必**逐次另請刪除授權。Implementation／Independent CR Agent **不在**此執行者範圍 |
-| **歷史／私人／用途不明清理** | 歷史累積 Temp、Owner 歷史備份、用途不明資料、他專案、Incident 相關 | **禁止**擴張例行預授權；須 **Owner 另行明確授權**（見 §7.5） |
+| **例行暫存清理（方案 B 預授權）** | **獲授權 Impl／ICR Agent 自行建立**、位於已核准專案 Temp Root／專案子目錄、任務／用途可追溯、已完成移交清單、INDEX 標為可重建 Temp，且 §7.3 **全部**滿足 | 由 **Owner** 或 Owner 明確指定之 **Owner Archive Agent**，於任務 Closeout（或 Owner 明示終止用途）且條件滿足時執行；**不必**逐次另請刪除授權。Implementation／Independent CR Agent **不在**此執行者範圍 |
+| **歷史／私人／用途不明清理** | 歷史累積 Temp、Owner 歷史備份、用途不明資料、他專案、Incident 相關、來源不明／未移交／未登錄者 | **禁止**擴張例行預授權；須 **Owner 另行明確授權**（見 §7.5） |
 | **永久工程備份** | Backup Root Canonical Evidence、`BACKUP_INDEX`、歷史 FAIL | **禁止**刪除；僅可依授權更新 INDEX 狀態欄 |
 
-例行預授權**不得**解讀為通用刪除權，亦不得覆蓋 §2／§4／§6 對 Backup／正式資料／共用 Cache／他專案之限制。
+例行預授權**不得**解讀為通用刪除權，亦不得覆蓋 §2／§4／§6 對 Backup／正式資料／共用 Cache／他專案之限制。不得因角色調整或 INDEX 誤標，將非「授權任務自行建立且已移交」之 Temp 納入方案 B。
 
 ### 7.2 例行清理預授權範圍
 
-Owner 預授權：對位於**已核准專案 Temp Root／專案子目錄**、且 INDEX 標為可重建 Temp 之目錄，在 §7.3 **全部**條件確認後，由 **Owner** 或 Owner 指定之 **Owner Archive Agent** 執行例行清理。
+Owner 預授權：對**獲授權 Implementation／Independent CR Agent 於原核准任務內自行建立**、位於**已核准專案 Temp Root／專案子目錄**、任務／用途可追溯、**已完成證據移交（具實際移交清單）**、且 INDEX 標為可重建 Temp 之目錄，在 §7.3 **全部**條件確認後，由 **Owner** 或 Owner 指定之 **Owner Archive Agent** 執行例行清理。
 
-Implementation Agent 與 Independent CR Agent：提供待清理清單（精確路徑、對應任務與受驗 SHA、用途、是否可重建、封存需求、尚未完成事項）；**不得**自行清理應移交 Owner 之結案暫存環境。
+Implementation Agent 與 Independent CR Agent：提供待清理清單（精確路徑、建立來源／任務、對應受驗 SHA、用途、是否可重建、封存需求、移交狀態、尚未完成事項）；**不得**自行清理應移交 Owner 之結案暫存環境。
 
 **不在預授權內（仍須明示授權或禁止）：**
 
-- 正式 Git Repository／工作區  
+- 正式 Git Repository／工作區／**Project Root**  
 - 私人 Backup Root 及其中任何內容  
 - 共用 uv Cache（或其他共用套件 Cache）  
-- 其他專案路徑、用途不明資料、未入 INDEX 且無法確認用途者  
+- 其他專案路徑、用途不明資料、來源不明／非本任務自行建立、未完成移交、未入 INDEX 且無法確認用途者  
 - Junction／Symbolic Link／Reparse Point 指向上述禁區之目標  
 
 優先重用既有安全且適用的工作目錄／venv／隔離環境；避免無必要的重複 Clean Clone 或大型完整備份。  
-不新增階段性中途清理制度；可重建 Temp 以**正式 Closeout 後集中清理**為預設節奏（仍須滿足 §7.3；執行者為 Owner／Owner Archive Agent）。
+不新增階段性中途清理制度；可重建 Temp 以**正式 Closeout 後集中清理**為預設節奏（仍須滿足 §7.3；執行者為 Owner／Owner Archive Agent；對象仍須符合「自行建立＋已移交」限定）。
 
 ### 7.3 清理條件（缺一不可 → 不得刪；標 PENDING）
 
@@ -136,14 +145,16 @@ NTFS hardlink／junction／symlink 可能使「刪除邏輯 MB」遠大於「實
 ### 7.5 歷史累積 Temp（首次／清單清理）
 
 本政策生效前已存在之歷史 Temp，或未納入例行預授權範圍者，須另列 **Stage C 候選清單**（或等價清單）並經 Owner 對該清單授權後才得刪除（即使任務已 CLOSED）。清單授權後，符合 §7.3 者可由 Owner／Owner Archive Agent 依本節執行。  
+**歷史 Temp 不得**僅因位於 Temp Root、INDEX 可重建、或已指定 Archive 執行者，而自動納入方案 B 例行預授權。  
 VP-029 Stage C 歷史驗收紀錄**完整保留**，不得因本 Adoption 改寫。
 
-**授權邊界**：核准本檔 §7／方案 B（含 Stage B 治理合併）**不等同**授權清除任何既有歷史 Temp；例行清理預授權（執行者＝Owner／Owner Archive Agent）與歷史 Temp 之**個別清單授權**，必須分開。
+**授權邊界**：核准本檔 §7／方案 B（含 Stage B 治理合併）**不等同**授權清除任何既有歷史 Temp；例行清理預授權（**對象**＝授權任務自行建立且已移交之可重建 Temp；**執行者**＝Owner／Owner Archive Agent）與歷史 Temp 之**個別清單授權**，必須分開。
 
 ### 7.6 跨身分證據移交
 
-1. Implementation／Independent CR Agent 將必要證據置於授權 Temp，並提供交接清單。  
+1. Implementation／Independent CR Agent 將必要證據置於授權 Temp，並提供交接清單（含建立來源／任務追溯）。  
 2. Owner／Owner Archive Agent 核對後封存至唯一 Backup Root，並更新私人 `BACKUP_INDEX`。  
 3. **封存與 INDEX 核對完成前，不得清理對應 Temp。**  
-4. Owner 可集中處理多個已完成任務之封存與清理，以減少反覆切換執行環境。  
-5. 永久封存**不是**每個 PR Merge 的強制前置條件；允許 Merge 後集中封存。  
+4. **移交 ≠ 清理授權**：完成移交僅使符合條件之對象得進入方案 B 候選；是否清理仍須執行者確認 §7.3 全滿足，且不得擴大至未移交／來源不明目錄。  
+5. Owner 可集中處理多個已完成任務之封存與清理，以減少反覆切換執行環境；**不得**因此要求 Archive Agent 親自建立原應由 Impl／ICR 建立之 Temp。  
+6. 永久封存**不是**每個 PR Merge 的強制前置條件；允許 Merge 後集中封存。  
