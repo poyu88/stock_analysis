@@ -45,7 +45,7 @@
 | PR CI／Merge／master CI | `49472298538`／`6b2dd1d1151c35e4bc405673722408ac1af42560`／`49475271137` SUCCESS |
 | Independent CR | **PASS WITH NOTES**（SHA-256 `00327CDE…`） |
 | 技術驗收 | **PASS** |
-| Backup §1～§3 | **正式生效**；§4～§7 **無回歸** |
+| Backup §1～§3 | **正式生效**；§4～§7 **無回歸**（基準＝PR-3 Base／PR-2 Merge tip `6ffb3db…`；≠ PR-2 Base `35be9ac…`） |
 | N-R1-01 | **RESOLVED** |
 | 永久封存／正式 Closeout | **PENDING** |
 
@@ -80,7 +80,7 @@
 | D-02 | PR#7/#13 Security §3.3／Workflow | REQ-C2 開發憑證；COND-C5 剩餘 DEFERRED | ADOPT | PR-2 | Security／Workflow 對齊；Rule 同步 | COND-C5 廣域維持 DEFER | 政策已生效 |
 | D-03 | PR#8 Workflow §1.1 | 四角色 | ADOPT | PR-2 | Workflow／AGENTS | — | 政策已生效 |
 | D-04 | PR#8 §2.7.1／§2.12 | 證據移交；FA／Merge／Closeout／封存分界 | ADOPT+ADAPT | PR-2 | Workflow；保留固定行情列 | — | 政策已生效 |
-| D-05 | PR#8/#12 Backup §7／§3 | Archive 清理；§7.6；任務命名 | ADAPT | PR-2（§7／R1）＋PR-3（§1～§3） | Backup 全文；R1 防回歸；§4～§7＝Base | OD-04 ACL／實體 Temp 仍 PENDING | 政策已生效；永久封存未完成 |
+| D-05 | PR#8/#12 Backup §7／§3 | Archive 清理；§7.6；任務命名 | ADAPT | PR-2（§7／R1）＋PR-3（§1～§3） | Backup 全文；R1 防回歸；§4～§7 無回歸比較基準＝**PR-3 Base／PR-2 Merge tip** `6ffb3db…`（→ PR-3 Merge `6b2dd1d…` 完全一致；**≠** PR-2 Base `35be9ac…`） | OD-04 ACL／實體 Temp 仍 PENDING | 政策已生效；永久封存未完成 |
 | D-06 | PR#8 AGENTS | 角色表／Security／Backup 指針 | ADAPT | PR-2／PR-3 | AGENTS | — | 政策已生效 |
 | D-07 | PR#10/#14 pytest.yml | checkout@fbc6f399… # v5.1.0 | ADOPT | PR-1 | Merge `35be9ac`；CI SUCCESS | 禁重開 CI YAML | 技術已驗證 |
 | D-08 | PR#7 CR／UAT templates | 資安對照列 | ADOPT | PR-2 | 範本已含資安段 | 既有產品 UAT 不強制回填 | 政策已生效 |

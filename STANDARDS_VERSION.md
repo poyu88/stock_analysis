@@ -97,7 +97,7 @@
 | Merge | `6b2dd1d1151c35e4bc405673722408ac1af42560` |
 | master CI | [`49475271137`](https://github.com/poyu88/stock_analysis/actions/runs/49475271137) SUCCESS |
 | 技術驗收 | **PASS** |
-| Backup §1～§3 | **正式生效**；§4～§7 **無回歸**（與 PR-2 Base 一致） |
+| Backup §1～§3 | **正式生效**；§4～§7 **無回歸**（比較基準＝**PR-3 Base／PR-2 Merge tip** `6ffb3db2c52c754d5748bbcccfdf70cf48d826a0` → PR-3 Merge `6b2dd1d…`；**≠** PR-2 Base `35be9ac…`） |
 | N-R1-01 | **RESOLVED**（文件同步完成） |
 | 永久封存／正式 Closeout | **PENDING** |
 
