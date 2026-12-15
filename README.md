@@ -410,8 +410,9 @@ uv run --locked pytest
 | Template v1.2.0 Adoption | CLOSED | Isolation Lifecycle／Policy B 收斂 |
 | ENG-GOV-DELTA／PR-1 | 技術驗收 PASS；永久封存 PENDING | PR #17 Merge `35be9ac…` |
 | ENG-GOV-DELTA／PR-2 | 技術驗收 PASS；永久封存 PENDING | PR #18 Merge `6ffb3db…`；SECURITY_POLICY 已生效 |
-| ENG-GOV-DELTA／PR-3 | IN PROGRESS（文件-only） | Backup §1～§3／Adoption 追溯／N-R1-01；待 ICR |
-| ENG-GOV-DELTA 整體 | **未 CLOSED** | PR-4／OD-04／完整矩陣另授權 |
+| ENG-GOV-DELTA／PR-3 | 技術驗收 PASS；永久封存 PENDING | PR #19 Merge `6b2dd1d…`；N-R1-01 RESOLVED |
+| ENG-GOV-DELTA／PR-4 | IN PROGRESS（文件／契約） | D-01～D-21 矩陣＋T10 契約草案；**非**產品實作 |
+| ENG-GOV-DELTA 整體 | **未 CLOSED** | OD-04／T10 實作另授權 |
 
 ### 3.3 未完成任務（依 TASK_PLAN）
 
