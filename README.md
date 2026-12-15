@@ -12,9 +12,10 @@
 | G2.5 正式產品 Closeout SHA | `76ca68b56a03deab8e8c4a672028c0b3cf94cd41`（PR [#16](https://github.com/poyu88/stock_analysis/pull/16) **MERGED**） |
 | master CI（Closeout Merge） | [Run `48088876269`](https://github.com/poyu88/stock_analysis/actions/runs/48088876269) **SUCCESS** |
 | G2.5 文件登錄 tip | `ebae96616ab07833c1dff65e1ebf328c54878b59`（文件登錄用；其後由 PR #16 合併；**≠** 後續文件／開發提交之最新 `HEAD`） |
-| Governance | [`STANDARDS_VERSION.md`](STANDARDS_VERSION.md) → `1.2.0-template`（v1.2.0 Adoption **CLOSED**；ENG-GOV-DELTA **IN PROGRESS**） |
+| Governance | [`STANDARDS_VERSION.md`](STANDARDS_VERSION.md) → `1.2.0-template`（v1.2.0 Adoption **CLOSED**；ENG-GOV-DELTA **技術導入完成／整體尚未 CLOSED**） |
 | Template Commit（peeled） | `0d854731875fd058874e884b0bc94b7561ef0fcb`（tag `v1.2.0`；不變） |
 | Delta Upstream pin | `8d69dfaaa9cb22542f019293714e2997134ddea8`（Post-v1.2.0；見 Adoption 段） |
+| ENG-GOV-DELTA tip／master CI | `72f893062f8f84c7e0a8bd1b7ce38bb179b34168`；[Run `49483928326`](https://github.com/poyu88/stock_analysis/actions/runs/49483928326) **SUCCESS**（PR-1～PR-4 技術合併後） |
 | Python | **3.11**（已驗證基準） |
 | Package manager | **uv** |
 
@@ -408,11 +409,16 @@ uv run --locked pytest
 | T13-A-3 | CLOSED | V07-UI 同 revision；PR #15 |
 | T13-A（母） | CLOSED WITH NOTES＠G2.5 | A-1＋A-2＋A-3 |
 | Template v1.2.0 Adoption | CLOSED | Isolation Lifecycle／Policy B 收斂 |
-| ENG-GOV-DELTA／PR-1 | 技術驗收 PASS；永久封存 PENDING | PR #17 Merge `35be9ac…` |
-| ENG-GOV-DELTA／PR-2 | 技術驗收 PASS；永久封存 PENDING | PR #18 Merge `6ffb3db…`；SECURITY_POLICY 已生效 |
-| ENG-GOV-DELTA／PR-3 | 技術驗收 PASS；永久封存 PENDING | PR #19 Merge `6b2dd1d…`；N-R1-01 RESOLVED |
-| ENG-GOV-DELTA／PR-4 | IN PROGRESS（文件／契約） | D-01～D-21 矩陣＋T10 契約草案；**非**產品實作 |
-| ENG-GOV-DELTA 整體 | **未 CLOSED** | OD-04／T10 實作另授權 |
+| ENG-GOV-DELTA／PR-1 | 技術驗收 PASS；永久封存 **已完成**（私人 Backup／INDEX） | PR [#17](https://github.com/poyu88/stock_analysis/pull/17) **MERGED** `35be9ac…` |
+| ENG-GOV-DELTA／PR-2 | 技術驗收 PASS；永久封存 **已完成**（歷史 FAIL 保留） | PR [#18](https://github.com/poyu88/stock_analysis/pull/18) **MERGED** `6ffb3db…`；SECURITY_POLICY 已生效 |
+| ENG-GOV-DELTA／PR-3 | 技術驗收 PASS；永久封存 **已完成** | PR [#19](https://github.com/poyu88/stock_analysis/pull/19) **MERGED** `6b2dd1d…`；N-R1-01 RESOLVED |
+| ENG-GOV-DELTA／PR-4 | 技術驗收 PASS；永久封存 **已完成** | PR [#20](https://github.com/poyu88/stock_analysis/pull/20) **MERGED** `72f8930…`；D-01～D-21 矩陣＋T10 契約草案已入 master；**非** T10 產品實作 |
+| ENG-GOV-DELTA tip | `72f893062f8f84c7e0a8bd1b7ce38bb179b34168` | master CI [Run `49483928326`](https://github.com/poyu88/stock_analysis/actions/runs/49483928326) **SUCCESS** |
+| 專案 Workspace | **已建立並保留** | Owner 核准專案 Workspace（絕對路徑僅記本機設定／私人 INDEX；**不**入本 README） |
+| 正式證據移交 | **已搬移至專案 Workspace** | 私人 Agent Store **不作**正式唯一交付位置；歷史 FAIL／R1／Acceptance 已納入移交包 |
+| 永久封存／INDEX／復原 | Owner **ACCEPT**（PASS WITH NOTES） | 母體勿混用：Inventory **256** 列；unique SHA 實體 **206**；Archive COPIED／DEDUPED 見私人封存 log；Destination Manifest **274**；全量復原 **274／274**；Key ICR **6／6**；Manifest SHA-256 `B42D5E8B…` |
+| OD-04（範圍限定） | Owner **ACCEPT** | 僅就已驗證之專案 Workspace 存取與跨角色證據移交；**不**推論其他未驗證隔離控制已通過 |
+| ENG-GOV-DELTA 整體 | **未 CLOSED** | 見 §3.6；本 Closeout PR 待 Independent CR／Owner Merge；**不**預填 Merge 結果 |
 
 ### 3.3 未完成任務（依 TASK_PLAN）
 
@@ -505,19 +511,21 @@ uv run --locked pytest
 ### 3.6 下一次工作接續
 
 ```text
-STOP — G2.5 CLOSED / AWAITING T10 AUTHORIZATION
+STOP — ENG-GOV-DELTA FINAL CLOSEOUT PR READY / AWAITING INDEPENDENT CODE REVIEW
 ```
 
 | 項目 | 內容 |
 |---|---|
-| 目前工程階段 | G2.5 Final Parent Closeout **CLOSED**；正式產品基準 SHA＝`76ca68b…`（PR #16；CI `48088876269` SUCCESS）。產品碼以此基準為準 |
-| 下一產品任務 | **T10**（交易匯入與期初持倉）；**必須取得 Owner 明確授權後**才可開工 |
-| 授權邊界 | 未授權前：**不**實作 T10；**不**啟動 T11–T17／T13-B／P1；**不**擅自 Commit／Push／PR／Merge／Tag（README 等文件之 Commit／Push 由 Owner 親自執行） |
-| 待辦摘要 | 見 §3.3 未完成任務、§3.4 尚待驗證、§3.5 已知限制／Notes／待改善；中文用語與介面一致性檢查仍列待改善（非正式新任務編號） |
-| 應閱讀 | `AGENTS.md`、`docs/DEVELOPMENT_WORKFLOW.md`、`docs/prd/PRD.md`、`docs/spec/SPEC.md`、`docs/tasks/TASK_PLAN.md`、`docs/tasks/T10_trade_import.md`、`docs/test/TDD.md`、`docs/AGENT_INTEGRITY.md`、`docs/VERIFICATION_PENDING.md`、`docs/spec/DECISIONS_AND_HANDOFF.md` |
-| 禁止事項 | 虛構 PASS；弱化斷言；Force Push；啟動 DEFERRED Backlog；用正式／敏感資料跑自動化測試；第二套 UI／編輯引擎；以 T13-A／G2.5 PASS 宣稱完整 T13／T17／VP-011 |
+| 目前工程階段 | G2.5 正式產品基準仍為 `76ca68b…`（PR #16）。ENG-GOV-DELTA **PR-1～PR-4 技術合併完成**（Base／tip `72f8930…`；CI `49483928326` SUCCESS）。Owner 對 B06～B09 裁決 **PASS WITH NOTES**（永久封存／INDEX／復原 ACCEPT；OD-04 範圍限定 ACCEPT）。正式 Closeout **文件-only PR** 已授權送審；**Merge 另授**；**整體尚未 CLOSED** |
+| 封存計數（勿混用母體） | Inventory **256** 列；unique SHA 實體 **206**；Destination Manifest **274**；全量復原 **274／274**；Key ICR **6／6**；Manifest `B42D5E8B…`。COPIED／DEDUPED 與 Seed／Supporting／歷史計數見私人封存紀錄 |
+| ENG-GOV-DELTA 剩餘待辦 | **Independent CR** → Owner Merge 授權後始得標正式 Closeout 登錄完成；**Workspace Governance**（後續增量待辦；不以未合併上游 PR 阻擋本固定 Upstream Closeout）；歷史 UAT Temp 維持 **PENDING** |
+| 下一產品任務 | **T10**／**D01／D04**（產品開發後續；**不**構成本 Delta 結案阻擋；仍須另授權開工） |
+| 授權邊界 | 未授權前：**不**實作 T10；**不**啟動 T11–T17／T13-B／P1；**不**自行 Merge／Tag；**不**宣稱 ENG-GOV-DELTA CLOSED |
+| 待辦摘要 | Independent CR／Merge；Workspace Governance 後續增量；D01／D04／T10；另見 §3.3～§3.5 |
+| 應閱讀 | `AGENTS.md`、`docs/DEVELOPMENT_WORKFLOW.md`、`docs/BACKUP_AND_ARTIFACT_POLICY.md`、`docs/audit/TEMPLATE_ADOPTION.md`、`STANDARDS_VERSION.md`、`docs/prd/PRD.md`、`docs/spec/SPEC.md`、`docs/tasks/TASK_PLAN.md`、`docs/tasks/T10_trade_import.md`、`docs/test/TDD.md`、`docs/AGENT_INTEGRITY.md`、`docs/VERIFICATION_PENDING.md`、`docs/spec/DECISIONS_AND_HANDOFF.md` |
+| 禁止事項 | 虛構 PASS；弱化斷言；Force Push；啟動 DEFERRED Backlog；用正式／敏感資料跑自動化測試；第二套 UI／編輯引擎；以 T13-A／G2.5 PASS 宣稱完整 T13／T17／VP-011；以技術 Merge、封存 ACCEPT 或本 PR 開啟宣稱 Delta CLOSED；預填尚未發生之 Merge SHA／CI |
 
-開工 T10 前：核對 `git status`、`git rev-parse HEAD`，釐清目前是停在 Closeout SHA、僅有未提交文件修改，或已有後續 Commit；**不**將未完成的 Commit／Push 寫成已完成。
+開工 T10 或宣告 Delta CLOSED 前：核對 `git status`、`git rev-parse HEAD`；確認 Independent CR 與 Owner Merge 授權。**不**將未合併 Closeout 寫成已完成。
 
 ---
 

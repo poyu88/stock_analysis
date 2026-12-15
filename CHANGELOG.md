@@ -1,33 +1,42 @@
 # Changelog
 
-## Governance — ENG-GOV-DELTA（Post-v1.2.0；進行中）
+## Governance — ENG-GOV-DELTA（Post-v1.2.0；技術導入完成／整體尚未 CLOSED）
 
-> 與下方「2026-12-03 Template v1.2.0 Adoption **CLOSED**」分列。Adopted Tag／peeled SHA／`1.2.0-template` **不變**。不得提前宣稱完整 Delta Adoption CLOSED。
+> 與下方「2026-12-03 Template v1.2.0 Adoption **CLOSED**」分列。Adopted Tag／peeled SHA／`1.2.0-template` **不變**。不得因永久封存完成而宣稱完整 Delta Adoption CLOSED。
 
-### PR-1（已合併；技術驗收 PASS；永久封存 PENDING）
+### Archive／Closeout（2026-12-15；Owner ACCEPT；文件-only Closeout PR）
+
+- Base／技術 tip `72f893062f8f84c7e0a8bd1b7ce38bb179b34168`；master CI `49483928326` SUCCESS；Upstream pin `8d69dfa…`。  
+- Owner 對 B06～B09 裁決 **PASS WITH NOTES**：永久封存／BACKUP_INDEX／全量復原 **ACCEPT**；Key ICR **6／6 ACCEPT**。  
+- 計數母體（勿混用）：Inventory **256** 列；unique SHA 實體 **206**；Destination Manifest **274**（SHA-256 `B42D5E8B…`）；全量復原 **274／274**；Archive COPIED／DEDUPED 見私人封存 log。  
+- OD-04：**ACCEPT（範圍限定）**——已驗證專案 Workspace 存取與跨角色證據移交；**不**推論其他未驗證隔離控制。  
+- Workspace Governance：後續增量待辦（不以未合併上游 PR 阻擋本固定 Upstream Closeout）。  
+- D01／D04／T10：產品後續；**不**構成本 Delta 結案阻擋。歷史 UAT Temp：**PENDING**（未授權清理）。  
+- 正式 Closeout 登錄 PR：**送審中**；Independent CR → Owner Merge 另授；**不**預填 Merge／**不**宣告 CLOSED。
+
+### PR-1（已合併；技術驗收 PASS；永久封存已完成）
 
 - PR [#17](https://github.com/poyu88/stock_analysis/pull/17)：固定 `actions/checkout` v5.1.0 完整 SHA。  
 - Candidate `203b244…`；Merge `35be9ac…`；PR CI `49432690617`；master CI `49449273732`；ICR **PASS WITH NOTES**。
 
-### PR-2（已合併；技術驗收 PASS；永久封存 PENDING）
+### PR-2（已合併；技術驗收 PASS；永久封存已完成）
 
 - PR [#18](https://github.com/poyu88/stock_analysis/pull/18)：導入 `SECURITY_POLICY.md`、四角色／憑證治理、Backup §7 執行者收斂。  
 - 初始 Candidate `4d0303f…`；原 ICR **FAIL**（F-01；歷史保留）。  
 - R1 Candidate `f388a28…`；R1 CI `49456413903`；Delta Review **PASS WITH NOTES**；Merge `6ffb3db…`；master CI `49458804290` SUCCESS。  
 - `SECURITY_POLICY.md` 於 Merge 後**生效**。N-R1-01 Owner 裁決已生效；文件同步見 PR-3。
 
-### PR-3（已合併；技術驗收 PASS；永久封存 PENDING）
+### PR-3（已合併；技術驗收 PASS；永久封存已完成）
 
 - PR [#19](https://github.com/poyu88/stock_analysis/pull/19)：Backup §1～§3；N-R1-01 Workflow 同步；Adoption 追溯。  
 - Candidate `f724c9f…`；ICR **PASS WITH NOTES**；Merge `6b2dd1d…`；master CI `49475271137` SUCCESS。  
 - Backup §1～§3 **正式生效**；§4～§7 **無回歸**；N-R1-01 **RESOLVED**。
 
-### PR-4（本輪；文件／契約分析；結果不預填）
+### PR-4（已合併；技術驗收 PASS；永久封存已完成）
 
-- 完整 D-01～D-21 Adoption Matrix；Upstream 26 commits／15 檔覆蓋清單（`docs/audit/TEMPLATE_ADOPTION.md`）。  
-- T10／FR-08 契約草案（SPEC §14）；D01／D04 Owner Decision List（`DECISIONS_AND_HANDOFF.md` §5）。  
-- VALIDATION_PLAN：V08／V09／V10 界線釐清。  
-- **不**實作 T10；**不**改產品碼／VP 狀態；**不**宣稱 Delta CLOSED。Candidate／CI／Merge／Acceptance：**不預填**。
+- PR [#20](https://github.com/poyu88/stock_analysis/pull/20)：完整 D-01～D-21 Adoption Matrix；Upstream 26 commits／15 檔覆蓋清單；T10／FR-08 契約草案；D01／D04 Owner Decision List。  
+- Accepted Candidate `378043a…`；Merge `72f8930…`；master CI `49483928326` SUCCESS；ICR 原 **FAIL**（保留）→ R1 Delta **PASS WITH NOTES**。  
+- **不**實作 T10；**不**改產品碼／VP 狀態；**不**宣稱 Delta CLOSED。
 
 ## Governance — 2026-12-03（Template v1.2.0 Adoption；Owner Final Acceptance）
 

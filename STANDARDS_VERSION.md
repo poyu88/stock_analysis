@@ -54,10 +54,14 @@
 | Upstream pin（Delta） | `8d69dfaaa9cb22542f019293714e2997134ddea8`（master＠授權基準） |
 | Release Tag／peeled（不變） | `v1.2.0`／`0d854731875fd058874e884b0bc94b7561ef0fcb` |
 | Standards Version（不變） | `1.2.0-template` |
-| Overall Delta status | **IN PROGRESS**（不得提前宣稱完整 Delta Adoption CLOSED） |
-| 永久封存／OD-04 | **PENDING**（PR-1～PR-3 技術驗收 ≠ 永久封存） |
+| Overall Delta status | **技術導入完成／整體尚未 CLOSED**（Closeout PR 待 ICR／Merge；不得預填 Merge 或提前 CLOSED） |
+| tip／master CI（Closeout Base） | `72f893062f8f84c7e0a8bd1b7ce38bb179b34168`／[`49483928326`](https://github.com/poyu88/stock_analysis/actions/runs/49483928326) SUCCESS |
+| 永久封存／BACKUP_INDEX／復原 | Owner **ACCEPT**（PASS WITH NOTES）；Inventory **256**／unique SHA **206**／Manifest **274**／復原 **274／274**／Key ICR **6／6**；Manifest `B42D5E8B…` |
+| OD-04 | Owner **ACCEPT（範圍限定）**：專案 Workspace 存取＋跨角色證據移交；其他未驗證隔離控制 **不**視為已通過 |
+| Workspace Governance | **後續增量待辦**（不以未合併上游 PR 阻擋本固定 Upstream Closeout） |
+| D01／D04／T10 | 產品後續；**不**構成本 Delta 結案阻擋 |
 
-### PR-1（CI checkout pin）— 技術驗收 PASS；永久封存 PENDING
+### PR-1（CI checkout pin）— 技術驗收 PASS；永久封存已完成
 
 | 欄位 | 值 |
 |---|---|
@@ -68,9 +72,9 @@
 | master CI | [`49449273732`](https://github.com/poyu88/stock_analysis/actions/runs/49449273732) |
 | Independent CR | **PASS WITH NOTES** |
 | 技術驗收 | **PASS** |
-| 永久封存／正式 Closeout | **PENDING** |
+| 永久封存 | Owner **ACCEPT**（私人 Backup／INDEX；整體 Delta CLOSED 仍待本 Closeout PR Merge） |
 
-### PR-2（SECURITY_POLICY／角色／Backup §7）— 技術驗收 PASS；永久封存 PENDING
+### PR-2（SECURITY_POLICY／角色／Backup §7）— 技術驗收 PASS；永久封存已完成
 
 | 欄位 | 值 |
 |---|---|
@@ -84,9 +88,9 @@
 | master CI | [`49458804290`](https://github.com/poyu88/stock_analysis/actions/runs/49458804290) **SUCCESS** |
 | 技術驗收 | **PASS**；`SECURITY_POLICY.md` **已生效** |
 | N-R1-01 | **RESOLVED**（ICR＋PR-3 Merge 後文件同步完成） |
-| 永久封存／正式 Closeout | **PENDING** |
+| 永久封存 | Owner **ACCEPT**（私人 Backup／INDEX；整體 Delta CLOSED 仍待本 Closeout PR Merge） |
 
-### PR-3（Backup §1～§3／Adoption 追溯／N-R1-01 同步）— 技術驗收 PASS；永久封存 PENDING
+### PR-3（Backup §1～§3／Adoption 追溯／N-R1-01 同步）— 技術驗收 PASS；永久封存已完成
 
 | 欄位 | 值 |
 |---|---|
@@ -99,12 +103,16 @@
 | 技術驗收 | **PASS** |
 | Backup §1～§3 | **正式生效**；§4～§7 **無回歸**（比較基準＝**PR-3 Base／PR-2 Merge tip** `6ffb3db2c52c754d5748bbcccfdf70cf48d826a0` → PR-3 Merge `6b2dd1d…`；**≠** PR-2 Base `35be9ac…`） |
 | N-R1-01 | **RESOLVED**（文件同步完成） |
-| 永久封存／正式 Closeout | **PENDING** |
+| 永久封存 | Owner **ACCEPT**（私人 Backup／INDEX；整體 Delta CLOSED 仍待本 Closeout PR Merge） |
 
-### PR-4（D-01～D-21 矩陣／T10 契約草案）— 實作中
+### PR-4（D-01～D-21 矩陣／T10 契約草案）— 技術驗收 PASS；永久封存已完成
 
 | 欄位 | 值 |
 |---|---|
-| 範圍 | 完整 Delta Adoption Matrix；Upstream 26 commits／15 檔覆蓋；T10／FR-08 契約草案；D01／D04 Owner Decision List |
-| Candidate／CI／Merge／ICR／Acceptance | **不預填** |
-| 狀態 | **IN PROGRESS**（送審前；≠ 產品實作；≠ Delta CLOSED） |
+| PR | [#20](https://github.com/poyu88/stock_analysis/pull/20) |
+| Failed Candidate／原 ICR | `28fabf4…`／**FAIL**（報告 SHA-256 `B21C6E3C…` **完整保留**） |
+| R1 Accepted Candidate／Delta Review | `378043a…`／**PASS WITH NOTES**（`6EB0548C…`） |
+| Merge／master CI | `72f893062f8f84c7e0a8bd1b7ce38bb179b34168`／[`49483928326`](https://github.com/poyu88/stock_analysis/actions/runs/49483928326) SUCCESS |
+| 技術驗收 | **PASS**（文件／契約；**非** T10 產品實作） |
+| 永久封存 | Owner **ACCEPT**（私人 Backup／INDEX；整體 Delta CLOSED 仍待本 Closeout PR Merge） |
+| 狀態 | **技術導入完成**；整體 Delta **未 CLOSED** |

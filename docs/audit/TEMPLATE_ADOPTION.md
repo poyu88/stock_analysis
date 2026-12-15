@@ -9,8 +9,12 @@
 | Release Tag／peeled（不變） | `v1.2.0`／`0d854731875fd058874e884b0bc94b7561ef0fcb` |
 | Standards Version（不變） | `1.2.0-template` |
 | Mode | Post-release governance delta；ADOPT／ADAPT；非整檔覆蓋 |
-| Overall status | **IN PROGRESS**（不得宣稱完整 Delta Adoption CLOSED） |
-| OD-04／永久封存 | **PENDING** |
+| Overall status | **技術導入完成／整體尚未 CLOSED**（Closeout PR 待 ICR／Merge；不得預填 Merge 或提前 CLOSED） |
+| tip／master CI（Closeout Base） | `72f893062f8f84c7e0a8bd1b7ce38bb179b34168`／`49483928326` SUCCESS |
+| 永久封存／BACKUP_INDEX／復原 | Owner **ACCEPT**（PASS WITH NOTES）；Inventory **256**／unique SHA **206**／Manifest **274**／復原 **274／274**／Key ICR **6／6**；Manifest `B42D5E8B…` |
+| OD-04 | Owner **ACCEPT（範圍限定）**：專案 Workspace 存取＋跨角色證據移交；其他未驗證隔離控制 **不**視為已通過 |
+| Workspace Governance | **後續增量待辦**（不以未合併上游 PR 阻擋本固定 Upstream Closeout） |
+| D01／D04／T10 | 產品後續；**不**構成本 Delta 結案阻擋 |
 
 ### PR-1 — CI checkout pin
 
@@ -22,7 +26,7 @@
 | PR CI／master CI | `49432690617`／`49449273732` |
 | Independent CR | **PASS WITH NOTES** |
 | 技術驗收 | **PASS** |
-| 永久封存／正式 Closeout | **PENDING** |
+| 永久封存 | Owner **ACCEPT**（私人 Backup／INDEX；整體 Delta CLOSED 仍待本 Closeout PR Merge） |
 
 ### PR-2 — SECURITY_POLICY／四角色／Backup §7
 
@@ -34,7 +38,7 @@
 | R1 CI／Merge／master CI | `49456413903`／`6ffb3db…`／`49458804290` SUCCESS |
 | 技術驗收 | **PASS**；SECURITY_POLICY **已生效** |
 | N-R1-01 | **RESOLVED**（PR-3 Merge 後） |
-| 永久封存／正式 Closeout | **PENDING** |
+| 永久封存 | Owner **ACCEPT**（私人 Backup／INDEX；整體 Delta CLOSED 仍待本 Closeout PR Merge） |
 
 ### PR-3 — Backup §1～§3／Adoption 追溯／N-R1-01 同步
 
@@ -47,15 +51,17 @@
 | 技術驗收 | **PASS** |
 | Backup §1～§3 | **正式生效**；§4～§7 **無回歸**（基準＝PR-3 Base／PR-2 Merge tip `6ffb3db…`；≠ PR-2 Base `35be9ac…`） |
 | N-R1-01 | **RESOLVED** |
-| 永久封存／正式 Closeout | **PENDING** |
+| 永久封存 | Owner **ACCEPT**（私人 Backup／INDEX；整體 Delta CLOSED 仍待本 Closeout PR Merge） |
 
 ### PR-4 — D-01～D-21 矩陣／T10 契約草案
 
 | 欄位 | 值 |
 |---|---|
-| 範圍 | 完整 Delta Matrix；Upstream 26 commits／15 檔覆蓋；T10／FR-08 契約草案；D01／D04 Owner Decision List |
-| Candidate／CI／Merge／ICR／Acceptance | **不預填** |
-| 狀態 | **IN PROGRESS**（文件／契約分析；**非** T10 產品實作；**非** Delta CLOSED） |
+| PR | [#20](https://github.com/poyu88/stock_analysis/pull/20) |
+| Failed／R1／Merge／master CI | 原 ICR **FAIL**（保留）→ R1 **PASS WITH NOTES**；Merge `72f8930…`；CI `49483928326` SUCCESS |
+| 技術驗收 | **PASS**（文件／契約；**非** T10 產品實作） |
+| 永久封存 | Owner **ACCEPT**（私人 Backup／INDEX；整體 Delta CLOSED 仍待本 Closeout PR Merge） |
+| 狀態 | **技術導入完成**；整體 Delta **未 CLOSED** |
 
 ### 狀態四分類（強制）
 
@@ -64,7 +70,7 @@
 | 政策已生效 | 文件已 Merge 入 master 且契約要求適用 | SECURITY_POLICY；Backup §1～§3／§7；N-R1-01 |
 | 技術已驗證 | 本案 CI／工具／ICR 等已有證據 | PR-1 checkout pin；本機／遠端品質閘 |
 | 產品尚待實作 | 契約草案或 VERIFY 項；**未**授權寫產品碼 | T10／D-16～D-18／D-20 |
-| 永久封存未完成 | OD-04／BACKUP_INDEX／正式 Closeout | PR-1～PR-3 技術 PASS ≠ 封存 PASS |
+| 整體 Closeout 未完成 | 本 Closeout PR 待 ICR／Owner Merge；Workspace Governance 後續增量 | Owner Archive／OD-04（範圍）ACCEPT ≠ 整體 CLOSED；不預填 Merge |
 
 ---
 
@@ -80,7 +86,7 @@
 | D-02 | PR#7/#13 Security §3.3／Workflow | REQ-C2 開發憑證；COND-C5 剩餘 DEFERRED | ADOPT | PR-2 | Security／Workflow 對齊；Rule 同步 | COND-C5 廣域維持 DEFER | 政策已生效 |
 | D-03 | PR#8 Workflow §1.1 | 四角色 | ADOPT | PR-2 | Workflow／AGENTS | — | 政策已生效 |
 | D-04 | PR#8 §2.7.1／§2.12 | 證據移交；FA／Merge／Closeout／封存分界 | ADOPT+ADAPT | PR-2 | Workflow；保留固定行情列 | — | 政策已生效 |
-| D-05 | PR#8/#12 Backup §7／§3 | Archive 清理；§7.6；任務命名 | ADAPT | PR-2（§7／R1）＋PR-3（§1～§3） | Backup 全文；R1 防回歸；§4～§7 無回歸比較基準＝**PR-3 Base／PR-2 Merge tip** `6ffb3db…`（→ PR-3 Merge `6b2dd1d…` 完全一致；**≠** PR-2 Base `35be9ac…`） | OD-04 ACL／實體 Temp 仍 PENDING | 政策已生效；永久封存未完成 |
+| D-05 | PR#8/#12 Backup §7／§3 | Archive 清理；§7.6；任務命名 | ADAPT | PR-2（§7／R1）＋PR-3（§1～§3） | Backup 全文；R1 防回歸；§4～§7 無回歸比較基準＝**PR-3 Base／PR-2 Merge tip** `6ffb3db…`（→ PR-3 Merge `6b2dd1d…` 完全一致；**≠** PR-2 Base `35be9ac…`） | OD-04 範圍限定 ACCEPT；Workspace Governance 後續增量 | 政策已生效；封存／INDEX／復原 Owner ACCEPT；整體 Closeout 待本 PR Merge |
 | D-06 | PR#8 AGENTS | 角色表／Security／Backup 指針 | ADAPT | PR-2／PR-3 | AGENTS | — | 政策已生效 |
 | D-07 | PR#10/#14 pytest.yml | checkout@fbc6f399… # v5.1.0 | ADOPT | PR-1 | Merge `35be9ac`；CI SUCCESS | 禁重開 CI YAML | 技術已驗證 |
 | D-08 | PR#7 CR／UAT templates | 資安對照列 | ADOPT | PR-2 | 範本已含資安段 | 既有產品 UAT 不強制回填 | 政策已生效 |
