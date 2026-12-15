@@ -35,7 +35,7 @@ docs/ENGINEERING_BACKLOG.md
 7. 工具採用 `NOT_ADOPTED` 不是四態；不得直接等同 `N/A`。
 8. 僅在明確授權時 Commit；不得自行 Push、開 PR、Merge 或 Tag。
 9. 禁止 Force Push 或改寫遠端歷史，無例外。
-10. 不得擅自使用個人 GitHub Token 或擴大寫入權限。
+10. 不得擅自使用個人 GitHub Token 或擅自擴大寫入權限（Owner 核發之開發憑證＋已授權 Git 操作除外；細節見 Workflow §1.1／Security REQ-C2）。
 11. Code Review：PASS／PASS WITH NOTES／FAIL；未授權不得改碼或 Merge；不得自我審查冒充 Independent CR。
 12. CI 以 `.github/workflows/pytest.yml` 為準；未跑遠端 CI 工程層標 PENDING。
 13. 不得因 PR CLEAN 或 CI 綠燈自行 Merge。
