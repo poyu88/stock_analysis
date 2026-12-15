@@ -33,18 +33,107 @@
 | R1 Candidate／Delta Review | `f388a28…`／**PASS WITH NOTES** |
 | R1 CI／Merge／master CI | `49456413903`／`6ffb3db…`／`49458804290` SUCCESS |
 | 技術驗收 | **PASS**；SECURITY_POLICY **已生效** |
-| N-R1-01 | Owner 裁決已生效；文件同步見 PR-3（待 ICR 確認 RESOLVED） |
+| N-R1-01 | **RESOLVED**（PR-3 Merge 後） |
 | 永久封存／正式 Closeout | **PENDING** |
 
 ### PR-3 — Backup §1～§3／Adoption 追溯／N-R1-01 同步
 
 | 欄位 | 值 |
 |---|---|
-| 範圍 | Backup Policy 長期 Temp／命名 §3；Workflow N-R1-01；STANDARDS／TEMPLATE_ADOPTION／CHANGELOG／README 導航 |
-| 防回歸 | **保留** PR-2 R1：清理對象／執行者分列、§7.3 八項、§7.5、移交≠清理授權、Backup／Project／uv Cache／他專案禁令 |
-| Candidate／CI／Merge／Acceptance | **不預填**本 Commit 自身結果 |
-| 狀態 | **IN PROGRESS** |
-| PR-4 範圍（本輪不做） | 完整 D-01～D-21 適用性矩陣、T10 契約增補 |
+| PR | [#19](https://github.com/poyu88/stock_analysis/pull/19) |
+| Candidate | `f724c9f9919384b629ffda09fdb236b83d222512` |
+| PR CI／Merge／master CI | `49472298538`／`6b2dd1d1151c35e4bc405673722408ac1af42560`／`49475271137` SUCCESS |
+| Independent CR | **PASS WITH NOTES**（SHA-256 `00327CDE…`） |
+| 技術驗收 | **PASS** |
+| Backup §1～§3 | **正式生效**；§4～§7 **無回歸** |
+| N-R1-01 | **RESOLVED** |
+| 永久封存／正式 Closeout | **PENDING** |
+
+### PR-4 — D-01～D-21 矩陣／T10 契約草案
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | 完整 Delta Matrix；Upstream 26 commits／15 檔覆蓋；T10／FR-08 契約草案；D01／D04 Owner Decision List |
+| Candidate／CI／Merge／ICR／Acceptance | **不預填** |
+| 狀態 | **IN PROGRESS**（文件／契約分析；**非** T10 產品實作；**非** Delta CLOSED） |
+
+### 狀態四分類（強制）
+
+| 狀態 | 含義 | 範例 |
+|---|---|---|
+| 政策已生效 | 文件已 Merge 入 master 且契約要求適用 | SECURITY_POLICY；Backup §1～§3／§7；N-R1-01 |
+| 技術已驗證 | 本案 CI／工具／ICR 等已有證據 | PR-1 checkout pin；本機／遠端品質閘 |
+| 產品尚待實作 | 契約草案或 VERIFY 項；**未**授權寫產品碼 | T10／D-16～D-18／D-20 |
+| 永久封存未完成 | OD-04／BACKUP_INDEX／正式 Closeout | PR-1～PR-3 技術 PASS ≠ 封存 PASS |
+
+---
+
+## ENG-GOV-DELTA — D-01～D-21 完整 Adoption Matrix（PR-4）
+
+> 來源：Assessment `20261215_01_DELTA_ADOPTION_ASSESSMENT.md`；實作對照 PR-1～PR-3 Merge 證據。  
+> 適用代碼：ADOPT／ADAPT／VERIFY／N/A／DEFER／RECORD。  
+> **禁止**將未驗證項標 `PASS`；**禁止**機械覆蓋本案 VP／產品契約。
+
+| Delta | Upstream 來源 | 要旨 | 適用 | PR 交付 | 驗證證據 | 剩餘缺口／後續 | 狀態分類 |
+|---|---|---|---|---|---|---|---|
+| D-01 | PR#7 `7f4a332`／`SECURITY_POLICY.md` | 共通資安入口 REQ/COND/DEF | ADOPT+ADAPT | PR-2 | 檔案在 master；ICR／Merge／CI | 附錄本案填實持續；掃描器 NOT_ADOPTED | 政策已生效 |
+| D-02 | PR#7/#13 Security §3.3／Workflow | REQ-C2 開發憑證；COND-C5 剩餘 DEFERRED | ADOPT | PR-2 | Security／Workflow 對齊；Rule 同步 | COND-C5 廣域維持 DEFER | 政策已生效 |
+| D-03 | PR#8 Workflow §1.1 | 四角色 | ADOPT | PR-2 | Workflow／AGENTS | — | 政策已生效 |
+| D-04 | PR#8 §2.7.1／§2.12 | 證據移交；FA／Merge／Closeout／封存分界 | ADOPT+ADAPT | PR-2 | Workflow；保留固定行情列 | — | 政策已生效 |
+| D-05 | PR#8/#12 Backup §7／§3 | Archive 清理；§7.6；任務命名 | ADAPT | PR-2（§7／R1）＋PR-3（§1～§3） | Backup 全文；R1 防回歸；§4～§7＝Base | OD-04 ACL／實體 Temp 仍 PENDING | 政策已生效；永久封存未完成 |
+| D-06 | PR#8 AGENTS | 角色表／Security／Backup 指針 | ADAPT | PR-2／PR-3 | AGENTS | — | 政策已生效 |
+| D-07 | PR#10/#14 pytest.yml | checkout@fbc6f399… # v5.1.0 | ADOPT | PR-1 | Merge `35be9ac`；CI SUCCESS | 禁重開 CI YAML | 技術已驗證 |
+| D-08 | PR#7 CR／UAT templates | 資安對照列 | ADOPT | PR-2 | 範本已含資安段 | 既有產品 UAT 不強制回填 | 政策已生效 |
+| D-09 | PR#6 AGENT_INTEGRITY | 中文／用語 | ADAPT（最小） | PR-2 | 僅交叉引用；四態未改 | 可選進一步用語對齊＝非阻擋 | 政策已生效 |
+| D-10 | PR#5/#9/#11/#15/#16 | Adoption／CHANGELOG 追溯 | RECORD+ADAPT | PR-3／PR-4 | STANDARDS／TEMPLATE_ADOPTION／CHANGELOG | Closeout 最終 Delta SHA 不預填 | 政策／追溯進行中 |
+| D-11 | PR#16 母版 VP-003 Hooks | 編號衝突保護 | ADAPT／DEFER | PR-2（註記） | Security／VP 明示本案 VP-012≠母版 VP-003 | VP-012 維持 PENDING；禁覆蓋 VP 表 | 產品／VP 保護 |
+| D-12 | PR#16 ENG-008 等 | Backlog 局部 | ADAPT／DEFER | 未整檔同步 | 評估：非阻擋；禁整檔覆蓋 | 可選局部映射 VP-012 | DEFER |
+| D-13 | PR#12 Backup §3 | Temp 命名 | ADOPT（前瞻） | PR-3 | Backup §3.1～3.6 | 歷史不改名；OD-04 前不強制寫 Temp Root | 政策已生效 |
+| D-14 | 母版 338／13/13 封存 | 不得移植 | N/A | — | 明確未移植 | — | N/A |
+| D-15 | PR#7 REQ-P8a | 政策 vs 技術 | VERIFY／分階 | PR-2 政策 | Security P8a 條文 | **技術部署未授權**（OD-05） | 政策已生效；產品尚待／DEFER 技術 |
+| D-16 | 產品 COND-S6 | CSV 公式注入 | VERIFY | PR-4 契約登錄 | 分析：T09 結構化欄；未見證 `=` 逸出測試 | T09 複核或 T10 匯出契約時驗證；疑慮≠漏洞≠PASS | 產品尚待實作／VERIFY |
+| D-17 | 產品 COND-S8/S9 | Dash loopback／Host | VERIFY | PR-4 登錄 | `__main__` host=127.0.0.1 | 部署／LAN 前升級驗證 | VERIFY；部署前 |
+| D-18 | 產品 REQ-S1 | checkpoint 路徑 | VERIFY | PR-4 登錄 | resolve()；env 可覆寫 | 允許根契約另授 | VERIFY |
+| D-19 | COND-S5 SQL | 無 SQL 表面 | N/A | — | ripgrep 空（Assessment） | 若引入 SQL 須重開 | N/A |
+| D-20 | REQ-I1／T10 | 匯入追溯契約 | ADAPT（契約） | **PR-4 草案** | SPEC／DECISIONS／VALIDATION 草案 | **T10 實作另授**；D01／D04 待裁 | 產品尚待實作 |
+| D-21 | VP-012／013；ENG DEFERRED；COND-C5 | 保護項 | DEFER | — | VP 表未改狀態 | 禁改 PASS／擅自啟動 | DEFER |
+
+### Upstream 15 檔覆蓋清單（Release `0d854731…` → `8d69dfa…`）
+
+| # | 檔案 | 本案處置 | 對應 Delta／PR |
+|---|---|---|---|
+| 1 | `.cursor/rules/dev-workflow-rule.mdc` | ADOPT（憑證句） | D-02／PR-2 |
+| 2 | `.github/workflows/pytest.yml` | ADOPT（checkout pin） | D-07／PR-1 |
+| 3 | `AGENTS.md` | ADAPT | D-06／PR-2～3 |
+| 4 | `CHANGELOG.md` | ADAPT 追加 | D-10／PR-3～4 |
+| 5 | `README.md` | ADAPT 導航（禁整檔覆蓋） | D-10／PR-3～4 |
+| 6 | `STANDARDS_VERSION.md` | ADAPT Delta 段 | D-10／PR-3～4 |
+| 7 | `docs/AGENT_INTEGRITY.md` | 最小 ADAPT | D-09／PR-2 |
+| 8 | `docs/BACKUP_AND_ARTIFACT_POLICY.md` | ADAPT §1～§3＋§7 R1 | D-05／D-13／PR-2～3 |
+| 9 | `docs/DEVELOPMENT_WORKFLOW.md` | ADAPT 角色／移交／N-R1-01 | D-02～4／PR-2～3 |
+| 10 | `docs/ENGINEERING_BACKLOG.md` | 未整檔覆蓋 | D-12 DEFER |
+| 11 | `docs/KNOWN_LIMITATIONS.md` | 未整檔覆蓋；Hooks→VP-012 保護 | D-11 |
+| 12 | `docs/SECURITY_POLICY.md` | ADOPT+ADAPT 新檔 | D-01／PR-2 |
+| 13 | `docs/VERIFICATION_PENDING.md` | **禁止覆蓋**產品 VP | D-11／D-21 |
+| 14 | `docs/test/templates/CR_TEMPLATE.md` | ADOPT | D-08／PR-2 |
+| 15 | `docs/test/templates/UAT_TEMPLATE.md` | ADOPT | D-08／PR-2 |
+
+### Upstream 26 commits 覆蓋（`0d854731…`..`8d69dfa…`）
+
+| SHA（短） | 摘要 | 覆蓋 |
+|---|---|---|
+| df9acfa／f72ec5e | v1.2.0 Tag／Release 紀錄 | D-10 RECORD |
+| a26f7e9／f7f501f／f372b2e | 中文規範／手冊／永久備份刪除限制 | D-09／Backup 禁令對齊 |
+| 7f4a332／4e54013 | SECURITY_POLICY | D-01／PR-2 |
+| 7d8a281／56ba267 | 角色／封存清理 | D-03～5／PR-2 |
+| 38852d3／995413c | PR#8 Closeout | D-10 |
+| 52e335f／d890eba | Actions SHA pin（當時） | D-07 前身 |
+| 3224fa8／2c21753 | CI pin Closeout | D-10 |
+| 200283e／0bb512b | Temp 命名 | D-13／PR-3 |
+| 37c5598／8df9866 | 開發憑證釐清 | D-02／PR-2 |
+| ade139c／e845085／db31470 | checkout v5.1.0 | D-07／PR-1 |
+| 00e881b／85fcb9e | NOTE-ICR-02 | D-10 |
+| 0a75c75／8d69dfa | 整合／VP-003 進度 | D-11 保護映射 |
 
 ---
 

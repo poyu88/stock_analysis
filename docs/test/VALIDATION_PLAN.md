@@ -26,9 +26,9 @@
 | V06 | FR-06／T07 | D03-T07／SPEC §6.4：增刪／補點／RESET／RECONFIGURE 成功提交後 undo 一步，參數與點位整包同步；Pair 原子一步；空 stack／非法／CONFLICT／NO_OP／STALE／跨 Session 不提交；revision 單調遞增不重用；≤30 丟最舊；連續 Undo；RESET／RECONFIGURE 可完整撤銷（**PASS**＠Owner Final Acceptance 2026-12-04；Candidate `3a9a875…`）。**澄清**：RECONFIGURE＝同 `session_id` 一步提交，**非**新 Session |
 | V06p | FR-06／T13-A-2 | D05-T13A／SPEC §9.2／OD-A2 **Frozen**：Checkpoint round-trip（committed＋Undo≤30＋snapshot＋config）；含**新 Session** 暫存（P1）；啟動自動恢復且模式＝NAVIGATE、不重分析／不增 Undo（P2）；寫入失敗保留記憶體＋最後有效 Checkpoint、可重存且不增 revision／Undo（P3）；損毀／不相容不載入、不部分恢復（P4）；**不以 CSV 充 Session 備份**；Accepted Candidate `07eb43b…`；Formal UAT **PASS WITH NOTES**；Owner FA **ACCEPT WITH NOTES**；**V06p／VP-005e PASS**（T13-A-2 **CLOSED**） |
 | V07 | FR-07／T09＋T13-A-3 | SPEC §8.2 工廠（T09 **CLOSED**＠`3a10b83…`）＋**V07-UI PASS**（T13-A-3 FA **ACCEPT WITH NOTES**；Formal UAT PASS WITH NOTES；ENG 6／6＋OL 4／4；Candidate `5412438…`；`UAT_T13A3_V07_UI.md`）；母 VP-005 **PASS**＠G2.5；≠ VP-011 PASS |
-| V08 | FR-08 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕 |
-| V09 | FR-09 | 平均成本、部分賣出、清倉、超賣、缺資料及精度；真實對帳需核准成本政策與權威基準 |
-| V10 | FR-09 | PnL trace 與 PnlSeries 逐列相等、正紅負綠、零線、缺值不畫成零、點位增刪不改損益 |
+| V08 | FR-08／T10 | 缺欄、非法股數、跨股票、同日無序、重複、日期不在快照及未知期初，明確拒絕。**界線**：僅匯入／期初驗證與錯誤契約（見 SPEC §14 草案）；**不含**成本法正確性或正式對帳。D04 未解除／無真實資料時正式匯入 UAT＝PENDING；合成拒絕路徑≠真實 UAT PASS |
+| V09 | FR-09／T11 | 平均成本、部分賣出、清倉、超賣、缺資料及精度；真實對帳需核准成本政策與權威基準（**D01**）。**≠ V08** |
+| V10 | FR-09／T12・T13-B | PnL trace 與 PnlSeries 逐列相等、正紅負綠、零線、缺值不畫成零、點位增刪不改損益。**≠ V08** |
 | V11 | FR-10/11 | 波段數與有效點位對應、回檔分母為零、少於兩點、最新暫定標記真實狀態 |
 | V12 | FR-12 | MA/HV 預熱及交叉、指數缺值不 ffill、真實交易與策略訊號不同 |
 | V13 | FR-13 | 局部區間替換、無資料/重疊拒絕、原始 bar_idx、手動操作不被覆寫 |

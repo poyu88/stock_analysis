@@ -47,7 +47,7 @@
 
 > **A. 原 v1.2.0 Release Adoption：CLOSED**（上方 Project Adoption 段完整保留，不改寫）。  
 > **B. ENG-GOV-DELTA：** 固定 Upstream `python-engineering-template@8d69dfaaa9cb22542f019293714e2997134ddea8` 之 Post-v1.2.0 治理增量；**尚未**整體 CLOSED。  
-> Adopted Tag `v1.2.0`／peeled `0d854731…`／Standards `1.2.0-template` **不變**。完整 D-01～D-21 矩陣與 T10 契約留給 **PR-4**。
+> Adopted Tag `v1.2.0`／peeled `0d854731…`／Standards `1.2.0-template` **不變**。完整 D-01～D-21 矩陣與 T10 契約草案見 **PR-4**（本輪）。
 
 | 欄位 | 值 |
 |---|---|
@@ -55,7 +55,7 @@
 | Release Tag／peeled（不變） | `v1.2.0`／`0d854731875fd058874e884b0bc94b7561ef0fcb` |
 | Standards Version（不變） | `1.2.0-template` |
 | Overall Delta status | **IN PROGRESS**（不得提前宣稱完整 Delta Adoption CLOSED） |
-| 永久封存／OD-04 | **PENDING**（PR-1／PR-2 技術驗收 ≠ 永久封存） |
+| 永久封存／OD-04 | **PENDING**（PR-1～PR-3 技術驗收 ≠ 永久封存） |
 
 ### PR-1（CI checkout pin）— 技術驗收 PASS；永久封存 PENDING
 
@@ -83,14 +83,28 @@
 | Merge | `6ffb3db2c52c754d5748bbcccfdf70cf48d826a0` |
 | master CI | [`49458804290`](https://github.com/poyu88/stock_analysis/actions/runs/49458804290) **SUCCESS** |
 | 技術驗收 | **PASS**；`SECURITY_POLICY.md` **已生效** |
-| N-R1-01 | Owner 裁決已生效（2026-12-15）；本輪 Workflow 文件同步**待 Independent CR 確認 RESOLVED** |
+| N-R1-01 | **RESOLVED**（ICR＋PR-3 Merge 後文件同步完成） |
 | 永久封存／正式 Closeout | **PENDING** |
 
-### PR-3（Backup §1～§3／Adoption 追溯／N-R1-01 同步）— 實作中
+### PR-3（Backup §1～§3／Adoption 追溯／N-R1-01 同步）— 技術驗收 PASS；永久封存 PENDING
 
 | 欄位 | 值 |
 |---|---|
-| 範圍 | Backup Policy §1～§3 命名與長期 Temp；Adoption／Changelog 追溯；N-R1-01 Workflow 同步 |
-| Upstream 對照 | `8d69dfa…` ADOPT／ADAPT；**保留** PR-2 R1 §7 防回歸 |
-| Candidate／CI／Merge／Acceptance | **不預填**（本 Commit 自身 SHA、CI、Merge、Acceptance 於完成後另錄） |
-| 狀態 | **IN PROGRESS**（送審前） |
+| PR | [#19](https://github.com/poyu88/stock_analysis/pull/19) |
+| Candidate | `f724c9f9919384b629ffda09fdb236b83d222512` |
+| PR CI | [`49472298538`](https://github.com/poyu88/stock_analysis/actions/runs/49472298538) SUCCESS |
+| Independent CR | **PASS WITH NOTES**（報告 SHA-256 `00327CDE…`；N-01 非阻擋） |
+| Merge | `6b2dd1d1151c35e4bc405673722408ac1af42560` |
+| master CI | [`49475271137`](https://github.com/poyu88/stock_analysis/actions/runs/49475271137) SUCCESS |
+| 技術驗收 | **PASS** |
+| Backup §1～§3 | **正式生效**；§4～§7 **無回歸**（與 PR-2 Base 一致） |
+| N-R1-01 | **RESOLVED**（文件同步完成） |
+| 永久封存／正式 Closeout | **PENDING** |
+
+### PR-4（D-01～D-21 矩陣／T10 契約草案）— 實作中
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | 完整 Delta Adoption Matrix；Upstream 26 commits／15 檔覆蓋；T10／FR-08 契約草案；D01／D04 Owner Decision List |
+| Candidate／CI／Merge／ICR／Acceptance | **不預填** |
+| 狀態 | **IN PROGRESS**（送審前；≠ 產品實作；≠ Delta CLOSED） |

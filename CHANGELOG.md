@@ -16,13 +16,18 @@
 - R1 Candidate `f388a28…`；R1 CI `49456413903`；Delta Review **PASS WITH NOTES**；Merge `6ffb3db…`；master CI `49458804290` SUCCESS。  
 - `SECURITY_POLICY.md` 於 Merge 後**生效**。N-R1-01 Owner 裁決已生效；文件同步見 PR-3。
 
-### PR-3（本輪；文件-only；結果不預填）
+### PR-3（已合併；技術驗收 PASS；永久封存 PENDING）
 
-- Backup Policy §1～§3：長期授權 Temp、永久證據分類、任務／檔案命名、README 導覽、歷史相容、INDEX（對齊 Upstream `8d69dfa…` ADOPT／ADAPT）。  
-- **保留** PR-2 R1 §7 清理對象／執行者分列與防回歸條款。  
-- Workflow：同步 N-R1-01；Temp 命名權威改引用 Backup §3。  
-- Adoption／STANDARDS／TEMPLATE_ADOPTION／README 導航追加 PR-1／PR-2 追溯。  
-- Candidate／CI／Merge／Acceptance：**不預填**；送 Independent CR。OD-04／永久封存仍 **PENDING**。
+- PR [#19](https://github.com/poyu88/stock_analysis/pull/19)：Backup §1～§3；N-R1-01 Workflow 同步；Adoption 追溯。  
+- Candidate `f724c9f…`；ICR **PASS WITH NOTES**；Merge `6b2dd1d…`；master CI `49475271137` SUCCESS。  
+- Backup §1～§3 **正式生效**；§4～§7 **無回歸**；N-R1-01 **RESOLVED**。
+
+### PR-4（本輪；文件／契約分析；結果不預填）
+
+- 完整 D-01～D-21 Adoption Matrix；Upstream 26 commits／15 檔覆蓋清單（`docs/audit/TEMPLATE_ADOPTION.md`）。  
+- T10／FR-08 契約草案（SPEC §14）；D01／D04 Owner Decision List（`DECISIONS_AND_HANDOFF.md` §5）。  
+- VALIDATION_PLAN：V08／V09／V10 界線釐清。  
+- **不**實作 T10；**不**改產品碼／VP 狀態；**不**宣稱 Delta CLOSED。Candidate／CI／Merge／Acceptance：**不預填**。
 
 ## Governance — 2026-12-03（Template v1.2.0 Adoption；Owner Final Acceptance）
 
