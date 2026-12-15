@@ -15,7 +15,7 @@ Phase 3 Independent CR：**FAIL**（自訂 Quality Gate 已移出 v1.0 發布範
 | `docs/VERIFICATION_PENDING.md` | 持久化待驗證事項與後續增補／重驗條件 |
 | `docs/ENGINEERING_BACKLOG.md` | DEFERRED／EXPERIMENTAL 技術債 |
 | `docs/KNOWN_LIMITATIONS.md` | 已知限制 |
-| `docs/BACKUP_AND_ARTIFACT_POLICY.md` | 永久備份／暫存產物分類與 INDEX；**Temp Lifecycle 方案 B（§7 唯一權威）** |
+| `docs/BACKUP_AND_ARTIFACT_POLICY.md` | 永久備份／暫存產物分類與 INDEX；**Temp 命名／導覽（§3）**；**Temp Lifecycle 方案 B（§7 唯一權威）** |
 | `docs/prd/PRD.md` | 產品需求（專案填寫） |
 | `docs/spec/SPEC.md` | 技術規格（專案填寫） |
 | `docs/test/TDD.md` | TDD 方法 |
@@ -51,11 +51,12 @@ PRD / SPEC
 - **本機 pytest 通過 ≠ GitHub CI Success ≠ 人工 UAT 通過 ≠ Independent CR ≠ Owner Final Acceptance**。
 - 本機正式驗收＝成熟工具**逐項**通過（各記 exit code 與工程四態），**無**自訂 Overall PASS 聚合器。
 - 工程驗收四態：`PASS`｜`FAIL`｜`PENDING`｜`N/A`（定義見 Integrity）。
-- **「適用時」邊界（N-05）：** 用語僅指**任務契約未要求**之條件項（例如部分文件-only 變更之產品 UAT）。**禁止** Agent 以「適用時」自行略過契約已要求之 Independent CR、Owner Final Acceptance，或 Merge 授權。CI 綠燈**不得**推論可自行 Merge。
-- **Merge 完成 ≠ Closeout 文件完成 ≠ 永久封存與清理責任全部完成**；三者分列，不得混用。
+- **任務契約（N-R1-01；Owner 2026-12-15 裁決，立即適用）：** 「任務契約」包含**既有正式權威文件**、**適用工程規範**及**當次 Owner 指令**，**不限於**當次 Prompt 所重述之內容。原有強制 Independent CR、必要 Owner Final Acceptance 及明確 Merge 授權要求，**不得**因 Prompt 未重述而免除；亦不得互相取代。本句僅釐清契約範圍，**不**新增第二套 CR 流程。
+- **「適用時」邊界（N-05）：** 用語僅指**任務契約未要求**之條件項（例如部分文件-only 變更之產品 UAT）。**禁止** Agent 以「適用時」或「Prompt 未提及」自行略過契約已要求之 Independent CR、Owner Final Acceptance，或 Merge 授權。CI 綠燈**不得**推論可自行 Merge。
+- **Merge 完成 ≠ Closeout 文件完成 ≠ 永久封存與清理責任全部完成**；三者分列，不得混用。已完成技術驗收（含 PR Merge／master CI）**不等於**永久封存或完整 Delta Adoption CLOSED。
 - 永久證據封存**不是**所有 PR Merge 的強制前置條件。封存未完成時：如實記錄待辦；保留必要 Temp；不得宣稱封存完成；不得清理相關 Temp；**不**因此否定已完成之 Independent CR、CI 或 Owner Final Acceptance。
 - 允許 Owner 於方便時集中封存及清理多個已完成任務。
-- 正式角色見 **§1.1**；Temp 清理執行者見 [`BACKUP_AND_ARTIFACT_POLICY.md`](BACKUP_AND_ARTIFACT_POLICY.md) §7。
+- 正式角色見 **§1.1**；Temp 任務目錄／產物命名權威見 [`BACKUP_AND_ARTIFACT_POLICY.md`](BACKUP_AND_ARTIFACT_POLICY.md) **§3**；Temp 清理執行者見同檔 **§7**。
 
 ### 1.1 正式角色與責任
 
@@ -157,9 +158,9 @@ UAT 個別項目結果使用工程四態；整體結論欄位語意見 UAT 範�
 
 ### 2.9 Merge
 
-規格＋TDD／本機成熟工具＋CI＋**Independent CR（契約要求時＝強制，Agent 不得自行略過）**＋UAT（依任務契約；條件適用）＋**Owner Final Acceptance／使用者明確授權（不得自行略過）**。合併後核對 SHA／PR／master／CI。
+規格＋TDD／本機成熟工具＋CI＋**Independent CR（任務契約要求時＝強制；契約範圍見 §1 N-R1-01，Agent 不得自行略過）**＋UAT（依任務契約；條件適用）＋**Owner Final Acceptance／使用者明確授權（不得自行略過，亦不得以 CR 取代）**。合併後核對 SHA／PR／master／CI。
 
-**禁止：** 僅因 CI SUCCESS、PR 表面清潔或文件標「適用時」即自行 Merge；未完成契約要求之 Independent CR 或 Owner Acceptance／Merge 授權時，工程層不得宣稱可合併。
+**禁止：** 僅因 CI SUCCESS、PR 表面清潔、文件標「適用時」，或**當次 Prompt 未重述**既有強制驗收要求，即自行 Merge；未完成契約要求之 Independent CR 或 Owner Acceptance／Merge 授權時，工程層不得宣稱可合併。Independent CR 與 Owner Final Acceptance／Merge 授權**不得**互相取代。
 
 ### 2.10 風險導向獨立驗收環境（Isolated Verification）
 
@@ -208,14 +209,14 @@ UAT 路徑見 §2.8 與 [`test/templates/UAT_TEMPLATE.md`](test/templates/UAT_TE
 
 任務規劃宜以**具獨立交付價值、可獨立驗收**的範圍拆分；完成必要驗收後**適時 Closeout**，再依 Backup Policy 辦理證據封存與（由 Owner／Owner Archive Agent 執行之）§7 Temp 清理。  
 **禁止**為釋放硬碟而提前宣告 CLOSED；**不**強制固定每日／每週 Closeout 次數。  
-（Temp 任務目錄命名完整規範留待後續 Backup Policy 增量；本輪不另立第二命名權威。）
+Temp 任務目錄／工程產物命名與導覽權威見 [`BACKUP_AND_ARTIFACT_POLICY.md`](BACKUP_AND_ARTIFACT_POLICY.md) **§3**（ENG-GOV-DELTA／PR-3 導入後）；本檔**不**另立第二命名權威。歷史證據路徑與既有目錄名稱**不**因本引用而改寫。
 
 ### 2.12 Owner Final Acceptance、Merge、Closeout 與封存分界
 
 | 階段 | 完成意義 | 不代表 |
 |---|---|---|
-| Owner Final Acceptance | Owner 接受候選進入合併／發布路徑（依任務契約；契約要求時 Agent **不得**自行略過） | 不代表已封存或已清 Temp；不代表可自行 Merge |
-| Merge | 變更進入預設分支（須明確授權；見 §2.9） | 不代表 Closeout 文件或封存完成 |
+| Owner Final Acceptance | Owner 接受候選進入合併／發布路徑（依**任務契約**—含權威文件／工程規範／當次 Owner 指令，見 §1 N-R1-01；契約要求時 Agent **不得**自行略過） | 不代表已封存或已清 Temp；不代表可自行 Merge；不以 CR 取代 FA |
+| Merge | 變更進入預設分支（須明確授權；見 §2.9） | 不代表 Closeout 文件或封存完成；不以 FA 自動等同 Merge 授權（仍須明示） |
 | Closeout 文件 | 工程狀態／文件已同步到結案點 | 不代表永久封存或 Temp 已清 |
 | 永久封存＋INDEX 核對 | 必要證據在唯一 Backup Root 且 INDEX 一致 | 不代表 Temp 已清；完整性核對 ≠ 復原驗證 |
 | Temp 清理 | 對象符合 Backup §7「自行建立＋已移交」且 §7.3 全滿足後，由 Owner／Owner Archive Agent 清理 | 不代表歷史 Temp 已授權清理；方案 B ≠ 可刪 Backup／Project／Cache／他專案 |

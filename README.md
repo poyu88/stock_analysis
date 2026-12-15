@@ -12,8 +12,9 @@
 | G2.5 正式產品 Closeout SHA | `76ca68b56a03deab8e8c4a672028c0b3cf94cd41`（PR [#16](https://github.com/poyu88/stock_analysis/pull/16) **MERGED**） |
 | master CI（Closeout Merge） | [Run `48088876269`](https://github.com/poyu88/stock_analysis/actions/runs/48088876269) **SUCCESS** |
 | G2.5 文件登錄 tip | `ebae96616ab07833c1dff65e1ebf328c54878b59`（文件登錄用；其後由 PR #16 合併；**≠** 後續文件／開發提交之最新 `HEAD`） |
-| Governance | [`STANDARDS_VERSION.md`](STANDARDS_VERSION.md) → `1.2.0-template`（v1.2.0 Adoption **CLOSED**） |
-| Template Commit（peeled） | `0d854731875fd058874e884b0bc94b7561ef0fcb`（tag `v1.2.0`） |
+| Governance | [`STANDARDS_VERSION.md`](STANDARDS_VERSION.md) → `1.2.0-template`（v1.2.0 Adoption **CLOSED**；ENG-GOV-DELTA **IN PROGRESS**） |
+| Template Commit（peeled） | `0d854731875fd058874e884b0bc94b7561ef0fcb`（tag `v1.2.0`；不變） |
+| Delta Upstream pin | `8d69dfaaa9cb22542f019293714e2997134ddea8`（Post-v1.2.0；見 Adoption 段） |
 | Python | **3.11**（已驗證基準） |
 | Package manager | **uv** |
 
@@ -407,6 +408,10 @@ uv run --locked pytest
 | T13-A-3 | CLOSED | V07-UI 同 revision；PR #15 |
 | T13-A（母） | CLOSED WITH NOTES＠G2.5 | A-1＋A-2＋A-3 |
 | Template v1.2.0 Adoption | CLOSED | Isolation Lifecycle／Policy B 收斂 |
+| ENG-GOV-DELTA／PR-1 | 技術驗收 PASS；永久封存 PENDING | PR #17 Merge `35be9ac…` |
+| ENG-GOV-DELTA／PR-2 | 技術驗收 PASS；永久封存 PENDING | PR #18 Merge `6ffb3db…`；SECURITY_POLICY 已生效 |
+| ENG-GOV-DELTA／PR-3 | IN PROGRESS（文件-only） | Backup §1～§3／Adoption 追溯／N-R1-01；待 ICR |
+| ENG-GOV-DELTA 整體 | **未 CLOSED** | PR-4／OD-04／完整矩陣另授權 |
 
 ### 3.3 未完成任務（依 TASK_PLAN）
 
@@ -561,9 +566,10 @@ STOP — G2.5 CLOSED / AWAITING T10 AUTHORIZATION
 | [`docs/ENGINEERING_BACKLOG.md`](docs/ENGINEERING_BACKLOG.md) | 技術債（含 DEFERRED） |
 | [`docs/test/TDD.md`](docs/test/TDD.md)／[`TDD_STATUS.md`](docs/test/TDD_STATUS.md) | TDD 方法與真實執行狀態 |
 | [`docs/test/VALIDATION_PLAN.md`](docs/test/VALIDATION_PLAN.md) | 驗收矩陣 |
-| [`docs/BACKUP_AND_ARTIFACT_POLICY.md`](docs/BACKUP_AND_ARTIFACT_POLICY.md) | 備份／Temp Lifecycle §7（清理由 Owner／Archive Agent） |
-| [`STANDARDS_VERSION.md`](STANDARDS_VERSION.md) | 規範版本與 Adoption |
-| [`README_ADOPTION.md`](README_ADOPTION.md) | Overlay 導入指引（不覆寫本 README） |
+| [`docs/BACKUP_AND_ARTIFACT_POLICY.md`](docs/BACKUP_AND_ARTIFACT_POLICY.md) | 備份／Temp 命名 §3／Temp Lifecycle §7（清理由 Owner／Archive Agent） |
+| [`STANDARDS_VERSION.md`](STANDARDS_VERSION.md) | 規範版本、v1.2.0 Adoption、ENG-GOV-DELTA 追溯 |
+| [`docs/audit/TEMPLATE_ADOPTION.md`](docs/audit/TEMPLATE_ADOPTION.md) | 母版導入對照與 Delta 登錄 |
+| [`README_ADOPTION.md`](README_ADOPTION.md) | **歷史** v0.2.0-draft Overlay 導入紀錄（指向現行權威；不覆寫本 README） |
 | [`.github/workflows/pytest.yml`](.github/workflows/pytest.yml) | CI 實際行為 |
 
 ### 原型參考

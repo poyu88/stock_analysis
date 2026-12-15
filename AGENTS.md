@@ -16,7 +16,7 @@
 | 驗收誠信／四態／anti-gaming | [`docs/AGENT_INTEGRITY.md`](docs/AGENT_INTEGRITY.md) |
 | 待驗證登記 | [`docs/VERIFICATION_PENDING.md`](docs/VERIFICATION_PENDING.md) |
 | 技術債／成熟度 | [`docs/ENGINEERING_BACKLOG.md`](docs/ENGINEERING_BACKLOG.md)、[`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) |
-| 備份／產物分類／Temp Lifecycle 方案 B | [`docs/BACKUP_AND_ARTIFACT_POLICY.md`](docs/BACKUP_AND_ARTIFACT_POLICY.md)（§7 清理唯一權威；結案例行清理由 Owner 或 Owner Archive Agent 執行） |
+| 備份／產物分類／Temp 命名／Temp Lifecycle 方案 B | [`docs/BACKUP_AND_ARTIFACT_POLICY.md`](docs/BACKUP_AND_ARTIFACT_POLICY.md)（§3 任務目錄／產物命名權威；§7 清理唯一權威；結案例行清理由 Owner 或 Owner Archive Agent 執行） |
 | 風險導向隔離／文件與 SHA 追溯 | [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md) §2.10／§2.11 |
 | 產品需求 | [`docs/prd/PRD.md`](docs/prd/PRD.md) |
 | 技術契約 | [`docs/spec/SPEC.md`](docs/spec/SPEC.md) |
@@ -66,6 +66,7 @@ Cursor Rules（`.cursor/rules/*.mdc`）與 [`BUGBOT.md`](.cursor/BUGBOT.md) 僅�
 | 誠信／工程驗收四態 | `docs/AGENT_INTEGRITY.md` |
 | 待驗證事項 | `docs/VERIFICATION_PENDING.md` |
 | 資安政策 | `docs/SECURITY_POLICY.md` |
+| 備份／Temp 命名 | `docs/BACKUP_AND_ARTIFACT_POLICY.md` §3 |
 | 備份／Temp 清理執行者 | `docs/BACKUP_AND_ARTIFACT_POLICY.md` §7 |
 | 角色與證據移交 | `docs/DEVELOPMENT_WORKFLOW.md` §1.1／§2.12 |
 | README 導覽 vs 權威文件 | 各權威文件（README 僅導覽） |

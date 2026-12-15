@@ -40,3 +40,57 @@
 | Closeout tip | 本文件為 Merge／CI 後紀錄性 Closeout tip（**不得**於此 Commit 預填自身 SHA） |
 | ENG-GOV-ISO-LIFECYCLE | 上游 Phase 1 **CLOSED**；本專案 Phase 2 Adoption：**CLOSED**（Closeout 完成；Notes 仍 OPEN／非阻擋） |
 | Policy B／§7.3 | 八項安全條件維持等價、**未降低**；產品契約／固定行情／私人原型／T06 驗收歷史完整保留 |
+
+---
+
+## ENG-GOV-DELTA（Post-v1.2.0；與上方 Release Adoption 分列）
+
+> **A. 原 v1.2.0 Release Adoption：CLOSED**（上方 Project Adoption 段完整保留，不改寫）。  
+> **B. ENG-GOV-DELTA：** 固定 Upstream `python-engineering-template@8d69dfaaa9cb22542f019293714e2997134ddea8` 之 Post-v1.2.0 治理增量；**尚未**整體 CLOSED。  
+> Adopted Tag `v1.2.0`／peeled `0d854731…`／Standards `1.2.0-template` **不變**。完整 D-01～D-21 矩陣與 T10 契約留給 **PR-4**。
+
+| 欄位 | 值 |
+|---|---|
+| Upstream pin（Delta） | `8d69dfaaa9cb22542f019293714e2997134ddea8`（master＠授權基準） |
+| Release Tag／peeled（不變） | `v1.2.0`／`0d854731875fd058874e884b0bc94b7561ef0fcb` |
+| Standards Version（不變） | `1.2.0-template` |
+| Overall Delta status | **IN PROGRESS**（不得提前宣稱完整 Delta Adoption CLOSED） |
+| 永久封存／OD-04 | **PENDING**（PR-1／PR-2 技術驗收 ≠ 永久封存） |
+
+### PR-1（CI checkout pin）— 技術驗收 PASS；永久封存 PENDING
+
+| 欄位 | 值 |
+|---|---|
+| PR | [#17](https://github.com/poyu88/stock_analysis/pull/17) |
+| Candidate | `203b244f04a600c59c6aaf2448ae14240f7c3971` |
+| Merge | `35be9acda61a6204fa87b2c9fa6fc30cd66b0362` |
+| PR CI | [`49432690617`](https://github.com/poyu88/stock_analysis/actions/runs/49432690617) |
+| master CI | [`49449273732`](https://github.com/poyu88/stock_analysis/actions/runs/49449273732) |
+| Independent CR | **PASS WITH NOTES** |
+| 技術驗收 | **PASS** |
+| 永久封存／正式 Closeout | **PENDING** |
+
+### PR-2（SECURITY_POLICY／角色／Backup §7）— 技術驗收 PASS；永久封存 PENDING
+
+| 欄位 | 值 |
+|---|---|
+| PR | [#18](https://github.com/poyu88/stock_analysis/pull/18) |
+| 初始 Failed Candidate | `4d0303ff4d084de8d0ce3563b3c7addd294db54e` |
+| 原 Independent CR | **FAIL**（阻擋 F-01；報告 SHA-256 `8A2E2EBA…` **完整保留**） |
+| R1 Accepted Candidate | `f388a28d549d9608a770f510e1ef427ea91e0c6d` |
+| R1 CI | [`49456413903`](https://github.com/poyu88/stock_analysis/actions/runs/49456413903) |
+| R1 Independent Delta Review | **PASS WITH NOTES**（報告 SHA-256 `4ED1581E…`） |
+| Merge | `6ffb3db2c52c754d5748bbcccfdf70cf48d826a0` |
+| master CI | [`49458804290`](https://github.com/poyu88/stock_analysis/actions/runs/49458804290) **SUCCESS** |
+| 技術驗收 | **PASS**；`SECURITY_POLICY.md` **已生效** |
+| N-R1-01 | Owner 裁決已生效（2026-12-15）；本輪 Workflow 文件同步**待 Independent CR 確認 RESOLVED** |
+| 永久封存／正式 Closeout | **PENDING** |
+
+### PR-3（Backup §1～§3／Adoption 追溯／N-R1-01 同步）— 實作中
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | Backup Policy §1～§3 命名與長期 Temp；Adoption／Changelog 追溯；N-R1-01 Workflow 同步 |
+| Upstream 對照 | `8d69dfa…` ADOPT／ADAPT；**保留** PR-2 R1 §7 防回歸 |
+| Candidate／CI／Merge／Acceptance | **不預填**（本 Commit 自身 SHA、CI、Merge、Acceptance 於完成後另錄） |
+| 狀態 | **IN PROGRESS**（送審前） |
