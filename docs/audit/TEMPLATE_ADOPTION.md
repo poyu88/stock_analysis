@@ -1,5 +1,53 @@
 # 母版導入與文件對齊
 
+## ENG-GOV-DELTA（Post-v1.2.0；進行中；與下方 Release Adoption 分列）
+
+| 欄位 | 值 |
+|---|---|
+| Upstream Repository | `https://github.com/poyu88/python-engineering-template` |
+| Upstream pin | `8d69dfaaa9cb22542f019293714e2997134ddea8` |
+| Release Tag／peeled（不變） | `v1.2.0`／`0d854731875fd058874e884b0bc94b7561ef0fcb` |
+| Standards Version（不變） | `1.2.0-template` |
+| Mode | Post-release governance delta；ADOPT／ADAPT；非整檔覆蓋 |
+| Overall status | **IN PROGRESS**（不得宣稱完整 Delta Adoption CLOSED） |
+| OD-04／永久封存 | **PENDING** |
+
+### PR-1 — CI checkout pin
+
+| 欄位 | 值 |
+|---|---|
+| PR | [#17](https://github.com/poyu88/stock_analysis/pull/17) |
+| Candidate | `203b244f04a600c59c6aaf2448ae14240f7c3971` |
+| Merge | `35be9acda61a6204fa87b2c9fa6fc30cd66b0362` |
+| PR CI／master CI | `49432690617`／`49449273732` |
+| Independent CR | **PASS WITH NOTES** |
+| 技術驗收 | **PASS** |
+| 永久封存／正式 Closeout | **PENDING** |
+
+### PR-2 — SECURITY_POLICY／四角色／Backup §7
+
+| 欄位 | 值 |
+|---|---|
+| PR | [#18](https://github.com/poyu88/stock_analysis/pull/18) |
+| Failed Candidate／原 ICR | `4d0303f…`／**FAIL**（F-01；報告保留） |
+| R1 Candidate／Delta Review | `f388a28…`／**PASS WITH NOTES** |
+| R1 CI／Merge／master CI | `49456413903`／`6ffb3db…`／`49458804290` SUCCESS |
+| 技術驗收 | **PASS**；SECURITY_POLICY **已生效** |
+| N-R1-01 | Owner 裁決已生效；文件同步見 PR-3（待 ICR 確認 RESOLVED） |
+| 永久封存／正式 Closeout | **PENDING** |
+
+### PR-3 — Backup §1～§3／Adoption 追溯／N-R1-01 同步
+
+| 欄位 | 值 |
+|---|---|
+| 範圍 | Backup Policy 長期 Temp／命名 §3；Workflow N-R1-01；STANDARDS／TEMPLATE_ADOPTION／CHANGELOG／README 導航 |
+| 防回歸 | **保留** PR-2 R1：清理對象／執行者分列、§7.3 八項、§7.5、移交≠清理授權、Backup／Project／uv Cache／他專案禁令 |
+| Candidate／CI／Merge／Acceptance | **不預填**本 Commit 自身結果 |
+| 狀態 | **IN PROGRESS** |
+| PR-4 範圍（本輪不做） | 完整 D-01～D-21 適用性矩陣、T10 契約增補 |
+
+---
+
 ## 2026-12-03 — Template v1.2.0 Adoption（ENG-GOV-ISO-LIFECYCLE Phase 2）
 
 | 欄位 | 值 |

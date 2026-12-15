@@ -1,9 +1,11 @@
 # Backup and Artifact Policy
 
-本檔為**備份與產物分類**的權威來源（精簡）。  
-本機實際絕對路徑僅記載於 Owner 本機設定與私人 `BACKUP_INDEX.md`；**不得**將私人絕對路徑硬編碼進本母版其他通用文件。
+本檔為**備份與產物分類**及 **Temp 生命週期（方案 B）** 的權威來源（精簡）。  
+本機實際絕對路徑僅記載於 Owner 本機設定與私人 `BACKUP_INDEX.md`；**不得**將私人絕對路徑硬編碼進本 Repository 其他通用文件。
 
-流程／權限仍以 [`DEVELOPMENT_WORKFLOW.md`](DEVELOPMENT_WORKFLOW.md) 為準；誠信以 [`AGENT_INTEGRITY.md`](AGENT_INTEGRITY.md) 為準。
+流程／權限仍以 [`DEVELOPMENT_WORKFLOW.md`](DEVELOPMENT_WORKFLOW.md) 為準；誠信以 [`AGENT_INTEGRITY.md`](AGENT_INTEGRITY.md) 為準。  
+命名與任務目錄權威見本檔 **§3**；清理權威見本檔 **§7**（含 ENG-GOV-DELTA／PR-2 R1 對象／執行者分列）。  
+**ENG-GOV-DELTA／PR-3**：§1～§3 對齊上游 `python-engineering-template@8d69dfa…`（ADOPT／ADAPT）；**不得**以 Upstream 整檔覆蓋 §7 之 PR-2 R1 修復。
 
 ---
 
@@ -12,13 +14,19 @@
 1. Owner 指定**唯一永久備份根**（Backup Root）。  
 2. Owner 指定**唯一暫存根**（Temp Root）。  
 3. 各 Repository 使用**專案名稱**作為下一層子目錄。  
-4. **禁止** Agent 擅自建立其他永久備份根目錄。
+4. **禁止** Agent 擅自建立其他永久備份根目錄。  
+5. Owner 可於唯一 Temp Root 內配置**長期授權**之開發／審查暫存工作區；各 Repository 使用專案子目錄，再依任務建立工作目錄。  
+6. 長期工作區適用：Clean Clone、Worktree、Independent CR、Regression、UAT、獨立 venv、工程報告、證據移交及其他可重建暫存產物。  
+7. 不得將長期工作區綁定為僅允許單次 ICR、特定日期或固定任務名稱；在已授權工作區內建立符合任務範圍之子目錄，無須每次重新申請作業系統目錄權限。  
+8. 技術寫入能力 **≠** 任務操作授權；不得因此擴大至歷史 Temp、其他專案、私人 Backup、正式營運資料，或未獲授權之 Agent Store／Temp 重新整理。  
+9. 不強制每次開發或驗收重建完整環境；維持風險導向隔離及安全環境重用。實際路徑僅記載於 Owner 本機設定與私人 `BACKUP_INDEX.md`；**不得**於通用規範硬編碼私人絕對路徑。  
+10. **OD-04／ACL**：本節為**政策導入**。OD-04 仍 **PENDING** 時，不代表實際 ACL 已配置，亦**不得**自行提升權限、寫入尚未授權之 Temp Root，或宣稱長期工作區實體已就緒。
 
 ## 2. 永久 vs 可重建
 
 | 永久保存 | 不作為永久備份 |
 |---|---|
-| CR／RCA 報告、驗收證據、SHA-256 Manifest、Evidence ID Map、被移出之實驗程式 | Clean Copy 整樹、mutation 工作副本、`.venv`、cache、可重生環境 |
+| Independent CR／RCA／UAT 報告、Owner Acceptance／Final Acceptance 與裁決、Findings 與原始 FAIL／修復歷史、品質工具原始執行紀錄、治理情境與必要測試證據、受驗 SHA／PR／CI／版本追溯、Runner／Oracle／Manifest／環境資訊、Evidence ID／Backup ID／SHA-256、Merge／Closeout 紀錄、清理紀錄、被移出之實驗程式 | Clean Clone、可重建 Worktree、mutation 工作副本、`.venv`、cache、可重生 runners 工作目錄 |
 
 原則：
 
@@ -26,15 +34,77 @@
 - **已有相同 SHA-256 的資料，不重複備份。**  
 - **歷史證據永久保留；可重新生成的環境不永久保存。**  
 - **Backup／正式 Repository／共用 Cache／他專案之搬移與刪除**，必須有路徑對照及 **Owner 明示授權**（不在例行 Temp 預授權範圍）。  
-- **可重建 Temp** 之例行清理依本檔 §7（方案 B）；執行者僅 **Owner** 或 **Owner Archive Agent**；不得以「任務 CLOSED」或目錄名稱單獨推定可刪。
+- **可重建 Temp** 之例行清理依本檔 §7（方案 B）；執行者僅 **Owner** 或 **Owner Archive Agent**；不得以「任務 CLOSED」或目錄名稱單獨推定可刪。  
+- 來源與目的地 SHA-256 一致僅代表封存內容**完整性核對**，**不得**直接宣稱已完成實際復原驗證；完整性與復原實測必須分開記錄。
 
 ## 3. 命名與索引
 
-- 子目錄建議：`YYYYMMDD_phase_action`。  
-- 既有歷史目錄**不強制改名**（避免路徑失效）；以 `BACKUP_INDEX.md` 記錄別名與對照。  
+本節為**專案 Temp 工作區**之通用任務目錄／工程產物命名與導覽權威（精簡）。  
+流程／角色／隔離仍以 [`DEVELOPMENT_WORKFLOW.md`](DEVELOPMENT_WORKFLOW.md) 為準；清理仍以本檔 **§7** 為準。  
+**不得**另建第二套永久索引、自動分類服務或自訂管理工具。  
+**不得**於通用規範硬編碼個別產品絕對路徑、Windows 帳號、特定 IDE；任務識別沿用本案既有 **TXX**、**ENG** 或已存在之任務 ID。
+
+### 3.1 任務目錄
+
+專案 Temp 工作區下，**後續新增**工程任務目錄統一採用：
+
+```text
+YYYYMMDD_任務識別_任務名稱
+```
+
+1. **日期**：任務實際開始日期（`YYYYMMDD`）。  
+2. **任務識別**：沿用各專案既有制度（本案含 TXX／ENG／既有任務 ID）；**不**新增強制編號制度。  
+3. **集中原則**：同一任務之需求、實作、TDD、Regression、Independent CR、UAT、Acceptance、Closeout 及封存移交資料，原則上維持同一任務識別與證據導覽。  
+4. **跨日／多階段**：維持原任務識別與目錄；**不得**因日期或工程階段改變而另建平行任務目錄。  
+5. **獨立性不削弱**：本命名規範**不得**降低既有 Independent CR 獨立性、環境隔離及角色權限要求；**不得**因此合併實作者與 Independent CR 的隔離工作區。
+
+歷史建議型式 `YYYYMMDD_phase_action` 僅適用既有目錄辨識；**新開任務**改採本節 `YYYYMMDD_任務識別_任務名稱`。
+
+### 3.2 檔案命名與扁平化
+
+任務目錄內原則上採**單層**結構。一般工程產物命名：
+
+```text
+YYYYMMDD_序號或階段_文件用途.副檔名
+```
+
+1. **日期**：該檔**實際產出日期**（跨日任務仍留在原任務目錄時，新增檔案日期取產出日，**不是**任務開始日）。  
+2. **序號或階段**：可用流水號；多階段任務可使用 `S01`、`S02` 等識別，必要時附 PR、Candidate SHA、Reviewed SHA 或版本資訊。  
+3. **固定檔名例外**：`README.md`、Manifest、Evidence Index、SHA-256 清單，以及工具契約要求之固定檔名，可維持原始名稱。  
+4. **版本保留**：同名或不同版本證據須保留歷史，**禁止覆寫**；不強制固定序號或檔案數量。  
+5. **扁平化界限**：單層檔名便於導覽與移交；**不得**因此合併 Independent CR 工作區、削弱隔離，或改變角色權限。
+
+### 3.3 子資料夾使用原則
+
+1. 能以檔名辨識用途者，**不**增加目錄層級。  
+2. **不得**為各工程階段強制建立子資料夾。  
+3. 僅於實際需要時建立，例如：Git Worktree／Clean Clone、獨立 venv 或隔離執行環境、大量測試產物、必須保留原始結構的證據包，或其他有實際結構需求的工程產物。  
+4. **可重用執行環境**與一般工程文件應明確區分。  
+5. **不**建立無用途空目錄；**不**迫使重建既有安全且適用的環境。
+
+### 3.4 Temp 根目錄 README 導覽
+
+1. 專案 Temp 工作區根目錄以 `README.md` 提供任務導覽。  
+2. 個別任務**有實際需要時**才建立 `README.md`，記錄任務及階段、重要文件、PR／SHA、工程狀態、封存狀態及後續接續位置。  
+3. README **僅為導覽**，不取代私人 `BACKUP_INDEX`、Evidence Index 或正式驗收證據。  
+4. **不**建立第二套永久索引。  
+5. **本輪僅導入文件契約**；OD-04 未完成前，**不要求**實際寫入尚未授權之 Temp Root。
+
+### 3.5 歷史相容性
+
+1. 本節於 Owner 驗收及正式合併後，適用於**後續新增**工程產物。  
+2. 既有歷史目錄**不強制**改名、搬移、重新分類或拆散證據包（避免路徑失效）。  
+3. 若未來需要整理，須另依 Owner 授權，核對原始路徑、引用、`BACKUP_INDEX`、SHA-256 Manifest、Canonical Evidence、Git Worktree、venv 路徑依賴及重用需求。  
+4. **禁止**對 PR-1／PR-2 已獲准 Agent Store 產物進行未授權重新整理。  
+5. 既有永久封存、去重、§7.3 清理八項條件、PR-2 R1 清理對象限制及角色權限**維持不變**。
+
+### 3.6 索引（BACKUP_INDEX）
+
+- 既有歷史目錄以私人 `BACKUP_INDEX.md` 記錄別名與對照。  
 - 每專案維護唯一 `BACKUP_INDEX.md`（Backup ID、Evidence ID、原路徑、Canonical 路徑、SHA、Retention、清理候選／TMP ID）。  
-- Evidence ID 沿用既有制度；不平行發明第二套。  
-- Temp 環境宜在 INDEX 登錄（TMP-*）：用途、對應任務、對應 Backup 證據、Retention=`temp`。
+- Evidence ID／TMP ID／Canonical Evidence／SHA-256／Retention 沿用既有制度；不平行發明第二套。  
+- Temp 環境宜在 INDEX 登錄（TMP-*）：用途、對應任務、對應 Backup 證據、Retention=`temp`。  
+- 私人 `BACKUP_INDEX` 之追加／更新：僅由 **Owner** 或 Owner 指定之 **Owner Archive Agent** 執行。Implementation／Independent CR Agent **不得**擅自更新私人 INDEX；應在授權 Temp 提供足以登錄之交接／移交資料。
 
 ## 4. 複製與完整性
 

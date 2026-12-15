@@ -1,5 +1,29 @@
 # Changelog
 
+## Governance — ENG-GOV-DELTA（Post-v1.2.0；進行中）
+
+> 與下方「2026-12-03 Template v1.2.0 Adoption **CLOSED**」分列。Adopted Tag／peeled SHA／`1.2.0-template` **不變**。不得提前宣稱完整 Delta Adoption CLOSED。
+
+### PR-1（已合併；技術驗收 PASS；永久封存 PENDING）
+
+- PR [#17](https://github.com/poyu88/stock_analysis/pull/17)：固定 `actions/checkout` v5.1.0 完整 SHA。  
+- Candidate `203b244…`；Merge `35be9ac…`；PR CI `49432690617`；master CI `49449273732`；ICR **PASS WITH NOTES**。
+
+### PR-2（已合併；技術驗收 PASS；永久封存 PENDING）
+
+- PR [#18](https://github.com/poyu88/stock_analysis/pull/18)：導入 `SECURITY_POLICY.md`、四角色／憑證治理、Backup §7 執行者收斂。  
+- 初始 Candidate `4d0303f…`；原 ICR **FAIL**（F-01；歷史保留）。  
+- R1 Candidate `f388a28…`；R1 CI `49456413903`；Delta Review **PASS WITH NOTES**；Merge `6ffb3db…`；master CI `49458804290` SUCCESS。  
+- `SECURITY_POLICY.md` 於 Merge 後**生效**。N-R1-01 Owner 裁決已生效；文件同步見 PR-3。
+
+### PR-3（本輪；文件-only；結果不預填）
+
+- Backup Policy §1～§3：長期授權 Temp、永久證據分類、任務／檔案命名、README 導覽、歷史相容、INDEX（對齊 Upstream `8d69dfa…` ADOPT／ADAPT）。  
+- **保留** PR-2 R1 §7 清理對象／執行者分列與防回歸條款。  
+- Workflow：同步 N-R1-01；Temp 命名權威改引用 Backup §3。  
+- Adoption／STANDARDS／TEMPLATE_ADOPTION／README 導航追加 PR-1／PR-2 追溯。  
+- Candidate／CI／Merge／Acceptance：**不預填**；送 Independent CR。OD-04／永久封存仍 **PENDING**。
+
 ## Governance — 2026-12-03（Template v1.2.0 Adoption；Owner Final Acceptance）
 
 ### Merge／Closeout（追加）
