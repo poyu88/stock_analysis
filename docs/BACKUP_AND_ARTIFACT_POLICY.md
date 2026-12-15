@@ -26,7 +26,7 @@
 - **已有相同 SHA-256 的資料，不重複備份。**  
 - **歷史證據永久保留；可重新生成的環境不永久保存。**  
 - **Backup／正式 Repository／共用 Cache／他專案之搬移與刪除**，必須有路徑對照及 **Owner 明示授權**（不在例行 Temp 預授權範圍）。  
-- **可重建 Temp** 之例行清理依本檔 §7（方案 B 預授權）；不得以「任務 CLOSED」或目錄名稱單獨推定可刪。
+- **可重建 Temp** 之例行清理依本檔 §7（方案 B）；執行者僅 **Owner** 或 **Owner Archive Agent**；不得以「任務 CLOSED」或目錄名稱單獨推定可刪。
 
 ## 3. 命名與索引
 
@@ -56,13 +56,15 @@
 1. 不得自建第二永久 Backup Root。  
 2. 不得未驗證即刪來源；不得刪 Backup／Project Root／uv Cache／他專案。  
 3. 不得以整理為由改寫歷史報告結論。  
-4. Commit／Push／Merge／Backup 刪除權限仍分別授權；Temp 例行清理僅在 §7 條件全滿足時適用預授權。  
-5. 不得因 hardlink／邏輯檔案大小加總而宣稱「已釋放等量磁碟」；空間觀察僅作紀錄。
+4. Commit／Push／Merge／Backup 刪除權限仍分別授權。結案後可重建 Temp 之例行清理：僅 **Owner** 或 **Owner Archive Agent**，且 §7.3 **全部**滿足（方案 B）。Implementation／Independent CR Agent **禁止**自行結案清理，應移交清理清單。  
+5. 不得因 hardlink／邏輯檔案大小加總而宣稱「已釋放等量磁碟」；空間觀察僅作紀錄。  
+6. Owner Archive Agent **不得**直接執行低權限開發身分可任意修改之未受信任程式、Hooks 或 venv，作為正式封存或清理之依據（對齊 [`SECURITY_POLICY.md`](SECURITY_POLICY.md) REQ-P8／P8a）。
 
-## 7. Temp 生命週期與例行清理預授權（方案 B｜Owner 2026-11-30；1.2.0 Adoption 對齊）
+## 7. Temp 生命週期與例行清理預授權（方案 B｜Owner 2026-11-30；1.2.0 Adoption 對齊；ENG-GOV-DELTA／PR-2 執行者收斂）
 
 本節為 **Temp／可重建執行環境** 之主要政策（單一權威正文）。  
 隔離方式選擇見 [`DEVELOPMENT_WORKFLOW.md`](DEVELOPMENT_WORKFLOW.md) §2.10。  
+角色分界見同檔 §1.1。  
 其他文件僅得**引用**本節，不得平行重寫第二套清理規範。  
 **§7.3 八項安全條件維持等價、未降低**（相對既有已驗收正文與上游 Template v1.2.0）。
 
@@ -79,7 +81,7 @@ Evidence 正式封存後，**不得**無理由永久保留整套可重建環境�
 
 | 授權類型 | 適用範圍 | 預設 |
 |---|---|---|
-| **例行暫存清理（方案 B 預授權）** | Agent **自行建立**、位於已核准專案 Temp Root／專案子目錄、INDEX 標為可重建 Temp，且 §7.3 **全部**滿足 | 任務 **Closeout**（或 Owner 明示終止用途）且條件滿足時**應**清理；**不必**逐次另請刪除授權 |
+| **例行暫存清理（方案 B 預授權）** | 位於已核准專案 Temp Root／專案子目錄、INDEX 標為可重建 Temp，且 §7.3 **全部**滿足 | 由 **Owner** 或 Owner 明確指定之 **Owner Archive Agent**，於任務 Closeout（或 Owner 明示終止用途）且條件滿足時執行；**不必**逐次另請刪除授權。Implementation／Independent CR Agent **不在**此執行者範圍 |
 | **歷史／私人／用途不明清理** | 歷史累積 Temp、Owner 歷史備份、用途不明資料、他專案、Incident 相關 | **禁止**擴張例行預授權；須 **Owner 另行明確授權**（見 §7.5） |
 | **永久工程備份** | Backup Root Canonical Evidence、`BACKUP_INDEX`、歷史 FAIL | **禁止**刪除；僅可依授權更新 INDEX 狀態欄 |
 
@@ -87,7 +89,9 @@ Evidence 正式封存後，**不得**無理由永久保留整套可重建環境�
 
 ### 7.2 例行清理預授權範圍
 
-Owner 預授權：Agent **自行建立**、位於**已核准專案 Temp Root／專案子目錄**、且 INDEX 標為可重建 Temp 之目錄，在 §7.3 **全部**條件確認後，得執行例行清理，**不必**逐次另請刪除授權。
+Owner 預授權：對位於**已核准專案 Temp Root／專案子目錄**、且 INDEX 標為可重建 Temp 之目錄，在 §7.3 **全部**條件確認後，由 **Owner** 或 Owner 指定之 **Owner Archive Agent** 執行例行清理。
+
+Implementation Agent 與 Independent CR Agent：提供待清理清單（精確路徑、對應任務與受驗 SHA、用途、是否可重建、封存需求、尚未完成事項）；**不得**自行清理應移交 Owner 之結案暫存環境。
 
 **不在預授權內（仍須明示授權或禁止）：**
 
@@ -98,9 +102,11 @@ Owner 預授權：Agent **自行建立**、位於**已核准專案 Temp Root／�
 - Junction／Symbolic Link／Reparse Point 指向上述禁區之目標  
 
 優先重用既有安全且適用的工作目錄／venv／隔離環境；避免無必要的重複 Clean Clone 或大型完整備份。  
-不新增階段性中途清理制度；可重建 Temp 以**正式 Closeout 集中清理**為預設節奏（仍須滿足 §7.3）。
+不新增階段性中途清理制度；可重建 Temp 以**正式 Closeout 後集中清理**為預設節奏（仍須滿足 §7.3；執行者為 Owner／Owner Archive Agent）。
 
 ### 7.3 清理條件（缺一不可 → 不得刪；標 PENDING）
+
+以下八項**全部維持，不得放寬**。僅 **Owner** 或 **Owner Archive Agent** 得在條件全滿足後執行例行清理。
 
 1. 對應任務已 **CLOSED**，或 Owner **明確同意終止**該環境用途。  
 2. 無進行中程序、待修復依賴、或後續工作仍指向該路徑。  
@@ -111,9 +117,11 @@ Owner 預授權：Agent **自行建立**、位於**已核准專案 Temp Root／�
 7. 清理對象路徑經解析後仍位於專案 Temp Root 之下；用途與範圍明確。  
 8. **安全防護**：逐項使用**精確完整路徑**；禁止對 Temp 根或不明路徑使用危險萬用字元／遞迴刪除；刪除前檢查並拒絕跟隨會越界的 Junction／Symlink／Reparse Point；不得刪「名稱相似」之他目錄。
 
+任一條件不足 → **不得清理**；若既有規範要求標記 `PENDING`，應依規定記錄。
+
 ### 7.4 清理紀錄與容量誠實
 
-每次例行清理須在 **Backup** 寫入清理紀錄（建議 `CLEANUP_LOG` 或 INDEX 追加）：時間、授權依據（本節方案 B）、精確路徑清單、對應 TMP／Backup ID、條件核對摘要、空間觀察。  
+每次例行清理須由執行之 Owner／Owner Archive Agent 在 **Backup** 寫入清理紀錄（建議 `CLEANUP_LOG` 或 INDEX 追加）：時間、授權依據（本節方案 B）、精確路徑清單、對應 TMP／Backup ID、條件核對摘要、空間觀察。  
 **保留**歷史 INDEX 與驗收證據；清理不得覆寫或刪除已封存證據。
 
 空間觀察必須區分，且**不得**混用冒充：
@@ -127,7 +135,15 @@ NTFS hardlink／junction／symlink 可能使「刪除邏輯 MB」遠大於「實
 
 ### 7.5 歷史累積 Temp（首次／清單清理）
 
-本政策生效前已存在之歷史 Temp，或未納入例行預授權範圍者，須另列 **Stage C 候選清單**（或等價清單）並經 Owner 對該清單授權後才得刪除（即使任務已 CLOSED）。清單授權後，符合 §7.3 者可依本節執行。  
+本政策生效前已存在之歷史 Temp，或未納入例行預授權範圍者，須另列 **Stage C 候選清單**（或等價清單）並經 Owner 對該清單授權後才得刪除（即使任務已 CLOSED）。清單授權後，符合 §7.3 者可由 Owner／Owner Archive Agent 依本節執行。  
 VP-029 Stage C 歷史驗收紀錄**完整保留**，不得因本 Adoption 改寫。
 
-**授權邊界**：核准本檔 §7／方案 B（含 Stage B 治理合併）**不等同**授權清除任何既有歷史 Temp；未來 Agent 自建 Temp 之例行清理預授權，與歷史 Temp 之**個別清單授權**，必須分開。  
+**授權邊界**：核准本檔 §7／方案 B（含 Stage B 治理合併）**不等同**授權清除任何既有歷史 Temp；例行清理預授權（執行者＝Owner／Owner Archive Agent）與歷史 Temp 之**個別清單授權**，必須分開。
+
+### 7.6 跨身分證據移交
+
+1. Implementation／Independent CR Agent 將必要證據置於授權 Temp，並提供交接清單。  
+2. Owner／Owner Archive Agent 核對後封存至唯一 Backup Root，並更新私人 `BACKUP_INDEX`。  
+3. **封存與 INDEX 核對完成前，不得清理對應 Temp。**  
+4. Owner 可集中處理多個已完成任務之封存與清理，以減少反覆切換執行環境。  
+5. 永久封存**不是**每個 PR Merge 的強制前置條件；允許 Merge 後集中封存。  

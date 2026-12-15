@@ -1,7 +1,7 @@
 # Agent Integrity（驗收誠信唯一正式來源）
 
 本文件是本專案 **Agent／開發者驗收誠信與 anti-gaming** 的唯一正式來源。
-流程細節見 [`DEVELOPMENT_WORKFLOW.md`](DEVELOPMENT_WORKFLOW.md)；TDD 方法見 [`test/TDD.md`](test/TDD.md)；待驗證登記見 [`VERIFICATION_PENDING.md`](VERIFICATION_PENDING.md)。
+流程細節見 [`DEVELOPMENT_WORKFLOW.md`](DEVELOPMENT_WORKFLOW.md)；TDD 方法見 [`test/TDD.md`](test/TDD.md)；待驗證登記見 [`VERIFICATION_PENDING.md`](VERIFICATION_PENDING.md)；共通資安政策見 [`SECURITY_POLICY.md`](SECURITY_POLICY.md)（工具採用資訊 ≠ 工程四態；文件存在 ≠ 實際資安驗證 PASS）。
 本檔不取代 Code Review 的 `PASS`／`PASS WITH NOTES`／`FAIL` 三態結論。
 
 來源制度參考：trading_report SHA `0c0a65d2adc0362ccccf54cf7050750b702d3607`。

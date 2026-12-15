@@ -552,15 +552,16 @@ STOP — G2.5 CLOSED / AWAITING T10 AUTHORIZATION
 | [`docs/spec/MODULE_DECOMPOSITION.md`](docs/spec/MODULE_DECOMPOSITION.md) | 模組拆解 |
 | [`docs/spec/DECISIONS_AND_HANDOFF.md`](docs/spec/DECISIONS_AND_HANDOFF.md) | 決策與交接紀錄 |
 | [`docs/tasks/TASK_PLAN.md`](docs/tasks/TASK_PLAN.md) | 任務拆解 T01–T17 |
-| [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md) | 流程／權限／CR／UAT／Merge |
+| [`docs/DEVELOPMENT_WORKFLOW.md`](docs/DEVELOPMENT_WORKFLOW.md) | 流程／權限／角色／CR／UAT／Merge／Closeout 分界 |
+| [`docs/SECURITY_POLICY.md`](docs/SECURITY_POLICY.md) | 共通資安政策（機密／憑證／P8a／威脅類別） |
 | [`docs/CODING_STANDARDS.md`](docs/CODING_STANDARDS.md) | 風格／Ruff／Mypy／Coverage |
 | [`docs/AGENT_INTEGRITY.md`](docs/AGENT_INTEGRITY.md) | 測試與驗收結果的記錄原則（Agent Integrity） |
-| [`docs/VERIFICATION_PENDING.md`](docs/VERIFICATION_PENDING.md) | 待驗證事項 |
+| [`docs/VERIFICATION_PENDING.md`](docs/VERIFICATION_PENDING.md) | 待驗證事項（本案 VP 編號；Hooks＝VP-012） |
 | [`docs/KNOWN_LIMITATIONS.md`](docs/KNOWN_LIMITATIONS.md) | 已知限制 |
 | [`docs/ENGINEERING_BACKLOG.md`](docs/ENGINEERING_BACKLOG.md) | 技術債（含 DEFERRED） |
 | [`docs/test/TDD.md`](docs/test/TDD.md)／[`TDD_STATUS.md`](docs/test/TDD_STATUS.md) | TDD 方法與真實執行狀態 |
 | [`docs/test/VALIDATION_PLAN.md`](docs/test/VALIDATION_PLAN.md) | 驗收矩陣 |
-| [`docs/BACKUP_AND_ARTIFACT_POLICY.md`](docs/BACKUP_AND_ARTIFACT_POLICY.md) | 備份／Temp Lifecycle §7 |
+| [`docs/BACKUP_AND_ARTIFACT_POLICY.md`](docs/BACKUP_AND_ARTIFACT_POLICY.md) | 備份／Temp Lifecycle §7（清理由 Owner／Archive Agent） |
 | [`STANDARDS_VERSION.md`](STANDARDS_VERSION.md) | 規範版本與 Adoption |
 | [`README_ADOPTION.md`](README_ADOPTION.md) | Overlay 導入指引（不覆寫本 README） |
 | [`.github/workflows/pytest.yml`](.github/workflows/pytest.yml) | CI 實際行為 |
